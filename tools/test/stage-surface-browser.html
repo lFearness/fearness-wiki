@@ -1,0 +1,17 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><title>Fearness — teste da superfície única</title>
+<style>#stage{width:270px;height:480px;position:relative;background:#fff}#stage canvas.stage-hq{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;visibility:hidden}#stage canvas.stage-hq.painted{visibility:visible}</style>
+<div id="stage"></div><pre id="result">PENDENTE</pre>
+<script type="module">
+import {createStageSurface,stageBuffer} from '../../src/systems/StageSurface.js';
+const root=document.querySelector('#stage'),result=document.querySelector('#result');
+const check=(cond,what)=>{if(!cond)throw Error(what)};
+try{
+ const s=createStageSurface(root);check(s.available,'Canvas 2D');
+ const [a,b]=['#bb0000','#0000bb'].map(color=>{const c=stageBuffer(),x=c.getContext('2d');x.fillStyle=color;x.fillRect(0,0,c.width,c.height);x.fillStyle='#fff';x.fillRect(0,0,100,100);return c});
+ const p=s.canvas.getContext('2d'),pixel=()=>Array.from(p.getImageData(720,1280,1,1).data).join(',');
+ s.present(a);check(pixel()==='187,0,0,255','quadro base');s.present(b,'elements');check(pixel()==='0,0,187,255','quadro composto');check(!s.present(a),'bloqueio base');s.release('elements');check(pixel()==='0,0,187,255','quadro retido');
+ root.style.width='180px';root.style.height='320px';check(s.canvas.width===1440&&s.canvas.height===2560,'resolução estável');
+ check(root.querySelectorAll('canvas').length===1,'uma superfície');s.present(a);check(pixel()==='187,0,0,255','entrega ao base');check(p.getImageData(0,0,1,1).data[0]===255,'origem sem recorte');
+ result.textContent='APROVADO — Canvas 2D real, pixels e troca de produtor; não valida vídeo nem WebGL.';
+}catch(e){result.textContent='FALHA: '+e.message;}
+</script></html>
