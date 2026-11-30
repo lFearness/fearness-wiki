@@ -1,0 +1,7 @@
+# Novos corpos da Rupture — alinhamento
+
+Substituição dos três corpos pelos arquivos enviados, sem recompressão: 1440 × 2560, 60 FPS, 10 s. Os posters correspondem ao primeiro quadro dos novos vídeos. Desktop e mobile usam os mesmos arquivos. Os loops mantêm o enquadramento integral; não se aplica mais a compensação anterior de escala. O Canvas usa uma única operação de desenho nos loops. Nas transições ativas, a geometria é interpolada entre as correções medidas nos pontos de entrada/saída, utilizando a roupa como referência e mantendo a simetria dos reversos. Os mapas de sobreposição entre os oito corpos foram recalculados com as novas durações, assim como os pontos de retomada dos clipes.
+
+A transição Normal sem selos → Rupture preserva a duração de 1,65 s, com saída antes da antiga mistura gravada no clipe. Reserva ↔ Rupture Sobrecarga interna continua por sobreposição. Nenhuma mídia de rosto, máscara ou selo foi alterada. A duração original dos novos vídeos foi mantida: a emenda do loop não foi recortada nem reprocessada nesta revisão. Os ajustes de escala medidos não eliminam diferenças intrínsecas de pose, contorno ou iluminação entre vídeos gerados independentemente.
+
+Validação: 36 combinações de estados, 56 rotas e inversões, simetria espacial e referências de mídia aprovadas. A comparação dos quadros foi feita offline. A continuidade em reprodução e o FPS real no navegador ainda precisam de verificação no PC. Não foi executado build Vite nesta revisão.

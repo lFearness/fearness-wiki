@@ -1,0 +1,442 @@
+[
+  {
+    "file": "corpo-frente.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "1196",
+    "duration": "19.933333"
+  },
+  {
+    "file": "corpo-normal-rupture.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "180",
+    "duration": "3.000000"
+  },
+  {
+    "file": "corpo-normal-sem-selos.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "460",
+    "duration": "7.666667"
+  },
+  {
+    "file": "corpo-normal-sobrecarga.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "84",
+    "duration": "1.400000"
+  },
+  {
+    "file": "corpo-reserva-rupture.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "180",
+    "duration": "3.000000"
+  },
+  {
+    "file": "corpo-reserva-sem-selos.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "460",
+    "duration": "7.666667"
+  },
+  {
+    "file": "corpo-reserva.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "1196",
+    "duration": "19.933333"
+  },
+  {
+    "file": "corpo-rupture-estado-reserva.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "468",
+    "duration": "7.800000"
+  },
+  {
+    "file": "corpo-rupture-estado-sobrecarga.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "468",
+    "duration": "7.800000"
+  },
+  {
+    "file": "corpo-rupture-normal.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "180",
+    "duration": "3.000000"
+  },
+  {
+    "file": "corpo-rupture-reserva.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "180",
+    "duration": "3.000000"
+  },
+  {
+    "file": "corpo-rupture-sobrecarga.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "198",
+    "duration": "3.300000"
+  },
+  {
+    "file": "corpo-rupture.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "468",
+    "duration": "7.800000"
+  },
+  {
+    "file": "corpo-sobrecarga-normal.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "84",
+    "duration": "1.400000"
+  },
+  {
+    "file": "corpo-sobrecarga-rupture.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "198",
+    "duration": "3.300000"
+  },
+  {
+    "file": "corpo-sobrecarga.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "570",
+    "duration": "9.500000"
+  },
+  {
+    "file": "mascara-normal-reserva.mp4",
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83",
+    "duration": "1.383333"
+  },
+  {
+    "file": "mascara-normal-sobrecarga.mp4",
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "90",
+    "duration": "1.500000"
+  },
+  {
+    "file": "mascara-reserva-normal.mp4",
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83",
+    "duration": "1.383333"
+  },
+  {
+    "file": "mascara-reserva-sobrecarga.mp4",
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83",
+    "duration": "1.383333"
+  },
+  {
+    "file": "mascara-sobrecarga-normal.mp4",
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "90",
+    "duration": "1.500000"
+  },
+  {
+    "file": "mascara-sobrecarga-reserva.mp4",
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83",
+    "duration": "1.383333"
+  },
+  {
+    "file": "olhos-normal-reserva.mp4",
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83",
+    "duration": "1.383333"
+  },
+  {
+    "file": "olhos-normal-sobrecarga.mp4",
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "90",
+    "duration": "1.500000"
+  },
+  {
+    "file": "olhos-reserva-normal.mp4",
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83",
+    "duration": "1.383333"
+  },
+  {
+    "file": "olhos-reserva-sobrecarga.mp4",
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83",
+    "duration": "1.383333"
+  },
+  {
+    "file": "olhos-sobrecarga-normal.mp4",
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "90",
+    "duration": "1.500000"
+  },
+  {
+    "file": "olhos-sobrecarga-reserva.mp4",
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83",
+    "duration": "1.383333"
+  },
+  {
+    "file": "rupture-normal-estado-sobrecarga.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "72",
+    "duration": "1.200000"
+  },
+  {
+    "file": "rupture-reserva-estado-sobrecarga.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "72",
+    "duration": "1.200000"
+  },
+  {
+    "file": "rupture-sobrecarga-estado-normal.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "72",
+    "duration": "1.200000"
+  },
+  {
+    "file": "rupture-sobrecarga-estado-reserva.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "72",
+    "duration": "1.200000"
+  },
+  {
+    "file": "selo-direto-rupture-inverso.mp4",
+    "codec_name": "h264",
+    "width": 660,
+    "height": 720,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "90",
+    "duration": "1.500000"
+  },
+  {
+    "file": "selo-direto-rupture.mp4",
+    "codec_name": "h264",
+    "width": 660,
+    "height": 720,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "90",
+    "duration": "1.500000"
+  },
+  {
+    "file": "selo-rupture-inverso.mp4",
+    "codec_name": "h264",
+    "width": 660,
+    "height": 720,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "72",
+    "duration": "1.200000"
+  },
+  {
+    "file": "selo-rupture.mp4",
+    "codec_name": "h264",
+    "width": 660,
+    "height": 720,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "72",
+    "duration": "1.200000"
+  },
+  {
+    "file": "selo-sem-selo-inverso.mp4",
+    "codec_name": "h264",
+    "width": 660,
+    "height": 720,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "72",
+    "duration": "1.200000"
+  },
+  {
+    "file": "selo-sem-selo.mp4",
+    "codec_name": "h264",
+    "width": 660,
+    "height": 720,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "72",
+    "duration": "1.200000"
+  },
+  {
+    "file": "zoom-rosto-frente.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 1440,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "876",
+    "duration": "14.600000"
+  },
+  {
+    "file": "zoom-rosto-reserva.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 1440,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "867",
+    "duration": "14.450000"
+  },
+  {
+    "file": "zoom-rosto-rupture-reserva.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 1440,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "476",
+    "duration": "7.933333"
+  },
+  {
+    "file": "zoom-rosto-rupture-sobrecarga.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 1440,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "452",
+    "duration": "7.533333"
+  },
+  {
+    "file": "zoom-rosto-rupture.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 1440,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "560",
+    "duration": "9.333333"
+  },
+  {
+    "file": "zoom-rosto-sobrecarga.mp4",
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 1440,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "158",
+    "duration": "2.633333"
+  }
+]

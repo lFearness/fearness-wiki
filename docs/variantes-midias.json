@@ -1,0 +1,794 @@
+{
+  "corpo-frente.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "duration": "19.933333",
+      "nb_frames": "1196"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 960,
+      "avg_frame_rate": "60/1",
+      "duration": "19.933333",
+      "nb_frames": "1196"
+    },
+    "originalBytes": 18791966,
+    "optimizedBytes": 1619237
+  },
+  "corpo-normal-rupture.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "duration": "3.000000",
+      "nb_frames": "180"
+    },
+    "optimized": {
+      "width": 720,
+      "height": 1280,
+      "avg_frame_rate": "60/1",
+      "duration": "3.000000",
+      "nb_frames": "180"
+    },
+    "originalBytes": 3399068,
+    "optimizedBytes": 406829
+  },
+  "corpo-normal-sem-selos.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "duration": "7.666667",
+      "nb_frames": "460"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 960,
+      "avg_frame_rate": "60/1",
+      "duration": "7.666667",
+      "nb_frames": "460"
+    },
+    "originalBytes": 6277329,
+    "optimizedBytes": 504201
+  },
+  "corpo-normal-sobrecarga.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "duration": "1.400000",
+      "nb_frames": "84"
+    },
+    "optimized": {
+      "width": 720,
+      "height": 1280,
+      "avg_frame_rate": "60/1",
+      "duration": "1.400000",
+      "nb_frames": "84"
+    },
+    "originalBytes": 2749228,
+    "optimizedBytes": 470008
+  },
+  "corpo-reserva-rupture.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "duration": "3.000000",
+      "nb_frames": "180"
+    },
+    "optimized": {
+      "width": 720,
+      "height": 1280,
+      "avg_frame_rate": "60/1",
+      "duration": "3.000000",
+      "nb_frames": "180"
+    },
+    "originalBytes": 3382789,
+    "optimizedBytes": 405390
+  },
+  "corpo-reserva-sem-selos.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "duration": "7.666667",
+      "nb_frames": "460"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 960,
+      "avg_frame_rate": "60/1",
+      "duration": "7.666667",
+      "nb_frames": "460"
+    },
+    "originalBytes": 6042682,
+    "optimizedBytes": 494330
+  },
+  "corpo-reserva.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "duration": "19.933333",
+      "nb_frames": "1196"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 960,
+      "avg_frame_rate": "60/1",
+      "duration": "19.933333",
+      "nb_frames": "1196"
+    },
+    "originalBytes": 20721057,
+    "optimizedBytes": 1726610
+  },
+  "corpo-rupture-estado-reserva.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "duration": "10.000000",
+      "nb_frames": "600"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 960,
+      "avg_frame_rate": "60/1",
+      "duration": "10.000000",
+      "nb_frames": "600"
+    },
+    "originalBytes": 7151384,
+    "optimizedBytes": 876106
+  },
+  "corpo-rupture-estado-sobrecarga.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "duration": "10.000000",
+      "nb_frames": "600"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 960,
+      "avg_frame_rate": "60/1",
+      "duration": "10.000000",
+      "nb_frames": "600"
+    },
+    "originalBytes": 9473606,
+    "optimizedBytes": 833558
+  },
+  "corpo-rupture-normal.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "duration": "3.000000",
+      "nb_frames": "180"
+    },
+    "optimized": {
+      "width": 720,
+      "height": 1280,
+      "avg_frame_rate": "60/1",
+      "duration": "3.000000",
+      "nb_frames": "180"
+    },
+    "originalBytes": 3642924,
+    "optimizedBytes": 426521
+  },
+  "corpo-rupture-reserva.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "duration": "3.000000",
+      "nb_frames": "180"
+    },
+    "optimized": {
+      "width": 720,
+      "height": 1280,
+      "avg_frame_rate": "60/1",
+      "duration": "3.000000",
+      "nb_frames": "180"
+    },
+    "originalBytes": 3667812,
+    "optimizedBytes": 426317
+  },
+  "corpo-rupture-sobrecarga.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "duration": "3.300000",
+      "nb_frames": "198"
+    },
+    "optimized": {
+      "width": 720,
+      "height": 1280,
+      "avg_frame_rate": "60/1",
+      "duration": "3.300000",
+      "nb_frames": "198"
+    },
+    "originalBytes": 4037862,
+    "optimizedBytes": 503361
+  },
+  "corpo-rupture.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "duration": "10.000000",
+      "nb_frames": "600"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 960,
+      "avg_frame_rate": "60/1",
+      "duration": "10.000000",
+      "nb_frames": "600"
+    },
+    "originalBytes": 7149204,
+    "optimizedBytes": 841741
+  },
+  "corpo-sobrecarga-normal.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "duration": "1.400000",
+      "nb_frames": "84"
+    },
+    "optimized": {
+      "width": 720,
+      "height": 1280,
+      "avg_frame_rate": "60/1",
+      "duration": "1.400000",
+      "nb_frames": "84"
+    },
+    "originalBytes": 2845364,
+    "optimizedBytes": 482636
+  },
+  "corpo-sobrecarga-rupture.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "duration": "3.300000",
+      "nb_frames": "198"
+    },
+    "optimized": {
+      "width": 720,
+      "height": 1280,
+      "avg_frame_rate": "60/1",
+      "duration": "3.300000",
+      "nb_frames": "198"
+    },
+    "originalBytes": 3855613,
+    "optimizedBytes": 503064
+  },
+  "corpo-sobrecarga.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "duration": "9.500000",
+      "nb_frames": "570"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 960,
+      "avg_frame_rate": "60/1",
+      "duration": "9.500000",
+      "nb_frames": "570"
+    },
+    "originalBytes": 9901570,
+    "optimizedBytes": 727744
+  },
+  "mascara-normal-reserva.mp4": {
+    "source": {
+      "width": 1124,
+      "height": 840,
+      "avg_frame_rate": "60/1",
+      "duration": "1.383333",
+      "nb_frames": "83"
+    },
+    "optimized": {
+      "width": 720,
+      "height": 538,
+      "avg_frame_rate": "60/1",
+      "duration": "1.383333",
+      "nb_frames": "83"
+    },
+    "originalBytes": 1486983,
+    "optimizedBytes": 887313
+  },
+  "mascara-normal-sobrecarga.mp4": {
+    "source": {
+      "width": 1124,
+      "height": 840,
+      "avg_frame_rate": "60/1",
+      "duration": "1.500000",
+      "nb_frames": "90"
+    },
+    "optimized": {
+      "width": 720,
+      "height": 538,
+      "avg_frame_rate": "60/1",
+      "duration": "1.500000",
+      "nb_frames": "90"
+    },
+    "originalBytes": 2011575,
+    "optimizedBytes": 1230740
+  },
+  "mascara-reserva-normal.mp4": {
+    "source": {
+      "width": 1124,
+      "height": 840,
+      "avg_frame_rate": "60/1",
+      "duration": "1.383333",
+      "nb_frames": "83"
+    },
+    "optimized": {
+      "width": 720,
+      "height": 538,
+      "avg_frame_rate": "60/1",
+      "duration": "1.383333",
+      "nb_frames": "83"
+    },
+    "originalBytes": 1448467,
+    "optimizedBytes": 854398
+  },
+  "mascara-reserva-sobrecarga.mp4": {
+    "source": {
+      "width": 1124,
+      "height": 840,
+      "avg_frame_rate": "60/1",
+      "duration": "1.383333",
+      "nb_frames": "83"
+    },
+    "optimized": {
+      "width": 720,
+      "height": 538,
+      "avg_frame_rate": "60/1",
+      "duration": "1.383333",
+      "nb_frames": "83"
+    },
+    "originalBytes": 1823653,
+    "optimizedBytes": 1093693
+  },
+  "mascara-sobrecarga-normal.mp4": {
+    "source": {
+      "width": 1124,
+      "height": 840,
+      "avg_frame_rate": "60/1",
+      "duration": "1.500000",
+      "nb_frames": "90"
+    },
+    "optimized": {
+      "width": 720,
+      "height": 538,
+      "avg_frame_rate": "60/1",
+      "duration": "1.500000",
+      "nb_frames": "90"
+    },
+    "originalBytes": 1982969,
+    "optimizedBytes": 1177047
+  },
+  "mascara-sobrecarga-reserva.mp4": {
+    "source": {
+      "width": 1124,
+      "height": 840,
+      "avg_frame_rate": "60/1",
+      "duration": "1.383333",
+      "nb_frames": "83"
+    },
+    "optimized": {
+      "width": 720,
+      "height": 538,
+      "avg_frame_rate": "60/1",
+      "duration": "1.383333",
+      "nb_frames": "83"
+    },
+    "originalBytes": 1834124,
+    "optimizedBytes": 1054610
+  },
+  "olhos-normal-reserva.mp4": {
+    "source": {
+      "width": 1124,
+      "height": 840,
+      "avg_frame_rate": "60/1",
+      "duration": "1.383333",
+      "nb_frames": "83"
+    },
+    "optimized": {
+      "width": 720,
+      "height": 538,
+      "avg_frame_rate": "60/1",
+      "duration": "1.383333",
+      "nb_frames": "83"
+    },
+    "originalBytes": 1049286,
+    "optimizedBytes": 621741
+  },
+  "olhos-normal-sobrecarga.mp4": {
+    "source": {
+      "width": 1124,
+      "height": 840,
+      "avg_frame_rate": "60/1",
+      "duration": "1.500000",
+      "nb_frames": "90"
+    },
+    "optimized": {
+      "width": 720,
+      "height": 538,
+      "avg_frame_rate": "60/1",
+      "duration": "1.500000",
+      "nb_frames": "90"
+    },
+    "originalBytes": 1361561,
+    "optimizedBytes": 671649
+  },
+  "olhos-reserva-normal.mp4": {
+    "source": {
+      "width": 1124,
+      "height": 840,
+      "avg_frame_rate": "60/1",
+      "duration": "1.383333",
+      "nb_frames": "83"
+    },
+    "optimized": {
+      "width": 720,
+      "height": 538,
+      "avg_frame_rate": "60/1",
+      "duration": "1.383333",
+      "nb_frames": "83"
+    },
+    "originalBytes": 1045383,
+    "optimizedBytes": 598481
+  },
+  "olhos-reserva-sobrecarga.mp4": {
+    "source": {
+      "width": 1124,
+      "height": 840,
+      "avg_frame_rate": "60/1",
+      "duration": "1.383333",
+      "nb_frames": "83"
+    },
+    "optimized": {
+      "width": 720,
+      "height": 538,
+      "avg_frame_rate": "60/1",
+      "duration": "1.383333",
+      "nb_frames": "83"
+    },
+    "originalBytes": 912108,
+    "optimizedBytes": 495500
+  },
+  "olhos-sobrecarga-normal.mp4": {
+    "source": {
+      "width": 1124,
+      "height": 840,
+      "avg_frame_rate": "60/1",
+      "duration": "1.500000",
+      "nb_frames": "90"
+    },
+    "optimized": {
+      "width": 720,
+      "height": 538,
+      "avg_frame_rate": "60/1",
+      "duration": "1.500000",
+      "nb_frames": "90"
+    },
+    "originalBytes": 1330962,
+    "optimizedBytes": 677543
+  },
+  "olhos-sobrecarga-reserva.mp4": {
+    "source": {
+      "width": 1124,
+      "height": 840,
+      "avg_frame_rate": "60/1",
+      "duration": "1.383333",
+      "nb_frames": "83"
+    },
+    "optimized": {
+      "width": 720,
+      "height": 538,
+      "avg_frame_rate": "60/1",
+      "duration": "1.383333",
+      "nb_frames": "83"
+    },
+    "originalBytes": 919622,
+    "optimizedBytes": 515028
+  },
+  "rupture-normal-estado-sobrecarga.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "duration": "1.550000",
+      "nb_frames": "93"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 960,
+      "avg_frame_rate": "60/1",
+      "duration": "1.550000",
+      "nb_frames": "93"
+    },
+    "originalBytes": 1447322,
+    "optimizedBytes": 189714
+  },
+  "rupture-reserva-estado-sobrecarga.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "duration": "1.550000",
+      "nb_frames": "93"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 960,
+      "avg_frame_rate": "60/1",
+      "duration": "1.550000",
+      "nb_frames": "93"
+    },
+    "originalBytes": 1447322,
+    "optimizedBytes": 189714
+  },
+  "rupture-sobrecarga-estado-normal.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "duration": "1.550000",
+      "nb_frames": "93"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 960,
+      "avg_frame_rate": "60/1",
+      "duration": "1.550000",
+      "nb_frames": "93"
+    },
+    "originalBytes": 1427749,
+    "optimizedBytes": 213853
+  },
+  "rupture-sobrecarga-estado-reserva.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "duration": "1.550000",
+      "nb_frames": "93"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 960,
+      "avg_frame_rate": "60/1",
+      "duration": "1.550000",
+      "nb_frames": "93"
+    },
+    "originalBytes": 1427749,
+    "optimizedBytes": 213853
+  },
+  "selo-direto-rupture-inverso.mp4": {
+    "source": {
+      "width": 660,
+      "height": 720,
+      "avg_frame_rate": "60/1",
+      "duration": "1.500000",
+      "nb_frames": "90"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 590,
+      "avg_frame_rate": "60/1",
+      "duration": "1.500000",
+      "nb_frames": "90"
+    },
+    "originalBytes": 603152,
+    "optimizedBytes": 127802
+  },
+  "selo-direto-rupture.mp4": {
+    "source": {
+      "width": 660,
+      "height": 720,
+      "avg_frame_rate": "60/1",
+      "duration": "1.500000",
+      "nb_frames": "90"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 590,
+      "avg_frame_rate": "60/1",
+      "duration": "1.500000",
+      "nb_frames": "90"
+    },
+    "originalBytes": 608930,
+    "optimizedBytes": 132827
+  },
+  "selo-rupture-inverso.mp4": {
+    "source": {
+      "width": 660,
+      "height": 720,
+      "avg_frame_rate": "60/1",
+      "duration": "1.200000",
+      "nb_frames": "72"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 590,
+      "avg_frame_rate": "60/1",
+      "duration": "1.200000",
+      "nb_frames": "72"
+    },
+    "originalBytes": 367108,
+    "optimizedBytes": 70593
+  },
+  "selo-rupture.mp4": {
+    "source": {
+      "width": 660,
+      "height": 720,
+      "avg_frame_rate": "60/1",
+      "duration": "1.200000",
+      "nb_frames": "72"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 590,
+      "avg_frame_rate": "60/1",
+      "duration": "1.200000",
+      "nb_frames": "72"
+    },
+    "originalBytes": 375111,
+    "optimizedBytes": 71786
+  },
+  "selo-sem-selo-inverso.mp4": {
+    "source": {
+      "width": 660,
+      "height": 720,
+      "avg_frame_rate": "60/1",
+      "duration": "1.200000",
+      "nb_frames": "72"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 590,
+      "avg_frame_rate": "60/1",
+      "duration": "1.200000",
+      "nb_frames": "72"
+    },
+    "originalBytes": 509817,
+    "optimizedBytes": 111856
+  },
+  "selo-sem-selo.mp4": {
+    "source": {
+      "width": 660,
+      "height": 720,
+      "avg_frame_rate": "60/1",
+      "duration": "1.200000",
+      "nb_frames": "72"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 590,
+      "avg_frame_rate": "60/1",
+      "duration": "1.200000",
+      "nb_frames": "72"
+    },
+    "originalBytes": 501460,
+    "optimizedBytes": 111052
+  },
+  "zoom-rosto-frente.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 1440,
+      "avg_frame_rate": "60/1",
+      "duration": "14.600000",
+      "nb_frames": "876"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 540,
+      "avg_frame_rate": "60/1",
+      "duration": "14.600000",
+      "nb_frames": "876"
+    },
+    "originalBytes": 24844219,
+    "optimizedBytes": 2175395
+  },
+  "zoom-rosto-reserva.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 1440,
+      "avg_frame_rate": "60/1",
+      "duration": "14.450000",
+      "nb_frames": "867"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 540,
+      "avg_frame_rate": "60/1",
+      "duration": "14.450000",
+      "nb_frames": "867"
+    },
+    "originalBytes": 19591333,
+    "optimizedBytes": 1975828
+  },
+  "zoom-rosto-rupture-reserva.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 1440,
+      "avg_frame_rate": "60/1",
+      "duration": "7.933333",
+      "nb_frames": "476"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 540,
+      "avg_frame_rate": "60/1",
+      "duration": "7.933333",
+      "nb_frames": "476"
+    },
+    "originalBytes": 9123992,
+    "optimizedBytes": 932608
+  },
+  "zoom-rosto-rupture-sobrecarga.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 1440,
+      "avg_frame_rate": "60/1",
+      "duration": "7.533333",
+      "nb_frames": "452"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 540,
+      "avg_frame_rate": "60/1",
+      "duration": "7.533333",
+      "nb_frames": "452"
+    },
+    "originalBytes": 9175949,
+    "optimizedBytes": 869571
+  },
+  "zoom-rosto-rupture.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 1440,
+      "avg_frame_rate": "60/1",
+      "duration": "9.333333",
+      "nb_frames": "560"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 540,
+      "avg_frame_rate": "60/1",
+      "duration": "9.333333",
+      "nb_frames": "560"
+    },
+    "originalBytes": 8672826,
+    "optimizedBytes": 1124842
+  },
+  "zoom-rosto-sobrecarga.mp4": {
+    "source": {
+      "width": 1440,
+      "height": 1440,
+      "avg_frame_rate": "60/1",
+      "duration": "2.633333",
+      "nb_frames": "158"
+    },
+    "optimized": {
+      "width": 540,
+      "height": 540,
+      "avg_frame_rate": "60/1",
+      "duration": "2.633333",
+      "nb_frames": "158"
+    },
+    "originalBytes": 2624439,
+    "optimizedBytes": 271012
+  }
+}

@@ -1,0 +1,26 @@
+# Atualizações pós-React — integração e validação
+
+## Escopo e decisões
+
+1. Nitidez facial desktop: a imagem facial sobreposta foi retirada conforme pedido posterior. O zoom é vídeo 1440×1440 a 60 FPS; os rostos estáticos permanecem para celular/tablet. A nitidez dos corpos usa Canvas no DPR físico limitado à resolução fonte, com desenho por quadro apresentado. O ajuste da transição Normal/Sobrecarga foi localizado à região dos olhos, preservando seus 84 quadros; o reverso foi recodificado da sequência invertida. Os dois novos loops sem selo permanecem em 60 FPS.
+2. FPS no zoom: um decodificador facial, sem imagens estáticas no palco desktop, e liberação 240 ms após fechar; menor atividade do fundo durante zoom. Os corpos ocultos são descarregados após as trocas; preparação antecipada restrita ao destino e clipe necessários. Não se garante 60 FPS efetivos em todo hardware.
+3. Clique no complemento fecha o bloco, salvo controles, imagens/vídeos, links e seleção de texto. O contorno e a animação existentes permanecem.
+4. e 10. Estado transformado independe da aba no desktop e tem prioridade somente com selos removidos e excedente ativo. Recolocar selos ou desligar excedente retorna ao estado determinado pelas condições convencionais, sem redefinir os seletores.
+5. A comparação por registro de imagens das máscaras detectou apenas diferenças geométricas muito pequenas. Foi unificada a razão da caixa estática/clip para 1124:840; foram aplicados ajustes estáticos de alinhamento nos estados em que reduziram o erro medido. O terceiro estado foi mantido por não haver melhora mensurável. Os clipes de máscara não foram recodificados. Requer verificação visual no navegador.
+6–9, 11. Oito loops e doze clipes direcionais instalados, com quatro famílias de transições e sobreposições. Os loops entre formas convencionais e transformadas foram mapeados a partir de poses e diferenças temporais. As transições partem dos nós visuais compatíveis e permitem inversão/reorientação; em rotas sem clipe específico (por exemplo Sobrecarga convencional sem selos), usa-se sobreposição aproximada em movimento. O destino é carregado antes de iniciar o clipe e buscado durante seu trecho final. Ainda pode haver latência de carregamento ou diferença de enquadramento, principalmente em rede lenta e hardware limitado. Os reversos podem mudar a direção instantânea do movimento.
+12. Seis loops faciais e seis retratos correspondentes, incluindo Rupture Reserva e Sobrecarga. O loop da Sobrecarga transformada já foi recebido com o trecho inicial descartado. Correspondência com o corpo: 0/4 Normal, 3/5 Reserva, 1 Sobrecarga, 2 Rupture, 6 Rupture Reserva, 7 Rupture Sobrecarga. Durante clipes intermediários o rosto acompanha o último corpo estabelecido e muda quando o próximo corpo entra; não há transições faciais específicas para cada clipe.
+
+Mobile: as três abas são independentes da ativação da Rupture no desktop. O selo continua demonstrando as condições canônicas, sem mudar o corpo exibido na aba Personagem ou Transformação. Escolheu-se um botão de retorno/visualização explícito, não uma navegação automática a cada seta: isso permite observar o dinamismo e escolher o momento de ir ao corpo. Voltar ao Normal também é possível pelo botão. A Rupture aparece em Transformação desde a abertura da aba, e os olhos da máscara mudam seu estado. A origem e selo seguem imediatamente o corpo. A explicação de Sobrecarga passou para Poder.
+
+## Verificações efetivamente realizadas
+
+- `npm test`: 36 combinações × 3 abas de desktop, 36 seleções mobile, 56 rotas entre corpos e correspondências reversas; 6 subtestes adicionais de prioridades, revisão, termos e cache/ranges.
+- Análise de sintaxe de 45 arquivos JS/JSX com TypeScript transpileModule. Não substitui o build do Vite.
+- `npm run verify:assets`: referências estáticas presentes.
+- ffprobe: 44 vídeos inventariados; 20 vídeos corporais 1440×2560 a 60 FPS, 6 vídeos faciais 1440×1440 a 60 FPS. Ver manifesto final.
+- Teste isolado no Chromium com os módulos do projeto e clipes sintéticos reduzidos: passagem Normal/Reserva; inversão durante o clipe de Sobrecarga; entrada em Rupture; Reserva e Sobrecarga transformadas; abertura/fechamento do zoom e continuidade de desenho do canvas durante zoom; recolhimento pelo complemento; sem exceções de JavaScript no cenário. Não foi um teste da árvore React nem da qualidade dos clipes reais.
+- Tentativas de `npm install` offline e online não funcionaram: ENOTCACHED/EAI_AGAIN, dependências não disponíveis. Navegação HTTP do Chromium também foi bloqueada pelo ambiente; o teste isolado foi feito com scripts e mídias incorporados. `npm run build` e `npm run test:e2e` deverão ser executados no VS Code.
+
+## Conferência recomendada
+
+Desktop: testar 8 estados, especialmente ativação da Rupture com olhos da máscara pré-selecionados, navegação de Transformação para Poder, reversões rápidas durante os clipes, hover sobre o rosto, nitidez e FPS efetivo com o zoom ativo. Mobile: testar 3 abas e gestos, botões de retorno ao corpo, comportamento independente dos selos, ordem da aba Transformação, imagem facial e reprodução em loop. Confirmar visualmente o encaixe da máscara. Não publicar antes dessa revisão.
