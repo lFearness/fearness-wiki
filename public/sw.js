@@ -9,7 +9,7 @@ const SCOPE=new URL(self.registration.scope);
 const MAX_ENTRIES=96;
 function mediaKey(input){
  const u=new URL(input);
- if(u.origin!==SCOPE.origin||!u.pathname.startsWith(SCOPE.pathname+'assets/')||!(/\.(webp|mp4)$/i.test(u.pathname)||u.pathname.startsWith(SCOPE.pathname+'assets/elements/')&&/\.(png|json)$/i.test(u.pathname)))return null;
+ if(u.origin!==SCOPE.origin||!u.pathname.startsWith(SCOPE.pathname+'assets/')||!(/\.(webp|mp4)$/i.test(u.pathname)||u.pathname.startsWith(SCOPE.pathname+'assets/elements/')&&/\.(png|json|bin)$/i.test(u.pathname)))return null;
  // As variantes ?v= antigas referem-se ao mesmo arquivo físico no build.
  u.search='';u.hash='';const entry=MANIFEST[u.pathname.slice(SCOPE.pathname.length)];if(entry)u.searchParams.set('__fr',entry.hash);return u.href;
 }
