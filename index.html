@@ -17,12 +17,79 @@
 <meta name="theme-color" content="#050507">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="image" href="./assets/img/poster-corpo-frente.webp?v=visual3" type="image/webp" fetchpriority="high">
+<link rel="preload" as="image" href="./assets/img/poster-corpo-frente.webp" type="image/webp" fetchpriority="high">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800&display=swap"></noscript>
+<style id="startup-style">
+/* O primeiro carregamento tem apenas a marca; nunca é exibida em visitas rápidas. */
+html[data-startup="pending"] #root{visibility:hidden}
+#startup{position:fixed;inset:0;z-index:9999;display:none;place-items:center;pointer-events:auto;color:#fff;text-align:center;overflow:hidden}
+#startup[data-visible]{display:grid}
+#startup-backdrop{position:absolute;inset:0;background:#050507}
+#startup-brand{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%;padding:0 8px}
+#startup-title{position:relative;display:inline-block;font:800 clamp(2.6rem,11vw,5rem)/1.12 'Cinzel',Georgia,serif;letter-spacing:.12em;white-space:nowrap;transform-origin:center center}
+#startup-subtitle{display:inline-block;color:#b78bff;font:800 .95rem/1.65 'Cinzel',Georgia,serif;letter-spacing:.25em;text-transform:uppercase;white-space:nowrap;transform-origin:center center}
+@media(min-width:1000px){#startup-title{font-size:clamp(3.4rem,7.2vw,6.3rem)}#startup-subtitle{font-size:1.4rem;letter-spacing:.38em;line-height:1.4}}
+html[data-startup="handoff"] #root [data-startup-title],html[data-startup="handoff"] #root [data-startup-subtitle]{visibility:hidden}
+</style>
 </head>
 <body>
 <div id="root"></div>
+<div id="startup" aria-hidden="true"><div id="startup-backdrop"></div><div id="startup-brand"><span id="startup-title" translate="no">FEARNESS</span><span id="startup-subtitle">O Fragmento Funesto</span></div></div>
+<script>
+(() => {
+  const html = document.documentElement, root = document.getElementById('root');
+  const splash = document.getElementById('startup'), title = document.getElementById('startup-title'), subtitle = document.getElementById('startup-subtitle');
+  let settled = false, shown = false, waiting = false;
+  html.dataset.startup = 'pending';
+  // A decisão usa o tempo real de preparação, não o modelo do aparelho nem a velocidade declarada da rede.
+  const show = setTimeout(() => { if (!settled) { shown = true; splash.setAttribute('data-visible', ''); } }, 400);
+  const poster = new Image();
+  poster.fetchPriority = 'high';
+  poster.src = './assets/img/poster-corpo-frente.webp';
+  const posterReady = poster.decode ? poster.decode().catch(() => {}) : Promise.resolve();
+  const cleanup = () => {
+    delete html.dataset.startup;
+    splash.remove();
+    document.getElementById('startup-style')?.remove();
+  };
+  function finish() {
+    if (settled) return;
+    settled = true; clearTimeout(show); clearTimeout(watchdog);
+    const target = root.querySelector('h1 [data-startup-title]'), targetSub = root.querySelector('[data-startup-subtitle]');
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!shown || reduced || !target || !targetSub || !splash.animate) { cleanup(); return; }
+    delete html.dataset.startup;
+    // No celular a marca chega ao centro exato do título real; no desktop apenas se dissolve.
+    const mobile = html.dataset.layout === 'mobile';
+    const duration = mobile ? 250 : 160;
+    if (mobile) {
+      const pairs = [[title,target],[subtitle,targetSub]].map(([el,dest])=>({el,a:el.getBoundingClientRect(),b:dest.getBoundingClientRect()}));
+      if (pairs.every(({a,b})=>a.width && b.width && b.bottom > 0 && b.top < innerHeight)) {
+        html.dataset.startup = 'handoff';
+        for (const {el,a,b} of pairs) {
+          const dx = b.left + b.width/2 - a.left - a.width/2;
+          const dy = b.top + b.height/2 - a.top - a.height/2;
+          const scale = b.width / a.width;
+          el.animate([{transform:'none'}, {transform:`translate(${dx}px,${dy}px) scale(${scale})`}], {duration, easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'});
+        }
+        // Dissolve somente o fundo para deixar a marca legível durante o deslocamento.
+        document.getElementById('startup-backdrop').animate([{opacity:1},{opacity:0}], {duration, easing:'ease-out',fill:'forwards'});
+      } else splash.animate([{opacity:1},{opacity:0}], {duration,fill:'forwards'});
+    } else splash.animate([{opacity:1},{opacity:0}], {duration,fill:'forwards'});
+    setTimeout(cleanup, duration);
+  }
+  const watchdog = setTimeout(finish, 10000);
+  window.addEventListener('fearness:startup-ready', () => {
+    if (waiting || settled) return;
+    waiting = true;
+    // Espera apenas o primeiro poster; o vídeo e as mídias secundárias continuam carregando normalmente.
+    let limit;
+    Promise.race([posterReady, new Promise(resolve => { limit = setTimeout(resolve, 800); })]).then(() => {clearTimeout(limit); finish();});
+  }, {once:true});
+  window.addEventListener('fearness:startup-error', finish, {once:true});
+})();
+</script>
 <script type="module" src="/src/main.jsx"></script>
 </body>
 </html>
