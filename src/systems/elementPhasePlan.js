@@ -5,7 +5,7 @@ export function frameDelta(a,b,len){return ((a-b+len/2)%len+len)%len-len/2;}
 export function planLoopFrames(a,b,origin,start,maps){
  const counts=LOOP_FRAMES, out={[origin]:wrapFrame(start,counts[origin])};
  function join(x,y,at){const f=wrapFrame(out[x]+at,counts[x]),m=maps[`${x}-${y}`]?.[f];if(!Number.isInteger(m)||m<0||m>=counts[y])throw Error('Mapa de emenda ausente: '+x+'-'+y);out[y]=wrapFrame(m-at,counts[y]);}
- if(a===1&&b===2){if(origin===1){join(1,5,13);join(5,2,74);}else{join(2,5,15);join(5,1,76);}}
- else join(origin,origin===a?b:a,b===2?(origin===a?74:15):24);
+ if(a===1&&b===2){if(origin===1){join(1,5,38);join(5,2,81);}else{join(2,5,8);join(5,1,51);}}
+ else join(origin,origin===a?b:a,b===2?(origin===a?81:8):24);
  return out;
 }
