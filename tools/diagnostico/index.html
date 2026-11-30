@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diagnóstico de nitidez — corpo de Fearness</title>
+<style>
+body{margin:0;background:#050507;color:#eee;font:14px/1.5 system-ui,sans-serif;padding:14px}
+h1{font-size:1.1rem;margin:0 0 6px}p{margin:4px 0;color:#bbb;max-width:90ch}
+#row{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px}
+.p{display:flex;flex-direction:column;gap:6px}.p b{font-size:.85rem}.box{position:relative;background:#fff;aspect-ratio:9/16}
+.box video,.box canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+button{background:#1b1233;color:#fff;border:1px solid #8a3ffc;border-radius:14px;padding:6px 12px;cursor:pointer}
+pre{background:#0d0a18;padding:10px;border-radius:8px;white-space:pre-wrap;max-width:110ch}
+</style>
+<h1>Diagnóstico de nitidez — corpo de Fearness</h1>
+<p>Quatro formas de reduzir o <b>mesmo</b> vídeo (1440×2560) para o tamanho do palco. Compare lado a lado, de preferência com zoom do navegador em 100% e na escala de tela que você usa no dia a dia. Pause para medir (variância do laplaciano: quanto maior, mais contraste de bordas; aliasing também aumenta o número).</p>
+<p><button id="pp">Pausar</button> <button id="m">Medir quadro atual</button> <label>altura do palco (px) <input id="h" type="number" value="" style="width:80px"></label></p>
+<div id="row"></div>
+<pre id="out">Carregando…</pre>
+<script>
+const SRC='/assets/video/corpo-frente.mp4';
+const modes=[
+ ['A · vídeo nativo (sem canvas)','native'],
+ ['B · canvas, smoothing "high" (como o site atual)','high'],
+ ['C · canvas, smoothing "low"','low'],
+ ['D · canvas, redução em etapas de ½ (aproxima mipmap)','steps']];
+const dpr=Math.max(1,devicePixelRatio||1);
+const h=document.getElementById('h');h.value=Math.max(300,Math.round(innerHeight-170));
+const row=document.getElementById('row'),out=document.getElementById('out'),vids=[],cvs=[];
+const master=document.createElement('video');master.src=SRC;master.muted=true;master.loop=true;master.playsInline=true;master.autoplay=true;
+let nativeVid=null;
+function build(){row.innerHTML='';cvs.length=0;const H=+h.value,W=Math.round(H*9/16);
+ for(const [label,mode] of modes){const p=document.createElement('div');p.className='p';p.innerHTML='<b>'+label+'</b>';const box=document.createElement('div');box.className='box';box.style.width=W+'px';box.style.height=H+'px';
+  if(mode==='native'){nativeVid=document.createElement('video');nativeVid.src=SRC;nativeVid.muted=true;nativeVid.loop=true;nativeVid.playsInline=true;nativeVid.autoplay=true;box.appendChild(nativeVid)}
+  else{const c=document.createElement('canvas');c.width=Math.round(W*dpr);c.height=Math.round(H*dpr);c.dataset.mode=mode;box.appendChild(c);cvs.push(c)}
+  p.appendChild(box);row.appendChild(p)}}
+function draw(){for(const c of cvs){const x=c.getContext('2d',{alpha:false}),w=c.width,hh=c.height,v=master;if(v.readyState<2||!v.videoWidth)continue;
+  x.fillStyle='#fff';x.fillRect(0,0,w,hh);const m=c.dataset.mode;
+  if(m==='steps'){let sw=v.videoWidth,sh=v.videoHeight,src=v;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+   const tmp=document.createElement('canvas');while(sw/2>w){const t=document.createElement('canvas');t.width=Math.ceil(sw/2);t.height=Math.ceil(sh/2);const tx=t.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(src,0,0,t.width,t.height);src=t;sw=t.width;sh=t.height}
+   x.drawImage(src,0,0,w,hh)}
+  else{x.imageSmoothingEnabled=true;x.imageSmoothingQuality=m;x.drawImage(v,0,0,w,hh)}}
+ requestAnimationFrame(draw)}
+function lap(c){const x=c.getContext('2d'),{data,width:w,height:hh}=x.getImageData(0,0,c.width,c.height);const g=new Float32Array(w*hh);for(let i=0;i<g.length;i++)g[i]=.299*data[i*4]+.587*data[i*4+1]+.114*data[i*4+2];
+ let s=0,s2=0,n=0;for(let y=1;y<hh-1;y++)for(let xx=1;xx<w-1;xx++){const i=y*w+xx,l=4*g[i]-g[i-1]-g[i+1]-g[i-w]-g[i+w];s+=l;s2+=l*l;n++}const m=s/n;return s2/n-m*m}
+document.getElementById('pp').onclick=e=>{const pl=!master.paused;for(const v of [master,nativeVid])if(v)pl?v.pause():v.play();e.target.textContent=pl?'Reproduzir':'Pausar'};
+document.getElementById('m').onclick=()=>{const r=cvs.map(c=>c.dataset.mode+': '+lap(c).toFixed(0));
+ out.textContent=['devicePixelRatio: '+dpr,'palco CSS: '+row.querySelector('.box').style.width+' × '+row.querySelector('.box').style.height,'canvas físico: '+cvs[0].width+' × '+cvs[0].height,'vídeo: '+master.videoWidth+' × '+master.videoHeight,'tempo: '+master.currentTime.toFixed(2)+' s','','Nitidez medida (canvas): ',...r,'','O vídeo nativo (A) não pode ser medido por script; compare-o visualmente com B, C e D.'].join('\n')};
+h.onchange=build;build();draw();master.addEventListener('loadeddata',()=>{out.textContent='Pronto. Pause e clique em "Medir quadro atual".'});
+master.addEventListener('error',()=>{out.textContent='Não consegui carregar '+SRC+'. Rode com "npm run dev" e confirme que public/assets/video/corpo-frente.mp4 existe.'});
+</script>
+</html>

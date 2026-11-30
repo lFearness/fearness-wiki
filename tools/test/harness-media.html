@@ -1,0 +1,12 @@
+<!doctype html><meta charset=utf-8><base href="/"><style>body{margin:0;background:#222}.fr{position:relative;width:420px;background:#000}.fr img{display:block;width:100%;height:auto}.eo{position:absolute;inset:0;opacity:0}</style>
+<div id=root><div class=fr id=fr><img id=im alt=""></div></div><script src=/harness/bundle2.js></script>
+<script>
+const FAM={olhos:{imgs:['olhos-normal','olhos-reserva','olhos-sobrecarga'].map(n=>'assets/img/'+n+'.webp?v=tone1'),urls:IM.eyeVideos,rate:1},
+ mascara:{imgs:['mascara-normal','mascara-reserva','mascara-sobrecarga'].map(n=>'assets/img/'+n+'.webp?v=tone1'),urls:IM.maskVideos,rate:1},
+ selo:{imgs:['assets/img/selo.webp?v=tone1','assets/img/selo-removido.webp?v=tone1','assets/img/selo-rupture.webp?v=tone1'],urls:IM.sealVideos,rate:1.2}};
+const fam=new URLSearchParams(location.search).get('f')||'olhos';const F=FAM[fam];
+window.events=[];
+window.ctl=IM.createInterruptibleMedia({root:document.getElementById('root'),frame:document.getElementById('fr'),im:document.getElementById('im'),images:F.imgs,family:fam,urls:F.urls,rate:F.rate,
+ onTarget:(n,o)=>events.push('T'+o+'>'+n),onSettled:n=>events.push('S'+n),onFailure:n=>events.push('F'+n)});
+window.imgs=F.imgs;ctl.refresh();
+</script>

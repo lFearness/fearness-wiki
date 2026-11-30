@@ -1,0 +1,24 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']});
+const p=await b.newPage({viewport:{width:800,height:700}});const logs=[];p.on('console',m=>{if(['warning','error'].includes(m.type()))logs.push(m.text())});p.on('pageerror',e=>logs.push('PAGEERROR '+e.message));
+await p.goto('http://localhost:8123/harness/index.html');
+await p.evaluate(()=>ctl.start({warm:true}));await p.waitForTimeout(2500);
+const state=()=>p.evaluate(()=>({cur:ctl.current,tgt:ctl.target,work:ctl.working,vis:vids.map((v,i)=>v.style.opacity==='1'&&v.classList.contains('is-visible')?i:null).filter(x=>x!==null),op:vids.map(v=>v.style.opacity).join(','),paused:vids[ctl.current].paused,t:+vids[ctl.current].currentTime.toFixed(2)}));
+const settle=async(max=9000)=>{const t0=Date.now();while(Date.now()-t0<max){const s=await state();if(!s.work&&s.cur===s.tgt)return s;await p.waitForTimeout(100)}return await state()};
+const run=async(name,fn)=>{const t0=Date.now();await fn();const s=await settle();const t1=await state();await p.waitForTimeout(500);const s2=await state();
+ const ok=s.cur===s.tgt&&s.vis.length===1&&s.vis[0]===s.cur&&!s2.paused&&s2.t!==s.t;console.log((ok?'OK  ':'FALHA')+' '+name.padEnd(46),'cur',s.cur,'tgt',s.tgt,'visíveis',JSON.stringify(s.vis),'opac',s.op,'tocando',!s2.paused,'t',s.t+'->'+s2.t,'('+(Date.now()-t0)+'ms)')};
+const T=n=>p.evaluate(n=>ctl.setTarget(n),n);
+await run('0→1 (Normal→Sobrecarga)',()=>T(1));
+await run('1→0 (Sobrecarga→Normal)',()=>T(0));
+await run('0→3 (Normal→Reserva)',()=>T(3));
+await run('3→1 (Reserva→Sobrecarga)',()=>T(1));
+await run('1→3 (Sobrecarga→Reserva)',()=>T(3));
+await run('3→0',()=>T(0));
+await run('0→2 (Rupture direto)',()=>T(2));
+await run('2→0',()=>T(0));
+await run('inversão súbita: 0→1, 450ms depois →0',async()=>{await T(1);await p.waitForTimeout(450);await T(0)});
+await run('inversão súbita: 1→0, 300ms depois →1',async()=>{await T(1);await settle();await T(0);await p.waitForTimeout(300);await T(1)});
+await run('rajada: 1,0,3,1,0,3,1 a cada 140ms, fim em 3',async()=>{for(const n of [1,0,3,1,0,3,1,0,3]){await T(n);await p.waitForTimeout(140)}});
+await run('rajada: 2,1,0,2,0 a cada 200ms, fim em 0',async()=>{for(const n of [2,1,0,2,0]){await T(n);await p.waitForTimeout(200)}});
+console.log('avisos/erros:',logs.length?logs.join(' | '):'nenhum');
+await b.close()})()

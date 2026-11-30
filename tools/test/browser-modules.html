@@ -1,0 +1,14 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="../../src/styles/mobile.css"></head><body><div id="root"><div id="bg"></div><h1>FEARNESS</h1><p class="sub">Teste isolado</p><nav id="nav"><button>Personagem</button><button>Poder</button><button>Restrição</button><button>Transformação</button></nav><main><section id="s0" class="on"><h2>Personagem</h2><div id="q0" class="qg"></div><p style="height:600px">Área de gesto</p></section><section id="s1"><h2>Poder</h2><div id="q1" class="qg"></div><div id="b1"></div><p style="height:600px">Área de gesto</p></section><section id="s2"><h2>Restrição</h2><div id="q2" class="qg"></div><div id="b2"></div></section><section id="s3"><h2>Transformação</h2><div id="q3" class="qg"></div><div id="b3"></div></section></main></div>
+<script type="module">
+import {installBackgroundFx} from '../../src/systems/BackgroundFx.js';
+import {installContentKeys} from '../../src/systems/ContentKeys.js';
+import {installMobileSwipe} from '../../src/systems/MobileSwipe.js';
+import {buildQuadrants,configureQuadrants,installQuadrantMetrics} from '../../src/systems/QuadrantGroup.js';
+import {createReserveBars} from '../../src/systems/ReserveBars.js';
+import {quadrants} from '../../src/content/quadrants.js';
+import media from '../../src/systems/data/media.mobile.js';
+const $=s=>document.querySelector(s);let active=0;const show=i=>{active=i;document.body.dataset.t=i;for(let j=0;j<4;j++)$('#s'+j).classList.toggle('on',j===i);document.dispatchEvent(new CustomEvent('fearness:tab',{detail:i}))};
+configureQuadrants({isDesktop:()=>false,motion:()=>true});for(const id of ['q0','q1','q2','q3'])buildQuadrants($('#'+id),id,quadrants[id]);
+const bars=createReserveBars($('main')),metrics=installQuadrantMetrics($('main'));const fx=installBackgroundFx({mobile:true}),keys=installContentKeys({show,count:4,nav:$('#nav')}),swipe=installMobileSwipe({show,getActive:()=>active,getScroll:()=>null,imageSizes:media.imageSizes});
+window.fixture={show,active:()=>active,cleanup(){swipe.destroy();keys();fx();bars.destroy();metrics.destroy()}};show(0);
+</script></body></html>

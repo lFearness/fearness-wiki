@@ -1,0 +1,7 @@
+<!doctype html><meta charset=utf-8><style>body{margin:0;background:#fff}#f{position:relative;width:360px;height:640px}#f video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}</style>
+<div id=f></div><script src=bundle.js></script>
+<script>
+const U=['corpo-frente','corpo-sobrecarga','corpo-rupture','corpo-reserva','corpo-normal-sobrecarga','corpo-sobrecarga-normal'].map(n=>'/assets/video/'+n+'.mp4');
+const f=document.getElementById('f');const vids=U.map(()=>{const v=document.createElement('video');v.className='sv';f.appendChild(v);return v});
+window.ctl=new StageController(vids,U,{});window.vids=vids;
+</script>
