@@ -1,0 +1,22 @@
+# Atualização acumulada — V9
+
+Este pacote incremental foi preparado sobre a estrutura React 0.7 atual, com os vídeos do ZIP 02 0.7.3 (1), as correções anteriores de interface e o acumulado V9. Não modifica os vídeos originais, nem a lógica canônica de ativação. Os arquivos abaixo do diretório `public/assets/elements/` são novos elementos e dados, não vídeos de transição de corpo.
+
+## Envio
+
+Copie o conteúdo do ZIP para a raiz do repositório existente, preservando a estrutura. Substitua os arquivos correspondentes, não apague as pastas existentes. Preferencialmente use um único commit (GitHub Desktop) ou uma branch de atualização e depois um pull request. Se usar o navegador, envie os novos arquivos de `public/assets/elements/` primeiro; preserve todos os arquivos já existentes em `public/assets/video/`, `public/assets/video/leve/` e `public/assets/img/`. Não altere `.github/workflows/deploy.yml`. Envie também `package.json`, `public/sw.js`, `index.html`, os arquivos em `src/` e `tools/`. O novo script de testes depende dos novos dados de elementos. Não é preciso enviar novamente os ZIPs anteriores.
+
+## Alterações
+
+- Entrada condicional após 400 ms, título FEARNESS e subtítulo O Fragmento Funesto; deslocamento no celular de 250 ms e desaparecimento no computador de 160 ms, sem espera mínima.
+- Maior tipografia dos botões das abas no celular, com centralização preservada.
+- Sobreposições sincronizadas a 60 FPS: 110 ms para energia, 145 ms para selos, com compensação de busca.
+- Novo compositor corporal do desktop: Reserva/Sobrecarga convencional, Reserva sem selo/Sobrecarga, Rupture Reserva/Rupture Sobrecarga, Reserva sem selo/Rupture, Sobrecarga/Rupture e sentidos inversos. Normais passam pelos intermediários Reserva, sem alterar o estado canônico. Mudanças de alvo durante uma composição alteram seu sentido ou escolhem o extremo compatível, sem enfileirar clipes inteiros.
+- Sombras e olhos usam os índices dos frames decodificados e os efeitos aprovados no protótipo V8. Na família convencional, preserva a separação de 16% das luzes. Foram acrescentados os dados da Reserva sem selo.
+- Máscara e marcas são texturas extraídas dos quadros originais de 1440 x 2560. A propagação usa os mesmos intervalos do protótipo, com borda suave e máscara óssea revelada por distância geodésica. O rastreio regional acompanha 460 frames da Reserva sem selo. As três famílias usadas na entrada da Rupture possuem malha de pose e correspondência temporal por frame (1.630 índices). A emenda de cerca de 250 ms usa malha interpolada na GPU. A Sobrecarga → Rupture usa Reserva sem selo como camada intermediária para remover os selos e revelar a pele, e depois entrega o loop Rupture; os três loops são usados apenas durante a composição. Nenhum terceiro vídeo de transição é necessário nessas rotas novas.
+- Duração nominal 800 ms para Sobrecarga e 1,5 s para Rupture, além de eventuais buscas/carregamento. A composição produz superfície 1440 x 2560; a cadência dos vídeos é 60 FPS e a pintura usa requestVideoFrameCallback. FPS real depende do navegador e da GPU. A versão mobile mantém a arquitetura de corpos e gestos anterior.
+- Clipes antigos preservados como fallback se os dados, a decodificação ou o WebGL falharem. Para comparar, abra o site com `?transicoes=legado` antes do hash (ex.: `https://lfearness.github.io/fearness-wiki/?transicoes=legado#t0`). Essa opção é somente de diagnóstico, não adiciona controles à interface. A atualização do cache usa hashes individuais também para os novos dados JSON e PNG.
+
+## Validação e limites
+
+22 testes Node passaram, incluindo 56 rotas existentes, 10 direções novas, 20 cenários simulados de reprodução/reversão, 3.426 frames de sombra/olhos (2.966 anteriores + 460 Reserva sem selo), 1.630 frames de malha e 460 transformações regionais, limites dos índices e rotas intermediárias. As 82 referências estáticas de mídia passaram. Os oito loops originais foram conferidos com ffprobe: 1440 x 2560, 60 FPS, contagens compatíveis. Os testes de execução simulam PTS; não verificam visualmente o WebGL nem medem FPS real. A implementação de produção aproxima a emenda offline com malha e transformações regionais; a equivalência visual precisa ser conferida no navegador. O ambiente bloqueou HTTP local/WebGL e a instalação npm, por isso não houve build completo Vite ou teste real das novas composições no navegador. A publicação deve passar pela validação GitHub Actions e pela conferência visual no computador. Não remover os clipes antigos nesta atualização.
