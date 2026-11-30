@@ -42,7 +42,7 @@ function Mobile(){
   const fx=installBackgroundFx({mobile:true}),keys=installContentKeys({show:navigate,count:3,nav}),touch=installTouchZoom(mainRef.current);
   document.addEventListener('fearness:tab',metrics.refresh);return()=>{document.removeEventListener('fearness:tab',metrics.refresh);swipe.current?.destroy();swipe.current=null;queue.destroy();touch();keys();fx();ro.disconnect();bars.destroy();metrics.destroy()};
  },[show,navigate,active,scrolls]);
- return <><div id="bg"/><h1 translate="no">FEARNESS</h1><p className="sub">O Fragmento Funesto</p>
+ return <><div id="bg"/><h1 translate="no"><span data-startup-title>FEARNESS</span></h1><p className="sub"><span data-startup-subtitle>O Fragmento Funesto</span></p>
  <nav id="nav" ref={navRef} role="tablist" aria-label="Seções de Fearness" onKeyDown={onKeyDown}>{mobileTabs.map((t,i)=><button key={t} id={'tab'+i} role="tab" aria-controls={'s'+i} aria-selected="false" tabIndex={-1} translate={t==='Poder'?'no':undefined} onClick={()=>navigate(i)}>{t}</button>)}</nav>
  <main ref={mainRef}>
  <section id="s0" ref={p0} role="tabpanel" aria-labelledby="tab0"><h2 translate="no">Fearness</h2><div className="hero"><div className="hl"><MobileBody index={bodies.character} primary/></div><div className="hr"><Grid id="qib"/><h3>Quem é <span translate="no">Fearness</span></h3><Key>{characterIntro}</Key><Grid id="q0"/></div></div><h3>Outras vistas</h3><div className="g3" style={{gridTemplateColumns:'repeat(2,1fr)',maxWidth:640,margin:'auto'}}><Pic name="lado" alt="Lado"/><Pic name="costas" alt="Costas"/></div><h3>Aparência e vestimenta</h3><Grid id="q0b"/></section>

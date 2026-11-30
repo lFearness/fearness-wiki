@@ -10,6 +10,8 @@ import {clearVideo} from './MediaLoader.js';
 import {resolveMedia} from './mediaPolicy.js';
 import overlayMap from './data/bodyOverlayMap.json';
 import endpoints from './data/stageEndpoints.json';
+import {elementPath,isElementPair} from './elementRoutes.js';
+import {isSyncedOverlay,overlayPhase,overlayDuration,overlayClock,overlayError,overlayRate} from './overlayTiming.js';
 
 const ez = x => x * x * (3 - 2 * x);
 const RUPTURE = new Set([2,6,7]);
@@ -28,9 +30,10 @@ export class StageController {
     this.motion = hooks.motion || (() => true);
     this.onBusy = hooks.onBusy || (() => {}); this.onCurrent=hooks.onCurrent||(()=>{}); this.edge=null; this.prepared=null;
     this.onSource = hooks.onSource || ((v, url, mode) => { if (v.preload !== mode) v.preload = mode; if (!v.hasAttribute('src')) v.src = resolveMedia(url); });
+    this.elements=hooks.elements||null;this.elementsFailed=false;
     this.target = hooks.initial ?? 0; this.current = this.target; this.seq = 0; this.working = false; this.failed = false;
     this.playing = new WeakMap();
-    this.watch = 0; this.destroyed = false;
+    this.watch = 0; this.destroyed = false; this.overlayLead = new Map();
     this._onVis = () => {
       if (document.hidden) { this.seq++; this.v.forEach(v => v.pause()); }
       else this.resume();
@@ -100,6 +103,7 @@ export class StageController {
 
   // Quadro de entrada que preserva a pose: converte o tempo do vídeo atual no do novo.
   match(kind, from, to, time) {
+    if(kind==='body'&&isSyncedOverlay(from,to))return this.loopTime(to,overlayPhase(from,to,time));
     if(kind==='body'&&overlayMap[from+'-'+to]){const a=overlayMap[from+'-'+to];return this.loopTime(to,a[Math.max(0,Math.min(a.length-1,Math.round(time*10)))]/10);}
     const mapIndex=n=>n===8?4:n===9?5:n;
     const a = (kind==='body'&&overlayMap[from+'-'+to])||((kind==='body'&&(from===4||from===5||to===4||to===5||from===6||to===6||from===7||to===7))?null:frameMap[kind]?.[mapIndex(from)+'-'+mapIndex(to)]);
@@ -123,12 +127,13 @@ export class StageController {
     await this.ready(v,this.urls[e.to]);v.pause();v.playbackRate=1;
     const p=this.exitPlan(e);await this.seek(v,p.phase);this.prepared=p;return p;
   }
-  fade(old,v,ms,limit=null,incomingEdge=null){
+  fade(old,v,ms,limit=null,incomingEdge=null,sync=null){
     v.classList.add('is-visible');old.style.zIndex='1';old.style.opacity='1';v.style.zIndex='2';v.style.opacity='0';
     const from=this.v.indexOf(old),to=this.v.indexOf(v),reversible=from<LOOP_COUNT&&to<LOOP_COUNT;
     return new Promise(res=>{let alpha=0,last=performance.now();const step=now=>{
       const dt=Math.min(100,Math.max(0,now-last));last=now;
       this.updateClipRate(old,this.edge);this.updateClipRate(v,incomingEdge);
+      if(sync&&v.readyState>=2&&!v.seeking){const rate=overlayRate(overlayError(sync,old.currentTime,v.currentTime));if(Math.abs(v.playbackRate-rate)>.01)v.playbackRate=rate;}
       const back=(reversible||!!seamInfo(incomingEdge)||!!internalInfo(incomingEdge))&&this.target===from;
       // During the final delivery, allow a changed intent to reverse before the handoff.
       // If the clean endpoint is reached, complete the handoff and immediately route again.
@@ -138,9 +143,9 @@ export class StageController {
       // Nunca mostrar a cauda antiga, incorporada nos clipes externos, se a renderização atrasar.
       if(limit!==null&&old.currentTime>=limit)alpha=1;
       v.style.opacity=String(ez(alpha));
-      if(this.destroyed){res(false);return;}
-      if((retreat&&alpha<=0)||document.hidden&&retreat){v.style.opacity='0';v.classList.remove('is-visible');v.pause();res(false);return;}
-      if(alpha>=1||document.hidden){v.style.opacity='1';v.style.zIndex='1';old.style.opacity='0';old.style.zIndex='0';old.classList.remove('is-visible');old.autoplay=false;v.autoplay=v.loop;old.pause();res(true);return;}
+      if(this.destroyed){if(sync)v.playbackRate=1;res(false);return;}
+      if((retreat&&alpha<=0)||document.hidden&&retreat){v.style.opacity='0';v.classList.remove('is-visible');v.pause();if(sync)v.playbackRate=1;res(false);return;}
+      if(alpha>=1||document.hidden){v.style.opacity='1';v.style.zIndex='1';old.style.opacity='0';old.style.zIndex='0';old.classList.remove('is-visible');old.autoplay=false;v.autoplay=v.loop;old.pause();if(sync)v.playbackRate=1;res(true);return;}
       requestAnimationFrame(step);
     };if(document.hidden)step(last+ms);else requestAnimationFrame(step);});
   }
@@ -156,7 +161,23 @@ export class StageController {
     v.pause(); v.playbackRate=options.rate||1; v.classList.add('is-visible');
     
     try {
-      if(!options.prepared)await this.seek(v, choose(old.currentTime));
+      let sync=null;
+      if(options.overlay){
+        v.style.opacity='0';
+        // O corpo visível continua tocando enquanto o quadro do próximo é buscado.
+        // Estima a latência pelo histórico do vídeo, com apenas uma nova tentativa
+        // se a primeira busca atrasar muito; nunca espera uma fase futura do loop.
+        let lead=this.overlayLead.get(next)??1/60;
+        for(let attempt=0;attempt<2;attempt++){
+          sync=overlayClock(from,next,old.currentTime,lead);
+          const started=performance.now();
+          await this.seek(v,this.loopTime(next,sync.target));
+          const spent=Math.max(0,Math.min(.35,(performance.now()-started)/1000));
+          this.overlayLead.set(next,spent);lead=spent;
+          if(seq!==this.seq||document.hidden||this.destroyed)break;
+          if(Math.abs(overlayError(sync,old.currentTime,v.currentTime))<=.045||spent<.008)break;
+        }
+      }else if(!options.prepared)await this.seek(v, choose(old.currentTime));
       if (seq !== this.seq || document.hidden || this.destroyed) { v.classList.remove('is-visible');if(!this.destroyed)clearVideo(v);return false; }
       this.updateClipRate(v,options.edge);
       await this.play(v);
@@ -164,7 +185,7 @@ export class StageController {
       // presented frame here used to consume the remaining tail of the clip.
       if(v.readyState<2)await this.painted(v);
       if (seq !== this.seq || document.hidden || this.destroyed) { v.classList.remove('is-visible');if(!this.destroyed)clearVideo(v);return false; }
-      if(!await this.fade(old,v,ms,options.limit??null,options.edge)){if(!this.destroyed)clearVideo(v);return false;}
+      if(!await this.fade(old,v,ms,options.limit??null,options.edge,sync)){if(!this.destroyed)clearVideo(v);return false;}
       this.current = next; if(next<LOOP_COUNT){this.prepared=null;this.onCurrent(next);this.v.forEach((x,k)=>{if(k!==next&&!x.classList.contains("is-visible")&&x.hasAttribute("src"))clearVideo(x)})}else if(!this.destroyed)clearVideo(old); return true;
     } catch (e) {
       v.classList.remove('is-visible'); if (mirror) this.play(old).catch(() => {}); throw e;
@@ -218,9 +239,21 @@ export class StageController {
             const already=this.prepared===plan&&this.v[e.to].readyState>=2;
             if(await this.swap(e.to,t=>this.loopTime(e.to,internalExitPhase(e,t)??seamExitPhase(e,t)??plan.phase),exitBlend(e),seq,false,{prepared:already&&(!(seamInfo(e)||internalInfo(e))||Math.abs(v.currentTime-plan.at)<.035),limit:e.stop})){this.edge=null;}continue;
           }
+          // New phase-free compositions. Old encoded clips remain a fallback.
+          if(this.elements&&!this.elementsFailed&&from<LOOP_COUNT&&this.elements.supported(this)){
+            const next=elementPath(from,to)[1];
+            if(next!==undefined&&isElementPair(from,next)){
+              const ok=await this.elements.run(this,from,next,seq);
+              if(ok)continue;
+              if(seq!==this.seq||document.hidden||this.destroyed)continue;
+              this.elementsFailed=true;
+            }else if(next!==undefined&&isSyncedOverlay(from,next)){
+              await this.swap(next,t=>this.match('body',from,next,t),overlayDuration(from,next),seq,false,{overlay:true});continue;
+            }
+          }
           const e=route(from,to)[0];
           if(!e)break;
-          if(e.clip==null){await this.swap(e.to,t=>this.match('body',from,e.to,t+.05),200,seq);continue;}
+          if(e.clip==null){const overlay=isSyncedOverlay(from,e.to);await this.swap(e.to,t=>this.match('body',from,e.to,t+.05),overlay?overlayDuration(from,e.to):200,seq,false,{overlay});continue;}
           // Prepare primeiro a saída e o clipe, com o corpo atual em movimento.
           // Isso evita buscar o quadro final quando a transformação já terminou.
           const out=this.v[e.to];
@@ -242,7 +275,7 @@ export class StageController {
   // ---------- API pública ----------
   setTarget(n) {
     if (n === this.target) return;
-    this.target = n; this.seq++; this.failed = false;
+    this.target = n; this.seq++; this.failed = false; this.elementsFailed=false;
     this.drive();
   }
 
@@ -266,7 +299,7 @@ export class StageController {
   }
 
   destroy() {
-    this.destroyed = true; this.seq++; clearInterval(this.watch);
+    this.destroyed = true; this.seq++; clearInterval(this.watch);this.elements?.destroy();
     document.removeEventListener('visibilitychange', this._onVis);
     this.v.forEach(clearVideo);
   }

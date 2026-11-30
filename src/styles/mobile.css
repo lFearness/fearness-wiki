@@ -581,6 +581,9 @@ body[data-t="2"] #bg{background-color:#040009}body[data-t="2"] #fx{opacity:.62}
 }
 #nav[role="tablist"]>button{
  min-width:0;width:100%;min-height:44px;padding:7px clamp(2px,1vw,14px);
- font-size:clamp(.66rem,2.7vw,1rem)!important;letter-spacing:clamp(0px,.1vw,.06em);
+ font-size:clamp(.75rem,3.15vw,1.15rem)!important;letter-spacing:clamp(0px,.07vw,.035em);
  line-height:1.25;text-align:center;white-space:normal;overflow-wrap:anywhere;
 }
+
+/* Em telas muito estreitas, preserva os três botões sem cortar as palavras. */
+@media(max-width:350px){#nav[role="tablist"]>button{font-size:clamp(.66rem,3.15vw,.75rem)!important;padding-inline:2px;letter-spacing:0}}

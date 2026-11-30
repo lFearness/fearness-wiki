@@ -2,6 +2,7 @@ import {motionAllowed,SETTINGS_EVENT} from '../../systems/preferences.js';
 import ProtectedText from '../../components/ProtectedText.jsx';
 import { memo, useEffect, useRef, useState } from 'react';
 import { installStageZoom } from '../../systems/StageZoom.js';
+import {ElementTransitions} from '../../systems/ElementTransitions.js';
 import { StageController } from '../../systems/StageController.js';
 import { createStageHqRenderer } from '../../systems/StageHqRenderer.js';
 import { useVisualState } from '../../context/VisualStateContext.jsx';
@@ -20,11 +21,12 @@ function StageViewImpl({ controllerRef }) {
   useEffect(() => {
     const videos = [...frameRef.current.querySelectorAll('video.sv')];
     const urls = bodyUrls;
-    const ctl = new StageController(videos, urls, { motion: motionAllowed, initial:target, onBusy: b => figRef.current?.toggleAttribute('aria-busy', b),onCurrent:n=>{setPresented(n);zoomRef.current?.setTarget(n);if(figRef.current)figRef.current.dataset.presented=n} });
+    const elements=new ElementTransitions(frameRef.current);
+    const ctl = new StageController(videos, urls, { elements, motion: motionAllowed, initial:target, onBusy: b => figRef.current?.toggleAttribute('aria-busy', b),onCurrent:n=>{setPresented(n);zoomRef.current?.setTarget(n);if(figRef.current)figRef.current.dataset.presented=n} });
     controllerRef.current = ctl;
     const stopHq = createStageHqRenderer(frameRef.current, videos);
     zoomRef.current = installStageZoom({badge:badgeRef.current,frame:frameRef.current,figure:figRef.current,controller:ctl,motion:motionAllowed});
-    ctl.start({ warm: false });
+    ctl.start({ warm: false }).then(()=>elements.warm());
     const wake = () => ctl.resume();
     
     let previousMotion=motionAllowed();const onReduced = () => {const m=motionAllowed();if(m===previousMotion)return;previousMotion=m;ctl.seq++; if (motionAllowed()) ctl.resume(); else { videos.forEach(v => v.pause()); ctl.drive(); } };

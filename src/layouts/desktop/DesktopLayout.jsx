@@ -48,7 +48,7 @@ function Desktop() {
       <div id="app" ref={appRef}>
         <ExperienceBoundary><StageView controllerRef={controllerRef} /></ExperienceBoundary>
         <div id="content">
-          <h1 translate="no">FEARNESS</h1><p className="sub">O Fragmento Funesto</p>
+          <h1 translate="no"><span data-startup-title>FEARNESS</span></h1><p className="sub"><span data-startup-subtitle>O Fragmento Funesto</span></p>
           <nav id="nav" ref={navRef} aria-label="Seções de Fearness" role="tablist" onKeyDown={onKeyDown}>
             {desktopTabs.map((t, i) => (
               <button key={t} id={'tab' + i} role="tab" aria-controls={'s' + i} aria-selected="false" tabIndex={-1} translate={t==='Poder'?'no':undefined} onClick={() => show(i)}>{t}</button>
