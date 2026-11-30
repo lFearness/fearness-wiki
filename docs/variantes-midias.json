@@ -32,8 +32,8 @@
       "duration": "3.000000",
       "nb_frames": "180"
     },
-    "originalBytes": 3399068,
-    "optimizedBytes": 406829
+    "originalBytes": 2734601,
+    "optimizedBytes": 727057
   },
   "corpo-normal-sem-selos.mp4": {
     "source": {
@@ -86,8 +86,8 @@
       "duration": "3.000000",
       "nb_frames": "180"
     },
-    "originalBytes": 3382789,
-    "optimizedBytes": 405390
+    "originalBytes": 2736490,
+    "optimizedBytes": 732037
   },
   "corpo-reserva-sem-selos.mp4": {
     "source": {
@@ -130,36 +130,36 @@
       "width": 1440,
       "height": 2560,
       "avg_frame_rate": "60/1",
-      "duration": "10.000000",
-      "nb_frames": "600"
+      "duration": "4.050000",
+      "nb_frames": "243"
     },
     "optimized": {
       "width": 540,
       "height": 960,
       "avg_frame_rate": "60/1",
-      "duration": "10.000000",
-      "nb_frames": "600"
+      "duration": "4.050000",
+      "nb_frames": "243"
     },
-    "originalBytes": 7151384,
-    "optimizedBytes": 876106
+    "originalBytes": 3983462,
+    "optimizedBytes": 1036027
   },
   "corpo-rupture-estado-sobrecarga.mp4": {
     "source": {
       "width": 1440,
       "height": 2560,
       "avg_frame_rate": "60/1",
-      "duration": "10.000000",
-      "nb_frames": "600"
+      "duration": "4.050000",
+      "nb_frames": "243"
     },
     "optimized": {
       "width": 540,
       "height": 960,
       "avg_frame_rate": "60/1",
-      "duration": "10.000000",
-      "nb_frames": "600"
+      "duration": "4.050000",
+      "nb_frames": "243"
     },
-    "originalBytes": 9473606,
-    "optimizedBytes": 833558
+    "originalBytes": 4321317,
+    "optimizedBytes": 992807
   },
   "corpo-rupture-normal.mp4": {
     "source": {
@@ -176,8 +176,8 @@
       "duration": "3.000000",
       "nb_frames": "180"
     },
-    "originalBytes": 3642924,
-    "optimizedBytes": 426521
+    "originalBytes": 2907289,
+    "optimizedBytes": 760479
   },
   "corpo-rupture-reserva.mp4": {
     "source": {
@@ -194,8 +194,8 @@
       "duration": "3.000000",
       "nb_frames": "180"
     },
-    "originalBytes": 3667812,
-    "optimizedBytes": 426317
+    "originalBytes": 2935937,
+    "optimizedBytes": 761291
   },
   "corpo-rupture-sobrecarga.mp4": {
     "source": {
@@ -212,26 +212,26 @@
       "duration": "3.300000",
       "nb_frames": "198"
     },
-    "originalBytes": 4037862,
-    "optimizedBytes": 503361
+    "originalBytes": 3364418,
+    "optimizedBytes": 879781
   },
   "corpo-rupture.mp4": {
     "source": {
       "width": 1440,
       "height": 2560,
       "avg_frame_rate": "60/1",
-      "duration": "10.000000",
-      "nb_frames": "600"
+      "duration": "4.050000",
+      "nb_frames": "243"
     },
     "optimized": {
       "width": 540,
       "height": 960,
       "avg_frame_rate": "60/1",
-      "duration": "10.000000",
-      "nb_frames": "600"
+      "duration": "4.050000",
+      "nb_frames": "243"
     },
-    "originalBytes": 7149204,
-    "optimizedBytes": 841741
+    "originalBytes": 3866817,
+    "optimizedBytes": 990058
   },
   "corpo-sobrecarga-normal.mp4": {
     "source": {
@@ -266,8 +266,8 @@
       "duration": "3.300000",
       "nb_frames": "198"
     },
-    "originalBytes": 3855613,
-    "optimizedBytes": 503064
+    "originalBytes": 3438442,
+    "optimizedBytes": 869965
   },
   "corpo-sobrecarga.mp4": {
     "source": {
@@ -302,8 +302,8 @@
       "duration": "1.383333",
       "nb_frames": "83"
     },
-    "originalBytes": 1486983,
-    "optimizedBytes": 887313
+    "originalBytes": 1999064,
+    "optimizedBytes": 779519
   },
   "mascara-normal-sobrecarga.mp4": {
     "source": {
@@ -320,8 +320,8 @@
       "duration": "1.500000",
       "nb_frames": "90"
     },
-    "originalBytes": 2011575,
-    "optimizedBytes": 1230740
+    "originalBytes": 2834609,
+    "optimizedBytes": 1090655
   },
   "mascara-reserva-normal.mp4": {
     "source": {
@@ -338,8 +338,8 @@
       "duration": "1.383333",
       "nb_frames": "83"
     },
-    "originalBytes": 1448467,
-    "optimizedBytes": 854398
+    "originalBytes": 2230637,
+    "optimizedBytes": 779107
   },
   "mascara-reserva-sobrecarga.mp4": {
     "source": {
@@ -356,8 +356,8 @@
       "duration": "1.383333",
       "nb_frames": "83"
     },
-    "originalBytes": 1823653,
-    "optimizedBytes": 1093693
+    "originalBytes": 2720388,
+    "optimizedBytes": 1008785
   },
   "mascara-sobrecarga-normal.mp4": {
     "source": {
@@ -374,8 +374,8 @@
       "duration": "1.500000",
       "nb_frames": "90"
     },
-    "originalBytes": 1982969,
-    "optimizedBytes": 1177047
+    "originalBytes": 3212848,
+    "optimizedBytes": 1095340
   },
   "mascara-sobrecarga-reserva.mp4": {
     "source": {
@@ -392,8 +392,8 @@
       "duration": "1.383333",
       "nb_frames": "83"
     },
-    "originalBytes": 1834124,
-    "optimizedBytes": 1054610
+    "originalBytes": 2839619,
+    "optimizedBytes": 994618
   },
   "olhos-normal-reserva.mp4": {
     "source": {
@@ -410,8 +410,8 @@
       "duration": "1.383333",
       "nb_frames": "83"
     },
-    "originalBytes": 1049286,
-    "optimizedBytes": 621741
+    "originalBytes": 1430468,
+    "optimizedBytes": 465792
   },
   "olhos-normal-sobrecarga.mp4": {
     "source": {
@@ -428,8 +428,8 @@
       "duration": "1.500000",
       "nb_frames": "90"
     },
-    "originalBytes": 1361561,
-    "optimizedBytes": 671649
+    "originalBytes": 1759912,
+    "optimizedBytes": 533145
   },
   "olhos-reserva-normal.mp4": {
     "source": {
@@ -446,8 +446,8 @@
       "duration": "1.383333",
       "nb_frames": "83"
     },
-    "originalBytes": 1045383,
-    "optimizedBytes": 598481
+    "originalBytes": 1641683,
+    "optimizedBytes": 466200
   },
   "olhos-reserva-sobrecarga.mp4": {
     "source": {
@@ -464,8 +464,8 @@
       "duration": "1.383333",
       "nb_frames": "83"
     },
-    "originalBytes": 912108,
-    "optimizedBytes": 495500
+    "originalBytes": 1217266,
+    "optimizedBytes": 362352
   },
   "olhos-sobrecarga-normal.mp4": {
     "source": {
@@ -482,8 +482,8 @@
       "duration": "1.500000",
       "nb_frames": "90"
     },
-    "originalBytes": 1330962,
-    "optimizedBytes": 677543
+    "originalBytes": 1957278,
+    "optimizedBytes": 528046
   },
   "olhos-sobrecarga-reserva.mp4": {
     "source": {
@@ -500,8 +500,8 @@
       "duration": "1.383333",
       "nb_frames": "83"
     },
-    "originalBytes": 919622,
-    "optimizedBytes": 515028
+    "originalBytes": 1325994,
+    "optimizedBytes": 363883
   },
   "rupture-normal-estado-sobrecarga.mp4": {
     "source": {
@@ -590,8 +590,8 @@
       "duration": "1.500000",
       "nb_frames": "90"
     },
-    "originalBytes": 603152,
-    "optimizedBytes": 127802
+    "originalBytes": 937351,
+    "optimizedBytes": 399489
   },
   "selo-direto-rupture.mp4": {
     "source": {
@@ -608,8 +608,8 @@
       "duration": "1.500000",
       "nb_frames": "90"
     },
-    "originalBytes": 608930,
-    "optimizedBytes": 132827
+    "originalBytes": 827905,
+    "optimizedBytes": 389810
   },
   "selo-rupture-inverso.mp4": {
     "source": {
@@ -626,8 +626,8 @@
       "duration": "1.200000",
       "nb_frames": "72"
     },
-    "originalBytes": 367108,
-    "optimizedBytes": 70593
+    "originalBytes": 524048,
+    "optimizedBytes": 224493
   },
   "selo-rupture.mp4": {
     "source": {
@@ -644,8 +644,8 @@
       "duration": "1.200000",
       "nb_frames": "72"
     },
-    "originalBytes": 375111,
-    "optimizedBytes": 71786
+    "originalBytes": 504094,
+    "optimizedBytes": 227654
   },
   "selo-sem-selo-inverso.mp4": {
     "source": {
@@ -662,8 +662,8 @@
       "duration": "1.200000",
       "nb_frames": "72"
     },
-    "originalBytes": 509817,
-    "optimizedBytes": 111856
+    "originalBytes": 745657,
+    "optimizedBytes": 312289
   },
   "selo-sem-selo.mp4": {
     "source": {
@@ -680,8 +680,8 @@
       "duration": "1.200000",
       "nb_frames": "72"
     },
-    "originalBytes": 501460,
-    "optimizedBytes": 111052
+    "originalBytes": 685895,
+    "optimizedBytes": 309339
   },
   "zoom-rosto-frente.mp4": {
     "source": {

@@ -1,0 +1,31 @@
+FEARNESS — CORREÇÕES ACUMULADAS PÓS-V9 — FASE 1
+Pacote incremental de trabalho. NÃO publicar isoladamente.
+
+Origem: os três loops reais utilizados em src/content/stage.js no projeto V9,
+verificados contra fearness-react-02-fundo-branco-0.7.3(1).zip.
+Os arquivos corpo-rupture-reserva.mp4 e corpo-rupture-sobrecarga.mp4 são
+transições de saída, não loops; não foram alterados.
+
+Loop comum de 243 quadros a 60 FPS (4,05 segundos). Mantém movimento original
+para a frente; não utiliza ping-pong. Os quadros 0–221 da saída correspondem
+à origem 297–518. Quadros 222–242: combinação progressiva de origem 519–539
+com origem 276–296, usando campo de movimento bidirecional comum extraído
+do estado Rupture normal. O último quadro corresponde à origem 296, portanto
+a emenda externa retoma o quadro seguinte (297). Não houve alteração de escala.
+A codificação H.264 foi refeita em CRF 16, 1440 × 2560, 60 FPS; versões leves
+540 × 960, 60 FPS, CRF 18. Posters WebP lossless extraídos do primeiro quadro
+codificado dos novos loops. Métricas offline em metricas-fase1.json (RGB,
+270 × 480, região y=60:425 x=50:220, diferença absoluta média).
+
+PENDÊNCIAS: os mapas temporais da V9, as entradas/saídas das transições
+existentes, os efeitos ancorados por frame, o cache e os testes precisam ser
+recalculados nas próximas fases antes da publicação. A fase 1 não altera código.
+A qualidade perceptiva da emenda e o comportamento do navegador requerem
+validação visual; a medição offline não garante ausência de falhas na reprodução.
+
+Fases seguintes:
+2. Padronizar imagens/vídeos de selos e dinamismos.
+3. Unificar renderização corporal.
+4. Corrigir composição por elementos e recalcular rastreamento/transições.
+5. Otimizar resposta e preparação antecipada.
+6. Validar, integrar e publicar o pacote cumulativo.

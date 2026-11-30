@@ -1,0 +1,154 @@
+
+> fearness-site@0.7.0-rc.1 verify:assets
+> node tools/verify-assets.mjs
+
+82 caminhos estáticos de mídia referenciados; todos presentes
+
+> fearness-site@0.7.0-rc.1 test
+> node tools/test/visual-state.test.mjs && node --test tools/test/phase5.test.mjs tools/test/internal-rupture.test.mjs tools/test/experience.test.mjs tools/test/elements.test.mjs
+
+36 combinações × 3 abas, 36 seleções mobile, 56 rotas e inversões validadas.
+Transições internas preservadas; ritmo localizado e sobreposições espelhadas validados.
+Emendas: fases, janela de entrada, duração e entrega espelhada validadas.
+TAP version 13
+# Subtest: rotas por elementos e intermediários preservam destino e passagem pela Reserva
+ok 1 - rotas por elementos e intermediários preservam destino e passagem pela Reserva
+  ---
+  duration_ms: 3.006226
+  type: 'test'
+  ...
+# Subtest: rastreamento de sombra e olhos cobre os 3426 quadros, incluindo Reserva sem selo
+ok 2 - rastreamento de sombra e olhos cobre os 3426 quadros, incluindo Reserva sem selo
+  ---
+  duration_ms: 78.389325
+  type: 'test'
+  ...
+# Subtest: Rupture: 1630 quadros de pose, 460 rastros regionais e mapas de ida/volta
+ok 3 - Rupture: 1630 quadros de pose, 460 rastros regionais e mapas de ida/volta
+  ---
+  duration_ms: 9.896509
+  type: 'test'
+  ...
+# Subtest: progresso reversível em todos os pontos e livre redirecionamento
+ok 4 - progresso reversível em todos os pontos e livre redirecionamento
+  ---
+  duration_ms: 2.961619
+  type: 'test'
+  ...
+# Subtest: controlador por elementos: ida, volta e reversão em execução com PTS simulado
+ok 5 - controlador por elementos: ida, volta e reversão em execução com PTS simulado
+  ---
+  duration_ms: 47.207461
+  type: 'test'
+  ...
+# Subtest: preferências inválidas são descartadas e perfis respeitam escolhas manuais
+ok 6 - preferências inválidas são descartadas e perfis respeitam escolhas manuais
+  ---
+  duration_ms: 1.606989
+  type: 'test'
+  ...
+# Subtest: variantes mantêm duração, FPS e número de frames e economizam bytes
+ok 7 - variantes mantêm duração, FPS e número de frames e economizam bytes
+  ---
+  duration_ms: 2.438582
+  type: 'test'
+  ...
+# Subtest: busca sem acentos, ordenação por título e palavras múltiplas
+ok 8 - busca sem acentos, ordenação por título e palavras múltiplas
+  ---
+  duration_ms: 0.497629
+  type: 'test'
+  ...
+# Subtest: cache individual não invalida uma mídia que não mudou
+ok 9 - cache individual não invalida uma mídia que não mudou
+  ---
+  duration_ms: 25.180399
+  type: 'test'
+  ...
+# Subtest: a seleção de abas preserva o estado corporal e as condições de ativação
+ok 10 - a seleção de abas preserva o estado corporal e as condições de ativação
+  ---
+  duration_ms: 0.193051
+  type: 'test'
+  ...
+# Subtest: sobreposições têm fase contínua por quadro, incluindo volta do loop
+ok 11 - sobreposições têm fase contínua por quadro, incluindo volta do loop
+  ---
+  duration_ms: 24.82242
+  type: 'test'
+  ...
+# Subtest: quatro rotas internas usam a mídia inteira na faixa correta e geometria nativa
+ok 12 - quatro rotas internas usam a mídia inteira na faixa correta e geometria nativa
+  ---
+  duration_ms: 2.554486
+  type: 'test'
+  ...
+# Subtest: entrada acompanha a fase do loop sem saltar mais de três quadros; saída tem fase medida
+ok 13 - entrada acompanha a fase do loop sem saltar mais de três quadros; saída tem fase medida
+  ---
+  duration_ms: 1.047247
+  type: 'test'
+  ...
+# Subtest: redirecionamentos internos não pulam para fora da faixa válida
+ok 14 - redirecionamentos internos não pulam para fora da faixa válida
+  ---
+  duration_ms: 1.919219
+  type: 'test'
+  ...
+# Subtest: controlador mantém a intenção mais recente, incluindo reversão durante entrada e clipe
+ok 15 - controlador mantém a intenção mais recente, incluindo reversão durante entrada e clipe
+  ---
+  duration_ms: 25.024455
+  type: 'test'
+  ...
+# Subtest: prioridades desktop
+ok 16 - prioridades desktop
+  ---
+  duration_ms: 2.031148
+  type: 'test'
+  ...
+# Subtest: prioridades mobile
+ok 17 - prioridades mobile
+  ---
+  duration_ms: 0.157107
+  type: 'test'
+  ...
+# Subtest: revisão depende dos bytes e do worker
+ok 18 - revisão depende dos bytes e do worker
+  ---
+  duration_ms: 3.365006
+  type: 'test'
+  ...
+# Subtest: proteção sem alterar atributos ou texto
+ok 19 - proteção sem alterar atributos ou texto
+  ---
+  duration_ms: 0.400273
+  type: 'test'
+  ...
+# Subtest: chave única, escopo de GitHub Pages e exclusão do HTML
+ok 20 - chave única, escopo de GitHub Pages e exclusão do HTML
+  ---
+  duration_ms: 0.353282
+  type: 'test'
+  ...
+# Subtest: respostas Range: 206 normal, sufixo, 416 inválido
+ok 21 - respostas Range: 206 normal, sufixo, 416 inválido
+  ---
+  duration_ms: 5.999954
+  type: 'test'
+  ...
+# Subtest: geometria comum, cobertura integral e simetria espacial dos reversos
+ok 22 - geometria comum, cobertura integral e simetria espacial dos reversos
+  ---
+  duration_ms: 9.285689
+  type: 'test'
+  ...
+1..22
+# tests 22
+# suites 0
+# pass 22
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 385.126733
