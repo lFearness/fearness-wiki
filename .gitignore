@@ -1,0 +1,13 @@
+node_modules
+dist
+
+node_modules/
+dist/
+test-results/
+
+# Artefatos locais e configurações privadas
+*.zip
+.env.local
+.env.*.local
+playwright-report/
+.DS_Store
