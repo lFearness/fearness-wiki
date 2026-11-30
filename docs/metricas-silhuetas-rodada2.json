@@ -1,0 +1,30 @@
+[
+  {
+    "source": 0,
+    "dest": 124,
+    "conflictPixels": 0,
+    "oldMidGray": 0,
+    "newMidGray": 0
+  },
+  {
+    "source": 113,
+    "dest": 50,
+    "conflictPixels": 142,
+    "oldMidGray": 142,
+    "newMidGray": 29
+  },
+  {
+    "source": 229,
+    "dest": 116,
+    "conflictPixels": 0,
+    "oldMidGray": 0,
+    "newMidGray": 0
+  },
+  {
+    "source": 347,
+    "dest": 187,
+    "conflictPixels": 366,
+    "oldMidGray": 366,
+    "newMidGray": 117
+  }
+]

@@ -1,0 +1,16 @@
+FEARNESS — SEGUNDA RODADA, FASE 2/5 — LATÊNCIA E PREPARAÇÃO
+Base: pacote da segunda rodada fase 1 (inclui as seis fases anteriores).
+
+Causa observada no código: o pré-carregamento ocioso considerava apenas vizinhos do estado corrente. A passagem por estados intermediários podia repetir a preparação após cada entrega. Buscas temporais e play aguardados pelo controlador nem sempre eram interrompidos quando a intenção mudava. A alocação dos buffers gráficos ainda ocorria depois da busca temporal prevista, consumindo parte da janela de alinhamento.
+
+Alterações:
+- A lista de pré-carga respeita a rota da intenção atual, priorizando o próximo salto e incluindo o corpo sem selo necessário na rota Sobrecarga/Rupture. Mantém o teto configurado de três destinos (um ou zero em condições restritas).
+- Durante uma sobreposição intermediária, depois da mídia imediata estar pronta, uma próxima mídia pode ser preparada em paralelo, sem tocar nem buscar frames especulativamente. Esse trabalho não bloqueia a entrega do estado intermediário. Não é feito se o orçamento for baixo ou se já houver uma preparação em curso.
+- A família de efeitos efetivamente solicitada começa a ser preparada na interação, sem aguardar a entrega do intermediário. O carregamento especulativo e a execução compartilham a mesma promessa por par; em caso de erro, a entrada é removida para permitir nova tentativa.
+- Preparação dos buffers gráficos antes da busca temporal final; histórico de latência por origem e destino, mantendo a tolerância e o mecanismo de correção de alinhamento existente.
+- Buscas repetidas para o mesmo quadro compartilham a mesma operação. Buscas diferentes cancelam os ouvintes anteriores; um evento antigo não confirma um quadro ainda não decodificado ou temporalmente incompatível. Esperas de busca, play e preparação de saída respeitam a revisão de intenção. O cancelamento da espera não implica cancelamento instantâneo da decodificação nativa pelo navegador.
+- A proteção da fase 1 contra reinícios involuntários permanece. Nenhuma alteração na composição, resolução, duração, FPS, geometria, mídias ou mapas.
+
+Validação: npm test — 47/47 testes Node (43 anteriores + quatro novos), além das verificações iniciais de estado visual. 82 referências de mídia estáticas presentes. O manifesto SHA-256 dos 75 arquivos continua válido. Os testes usam mídia e eventos simulados, não medem latência real nem GPU. Vite não está instalado neste ambiente; compilação e teste visual permanecem pendentes. A preparação antecipada tem custo de memória/rede; validar em computador rápido e limitado. Ainda pode haver latência em busca fria de quadro, decodificação de vários vídeos ou falta de recursos. O atributo data-transition-latency-ms registra o tempo até o primeiro progresso observado pelo controlador, não o tempo de conclusão da rota.
+
+Próximas fases: 3 composição/alinhamento/silhueta; 4 fidelidade às prévias aprovadas; 5 validação visual e integração. Não publicar separadamente.

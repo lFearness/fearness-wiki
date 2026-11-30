@@ -1,0 +1,17 @@
+FEARNESS — SEGUNDA RODADA, FASE 1/5: CONTROLADOR
+Base: pacote acumulado pós-V9, fase 6. Nenhuma mídia, mapa, malha ou efeito foi alterado nesta etapa.
+
+Problema: ElementTransitions.run() retornava false e restaurava o vídeo original em qualquer falha, mesmo após publicar quadros intermediários. StageController.drive() podia então tocar o clipe legado, causando a impressão de transformação que começa, para e recomeça. A gravação é compatível com esse mecanismo; a causa exata dos erros de execução no navegador não foi capturada.
+
+Implementação:
+- O progresso só é confirmado após a apresentação de um quadro completo. A superfície mantém a propriedade da composição depois do primeiro progresso efetivo.
+- Se um vídeo estiver buscando quadro ou não tiver quadro disponível, o relógio visual não avança; o watchdog só é renovado após um desenho válido. Não se acumula todo o tempo de espera para avançar de uma vez.
+- Até duas falhas consecutivas de desenho após o início são toleradas, mantendo o progresso anterior. Se não houver recuperação, o quadro apresentado fica retido e o controlador entra em recuperação, sem retornar automaticamente ao vídeo de origem.
+- A recuperação procura o estado extremo determinado pela intenção atual e pela direção da rota. Usa a última fase efetivamente apresentada, não o primeiro frame do loop. Só entrega a superfície depois de decodificar e desenhar o estado extremo. Pode haver um corte visual para esse extremo; não equivale a completar normalmente os efeitos da transformação.
+- Se o destino ainda não estiver disponível, são feitas até duas tentativas automáticas adicionais. Depois disso, mantém-se o último quadro válido até nova interação ou retomada de visibilidade. Não libera os vídeos da recuperação para pré-carga especulativa.
+- A alternativa legada continua disponível quando a preparação falha antes de qualquer progresso visual. Reversões normais permanecem no mesmo progresso; após falha persistente, uma reversão explícita pode escolher o extremo original.
+- Uma rejeição de play após entregar o extremo não desfaz o estado lógico já confirmado. A retomada normal do loop continua sob responsabilidade do controlador.
+
+Validação: npm test: 43/43 testes Node (35 existentes, 8 novos); verificação inicial de estados visuais, 56 rotas, e 82 referências estáticas presentes. Os 75 arquivos verificados pelo manifesto de integridade da fase 6 continuam byte a byte idênticos. Os testes de falha são simulados com callbacks de vídeo, pintor e superfície modelados; não medem GPU nem FPS reais. Vite não está instalado neste ambiente, portanto compilação e visualização no navegador continuam pendentes.
+
+Próximas etapas: fase 2 latência e sincronização antecipada; fase 3 alinhamento/silhueta e duplicações; fase 4 fidelidade aos vídeos de prévia aprovados; fase 5 validação visual e integração. Não publique este pacote intermediário. As demais rotas convencionais e clipes legados não foram redesenhados nesta etapa.

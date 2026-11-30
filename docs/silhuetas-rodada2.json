@@ -1,0 +1,26 @@
+{
+  "public/assets/elements/silhouette-1.bin": {
+    "sha256": "160f51de242537317ed0c048505c9498bfe65e485d2791f5cf7bdb63225ee67e",
+    "bytes": 1494123
+  },
+  "public/assets/elements/silhouette-2.bin": {
+    "sha256": "a47fe810676206e76a97fee1bcceb5bc2dfe12ee8c90bd96788bd12fb27445ae",
+    "bytes": 624810
+  },
+  "public/assets/elements/silhouette-3.bin": {
+    "sha256": "292e61a526b4b96c0a39f7d530905b80c01b0a223acf18d1b38e719182c43865",
+    "bytes": 3124025
+  },
+  "public/assets/elements/silhouette-5.bin": {
+    "sha256": "889469d5b86101d2628a958274f3cd71eeb08409fa6fd6d0ab012ab2c61cae94",
+    "bytes": 1156698
+  },
+  "public/assets/elements/silhouette-6.bin": {
+    "sha256": "a295033eaec5d06f678449fdb46997460f6a67babe0cbc63623a558d934997d3",
+    "bytes": 700929
+  },
+  "public/assets/elements/silhouette-7.bin": {
+    "sha256": "cc7dbe3a52dc4176a7cac38b0839d282f45420a7f4d36ec75be3a860afc54e4a",
+    "bytes": 698412
+  }
+}

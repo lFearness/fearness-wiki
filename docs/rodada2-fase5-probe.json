@@ -1,0 +1,418 @@
+{
+  "public/assets/video/corpo-rupture-estado-reserva.mp4": {
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "243"
+  },
+  "public/assets/video/corpo-rupture-estado-sobrecarga.mp4": {
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "243"
+  },
+  "public/assets/video/corpo-rupture.mp4": {
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "243"
+  },
+  "public/assets/video/leve/corpo-rupture-estado-reserva.mp4": {
+    "codec_name": "h264",
+    "width": 540,
+    "height": 960,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "243"
+  },
+  "public/assets/video/leve/corpo-rupture-estado-sobrecarga.mp4": {
+    "codec_name": "h264",
+    "width": 540,
+    "height": 960,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "243"
+  },
+  "public/assets/video/leve/corpo-rupture.mp4": {
+    "codec_name": "h264",
+    "width": 540,
+    "height": 960,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "243"
+  },
+  "public/assets/video/leve/mascara-normal-reserva.mp4": {
+    "codec_name": "h264",
+    "width": 720,
+    "height": 538,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83"
+  },
+  "public/assets/video/leve/mascara-normal-sobrecarga.mp4": {
+    "codec_name": "h264",
+    "width": 720,
+    "height": 538,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "90"
+  },
+  "public/assets/video/leve/mascara-reserva-normal.mp4": {
+    "codec_name": "h264",
+    "width": 720,
+    "height": 538,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83"
+  },
+  "public/assets/video/leve/mascara-reserva-sobrecarga.mp4": {
+    "codec_name": "h264",
+    "width": 720,
+    "height": 538,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83"
+  },
+  "public/assets/video/leve/mascara-sobrecarga-normal.mp4": {
+    "codec_name": "h264",
+    "width": 720,
+    "height": 538,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "90"
+  },
+  "public/assets/video/leve/mascara-sobrecarga-reserva.mp4": {
+    "codec_name": "h264",
+    "width": 720,
+    "height": 538,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83"
+  },
+  "public/assets/video/leve/olhos-normal-reserva.mp4": {
+    "codec_name": "h264",
+    "width": 720,
+    "height": 538,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83"
+  },
+  "public/assets/video/leve/olhos-normal-sobrecarga.mp4": {
+    "codec_name": "h264",
+    "width": 720,
+    "height": 538,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "90"
+  },
+  "public/assets/video/leve/olhos-reserva-normal.mp4": {
+    "codec_name": "h264",
+    "width": 720,
+    "height": 538,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83"
+  },
+  "public/assets/video/leve/olhos-reserva-sobrecarga.mp4": {
+    "codec_name": "h264",
+    "width": 720,
+    "height": 538,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83"
+  },
+  "public/assets/video/leve/olhos-sobrecarga-normal.mp4": {
+    "codec_name": "h264",
+    "width": 720,
+    "height": 538,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "90"
+  },
+  "public/assets/video/leve/olhos-sobrecarga-reserva.mp4": {
+    "codec_name": "h264",
+    "width": 720,
+    "height": 538,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83"
+  },
+  "public/assets/video/leve/selo-direto-rupture-inverso.mp4": {
+    "codec_name": "h264",
+    "width": 540,
+    "height": 590,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "90"
+  },
+  "public/assets/video/leve/selo-direto-rupture.mp4": {
+    "codec_name": "h264",
+    "width": 540,
+    "height": 590,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "90"
+  },
+  "public/assets/video/leve/selo-rupture-inverso.mp4": {
+    "codec_name": "h264",
+    "width": 540,
+    "height": 590,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "72"
+  },
+  "public/assets/video/leve/selo-rupture.mp4": {
+    "codec_name": "h264",
+    "width": 540,
+    "height": 590,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "72"
+  },
+  "public/assets/video/leve/selo-sem-selo-inverso.mp4": {
+    "codec_name": "h264",
+    "width": 540,
+    "height": 590,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "72"
+  },
+  "public/assets/video/leve/selo-sem-selo.mp4": {
+    "codec_name": "h264",
+    "width": 540,
+    "height": 590,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "72"
+  },
+  "public/assets/video/mascara-normal-reserva.mp4": {
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83"
+  },
+  "public/assets/video/mascara-normal-sobrecarga.mp4": {
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "90"
+  },
+  "public/assets/video/mascara-reserva-normal.mp4": {
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83"
+  },
+  "public/assets/video/mascara-reserva-sobrecarga.mp4": {
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83"
+  },
+  "public/assets/video/mascara-sobrecarga-normal.mp4": {
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "90"
+  },
+  "public/assets/video/mascara-sobrecarga-reserva.mp4": {
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83"
+  },
+  "public/assets/video/olhos-normal-reserva.mp4": {
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83"
+  },
+  "public/assets/video/olhos-normal-sobrecarga.mp4": {
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "90"
+  },
+  "public/assets/video/olhos-reserva-normal.mp4": {
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83"
+  },
+  "public/assets/video/olhos-reserva-sobrecarga.mp4": {
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83"
+  },
+  "public/assets/video/olhos-sobrecarga-normal.mp4": {
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "90"
+  },
+  "public/assets/video/olhos-sobrecarga-reserva.mp4": {
+    "codec_name": "h264",
+    "width": 1124,
+    "height": 840,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "83"
+  },
+  "public/assets/video/selo-direto-rupture-inverso.mp4": {
+    "codec_name": "h264",
+    "width": 660,
+    "height": 720,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "90"
+  },
+  "public/assets/video/selo-direto-rupture.mp4": {
+    "codec_name": "h264",
+    "width": 660,
+    "height": 720,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "90"
+  },
+  "public/assets/video/selo-rupture-inverso.mp4": {
+    "codec_name": "h264",
+    "width": 660,
+    "height": 720,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "72"
+  },
+  "public/assets/video/selo-rupture.mp4": {
+    "codec_name": "h264",
+    "width": 660,
+    "height": 720,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "72"
+  },
+  "public/assets/video/selo-sem-selo-inverso.mp4": {
+    "codec_name": "h264",
+    "width": 660,
+    "height": 720,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "72"
+  },
+  "public/assets/video/selo-sem-selo.mp4": {
+    "codec_name": "h264",
+    "width": 660,
+    "height": 720,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "72"
+  },
+  "public/assets/video/corpo-frente.mp4": {
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "1196"
+  },
+  "public/assets/video/corpo-sobrecarga.mp4": {
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "570"
+  },
+  "public/assets/video/corpo-reserva.mp4": {
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "1196"
+  },
+  "public/assets/video/corpo-normal-sem-selos.mp4": {
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "460"
+  },
+  "public/assets/video/corpo-reserva-sem-selos.mp4": {
+    "codec_name": "h264",
+    "width": 1440,
+    "height": 2560,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "460"
+  },
+  "public/assets/video/leve/corpo-frente.mp4": {
+    "codec_name": "h264",
+    "width": 540,
+    "height": 960,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "1196"
+  },
+  "public/assets/video/leve/corpo-sobrecarga.mp4": {
+    "codec_name": "h264",
+    "width": 540,
+    "height": 960,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "570"
+  },
+  "public/assets/video/leve/corpo-reserva.mp4": {
+    "codec_name": "h264",
+    "width": 540,
+    "height": 960,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "1196"
+  },
+  "public/assets/video/leve/corpo-normal-sem-selos.mp4": {
+    "codec_name": "h264",
+    "width": 540,
+    "height": 960,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "460"
+  },
+  "public/assets/video/leve/corpo-reserva-sem-selos.mp4": {
+    "codec_name": "h264",
+    "width": 540,
+    "height": 960,
+    "r_frame_rate": "60/1",
+    "avg_frame_rate": "60/1",
+    "nb_frames": "460"
+  }
+}
