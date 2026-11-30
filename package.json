@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "verify:assets": "node tools/verify-assets.mjs",
     "extract:legacy": "node tools/extract-data.mjs && node tools/build-data-modules.mjs",
-    "test": "node tools/test/visual-state.test.mjs && node --test tools/test/phase5.test.mjs tools/test/internal-rupture.test.mjs tools/test/experience.test.mjs tools/test/elements.test.mjs tools/test/stage-surface.test.mjs tools/test/response-time.test.mjs tools/test/integrity-fase6.test.mjs",
+    "test": "node tools/test/visual-state.test.mjs && node --test tools/test/phase5.test.mjs tools/test/internal-rupture.test.mjs tools/test/experience.test.mjs tools/test/elements.test.mjs tools/test/stage-surface.test.mjs tools/test/response-time.test.mjs tools/test/integrity-fase6.test.mjs tools/test/controller-recovery.test.mjs tools/test/silhouette.test.mjs tools/test/rupture-fidelity.test.mjs tools/test/rodada2-integration.test.mjs",
     "test:e2e": "npm run verify:assets && npm run build && node tools/test/e2e.cjs",
     "verify:dist": "node tools/verify-dist.mjs"
   },
