@@ -1,10 +1,8 @@
-import ExperienceBoundary from '../../components/ExperienceBoundary.jsx';
 import ProtectedText from '../../components/ProtectedText.jsx';
 import { characterIntro,powerIntro,overloadIntro,overloadBarNote,ruptureBarNote } from '../../content/sections.js';
 import css from '../../styles/mobile.css?inline';
 import {useLayoutStyle} from '../../hooks/useLayoutStyle.js';
 import {motionAllowed} from '../../systems/preferences.js';
-import ExperienceTools from '../../components/ExperienceTools.jsx';
 import { useCallback,useEffect,useMemo,useRef } from 'react';
 import { useVisualState } from '../../context/VisualStateContext.jsx';
 import { mobileTabs } from '../../content/tabs.js';
@@ -46,7 +44,6 @@ function Mobile(){
  },[show,navigate,active,scrolls]);
  return <><div id="bg"/><h1 translate="no">FEARNESS</h1><p className="sub">O Fragmento Funesto</p>
  <nav id="nav" ref={navRef} role="tablist" aria-label="Seções de Fearness" onKeyDown={onKeyDown}>{mobileTabs.map((t,i)=><button key={t} id={'tab'+i} role="tab" aria-controls={'s'+i} aria-selected="false" tabIndex={-1} translate={t==='Poder'?'no':undefined} onClick={()=>navigate(i)}>{t}</button>)}</nav>
- <ExperienceBoundary><ExperienceTools navigate={navigate} mobile/></ExperienceBoundary>
  <main ref={mainRef}>
  <section id="s0" ref={p0} role="tabpanel" aria-labelledby="tab0"><h2 translate="no">Fearness</h2><div className="hero"><div className="hl"><MobileBody index={bodies.character} primary/></div><div className="hr"><Grid id="qib"/><h3>Quem é <span translate="no">Fearness</span></h3><Key>{characterIntro}</Key><Grid id="q0"/></div></div><h3>Outras vistas</h3><div className="g3" style={{gridTemplateColumns:'repeat(2,1fr)',maxWidth:640,margin:'auto'}}><Pic name="lado" alt="Lado"/><Pic name="costas" alt="Costas"/></div><h3>Aparência e vestimenta</h3><Grid id="q0b"/></section>
  <section id="s1" ref={p1} role="tabpanel" aria-labelledby="tab1"><h2 translate="no">Forsaken</h2><h3>Os pilares do poder</h3><Key>{powerIntro}</Key><Grid id="q1"/><CyclePanel/><h3>Sobrecarga</h3><Key>{overloadIntro}</Key><div id="b2"/><p style={{color:'var(--mut)',fontSize:'.85rem'}}><ProtectedText>{overloadBarNote}</ProtectedText></p><Grid id="q2"/><h3 style={{textAlign:'center'}}>Dinamismo dos olhos</h3><EyeDynamics id="eyeP" family="olhos" items={eyesPower} urls={eyeVideos} hint={eyesPowerHint} onTarget={n=>dispatch({energy:n})}/><button className="abtn view-body" onClick={()=>viewBody(0)}>Ver Fearness {['','em Reserva','em Sobrecarga'][state.energy]} →</button></section>

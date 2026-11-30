@@ -1,4 +1,3 @@
-import ImmersiveControls from '../../components/ImmersiveControls.jsx';
 import {motionAllowed,SETTINGS_EVENT} from '../../systems/preferences.js';
 import ProtectedText from '../../components/ProtectedText.jsx';
 import { memo, useEffect, useRef, useState } from 'react';
@@ -58,7 +57,7 @@ function StageViewImpl({ controllerRef }) {
           ))}
           <button type="button" className="face-hotspot" ref={badgeRef} aria-label="Ampliar rosto" aria-expanded="false" />
         </div>
-        <figcaption id="stcap" aria-live="polite"><ProtectedText>{stageCaptions[presented]}</ProtectedText></figcaption><ImmersiveControls/>
+        <figcaption id="stcap" aria-live="polite"><ProtectedText>{stageCaptions[presented]}</ProtectedText></figcaption>
       </figure>
     </aside>
   );

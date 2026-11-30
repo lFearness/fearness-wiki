@@ -2,7 +2,6 @@ import ExperienceBoundary from '../../components/ExperienceBoundary.jsx';
 import css from '../../styles/desktop.css?inline';
 import {useLayoutStyle} from '../../hooks/useLayoutStyle.js';
 import {motionAllowed} from '../../systems/preferences.js';
-import ExperienceTools from '../../components/ExperienceTools.jsx';
 import { installBackgroundFx } from '../../systems/BackgroundFx.js';
 import { installPreloadQueue } from '../../systems/PreloadQueue.js';
 import media from '../../systems/data/media.desktop.js';
@@ -55,7 +54,6 @@ function Desktop() {
               <button key={t} id={'tab' + i} role="tab" aria-controls={'s' + i} aria-selected="false" tabIndex={-1} translate={t==='Poder'?'no':undefined} onClick={() => show(i)}>{t}</button>
             ))}
           </nav>
-          <ExperienceBoundary><ExperienceTools navigate={show} mobile={false}/></ExperienceBoundary>
           <main>
             <section id="s0" ref={p0} role="tabpanel" aria-labelledby="tab0"><Section0 Grid={QuadrantGrid} /></section>
             <section id="s1" ref={p1} role="tabpanel" aria-labelledby="tab1"><Section1 Grid={QuadrantGrid} /></section>

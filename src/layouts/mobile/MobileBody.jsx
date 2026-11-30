@@ -1,4 +1,3 @@
-import ImmersiveControls from '../../components/ImmersiveControls.jsx';
 import {motionAllowed,SETTINGS_EVENT} from '../../systems/preferences.js';
 import {resolveMedia} from '../../systems/mediaPolicy.js';
 import ProtectedText from '../../components/ProtectedText.jsx';
@@ -25,5 +24,5 @@ export default function MobileBody({index,primary=false}){
   <div className="fr"><video ref={body} className={primary?'m1 bv':'bv'} data-v={index} poster={data.poster} muted loop playsInline preload="none" disablePictureInPicture aria-label={primary?'Frente':stageCaptions[index]+', corpo inteiro'}/><div className={'zv'+(open?' on':'')}><img src={face.img} loading="lazy" decoding="async" alt="Rosto"/><video ref={zoom} poster={face.img} muted loop playsInline preload="none" disablePictureInPicture aria-hidden="true" style={{display:open&&motion()?'block':'none'}}/></div></div>
   <div className={'badge'+(open?' on':'')} role="button" tabIndex={0} aria-label="Ampliar rosto" aria-expanded={open} onClick={e=>{e.stopPropagation();if(touch())change(!open);else change(true)}} onMouseEnter={()=>{if(!touch())change(true)}} onMouseLeave={()=>{if(!touch())change(false)}} onBlur={()=>change(false)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();change(!open)}else if(e.key==='Escape')change(false)}}><img loading={primary?'eager':'lazy'} decoding="async" src={face.img} alt="Rosto"/></div>
   {(!primary||index!==0||open)&&<figcaption><ProtectedText>{open?'Rosto':stageCaptions[index]}</ProtectedText></figcaption>}
- <ImmersiveControls mobile rupture={!primary}/></figure>
+ </figure>
 }

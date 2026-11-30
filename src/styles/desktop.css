@@ -680,3 +680,11 @@ section.nav-swipe-out.nav-swipe-settle,section.nav-swipe-preview.nav-swipe-settl
 @container (max-width:600px){
  #content #nav[role="tablist"]>button{padding-inline:clamp(8px,2.2cqi,20px);letter-spacing:.06em;font-size:clamp(.82rem,2.5cqi,1rem)!important}
 }
+
+/* Quadrantes numerados: três colunas na área de leitura desktop, sem mínimo
+   fixo de 300px que deslocava III para a segunda linha. O mobile é independente. */
+@media (min-width:1000px){
+ #q0,#q2,#q3{grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.5vw,24px)}
+ #q0>.q,#q2>.q,#q3>.q{min-width:0;padding:clamp(14px,1.6vw,26px) clamp(12px,1.65vw,28px);overflow-wrap:break-word}
+ #q0>.q b,#q2>.q b,#q3>.q b{overflow-wrap:anywhere}
+}
