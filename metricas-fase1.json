@@ -1,0 +1,29 @@
+{
+  "corpo-rupture-estado-reserva.mp4": {
+    "original_seam": 20.970432446951385,
+    "new_seam": 1.5528283642224012,
+    "new_median": 1.0190222938490465,
+    "new_max": 1.8397582594681707,
+    "max_index": 202,
+    "morph_max": 1.572006446414182,
+    "frames": 243
+  },
+  "corpo-rupture-estado-sobrecarga.mp4": {
+    "original_seam": 20.42317485898469,
+    "new_seam": 1.5375127585280688,
+    "new_median": 1.0120709105560033,
+    "new_max": 1.9270212194466827,
+    "max_index": 202,
+    "morph_max": 1.5406876175127586,
+    "frames": 243
+  },
+  "corpo-rupture.mp4": {
+    "original_seam": 20.73859790491539,
+    "new_seam": 1.5417727639000807,
+    "new_median": 1.0073113080848777,
+    "new_max": 1.6374858984689766,
+    "max_index": 202,
+    "morph_max": 1.544727370400215,
+    "frames": 243
+  }
+}
