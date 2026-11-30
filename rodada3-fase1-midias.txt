@@ -1,0 +1,7 @@
+TERCEIRA RODADA — FASE 1 / MÍDIAS BASE
+Base: pacote rodada2 fase5 já publicado. Delta incremental; não publicar até concluir revisão das transições.
+Normal (corpo-frente) e Sobrecarga convencional mantidos intactos. Correção localizada de pele (Lab e máscara cromática/anatômica) em Reserva, Normal sem selo, Reserva sem selo, Rupture e Rupture Reserva. Rupture Sobrecarga: somente cabelo. Abertura clara ao lado do chifre direito preenchida com textura adjacente nos três estados Rupture, 243 quadros por estado. Não há transformação geométrica, mudança de duração nem remoção de quadros. Recompressão H.264; as versões leves derivam das novas masters. Posters extraídos do primeiro quadro.
+As sombras e marcas preservam contraste e não se busca igualar a luminosidade de pele sombreada à pele iluminada. Métricas são amostras e não validam visualmente todas as fases.
+Pendências: recalcular contornos, máscaras de pele, elementos e alinhamento, revisar clipes de segurança e transições existentes (cabelo e cor), latência da Sobrecarga convencional, integridade-fase6 e testes correspondentes, versão de cache e validação visual no navegador. Não alterar a main nesta etapa.
+
+Revisao do cabelo: transicao suave de textura e luminancia no limite da abertura, sem recorte rigido. As tres masters, leves e posters correspondentes foram reexportados a partir das fontes anteriores, com os mesmos ajustes de pele.
