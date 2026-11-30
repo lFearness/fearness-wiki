@@ -21,8 +21,8 @@ export const edges=[
  E(6,7,18,19,93,92/60,15/60,92/60),E(7,6,19,18,93,29/60,0,77/60),
  ...[[0,3],[0,4],[3,5],[4,5],[4,1],[5,1],[2,6]].flatMap(([a,b])=>[{from:a,to:b,clip:null},{from:b,to:a,clip:null}])
 ];
-// Ritmo aprovado na prévia (88% da duração), com aceleração localizada
-// das marcas. Os reversos usam a mesma curva em tempo espelhado.
+// Aceleração externa apenas no miolo; entrada e emenda final conservam
+// o ritmo anterior. A curva reversa usa exatamente o mesmo tempo espelhado.
 const externalWindows={10:[.65,.9,1.55,1.8],12:[.65,.9,1.55,1.8],14:[.85,1.1,1.75,2.0]};
 const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
 export function clipRate(e,t){
@@ -30,7 +30,11 @@ export function clipRate(e,t){
  const forward=e.clip%2===0?e.clip:e.clip-1, w=externalWindows[forward];if(!w)return base;
  const p=e.clip%2===0?t:reverseTime(e,t),[a,b,c,d]=w;
  const gain=smooth((p-a)/(b-a))*smooth((d-p)/(d-c));
- return base+(1.35-base)*gain;
+ const previous=base+(1.35-base)*gain;
+ const seam=ruptureSeams[forward];
+ // Rampa suave após a entrada e antes do trecho de emenda já medido.
+ const boost=smooth((p-.18)/.17)*smooth((seam.begin/60-p)/.25);
+ return previous*(1+.55*boost);
 }
 // Internas: escala nativa, clipes completos, exceto o trecho Normal↔Reserva
 // que fica fora da rota de Reserva. 16 quadros de entrada, 9 de saída;

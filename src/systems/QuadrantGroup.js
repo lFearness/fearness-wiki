@@ -39,6 +39,8 @@ function qCloseInline(b) {
 function wideColumns(g) {
   const cards = [...g.children].filter(e => e.classList.contains('q'));
   const gap = parseFloat(getComputedStyle(g).columnGap) || 0;
+  // O painel de leitura deve ocupar a linha abaixo dos três numerais, como no CSS fechado.
+  if (ROMAN.has(g.id)) return 3;
   if (g.id === 'q1' || g.id === 'q3b') return 2;
   if (g.id === 'q0b') return matchMedia('(min-width:1560px)').matches ? 3 : 2;
   return Math.max(1, Math.min(cards.length, Math.floor((g.clientWidth + gap) / (300 + gap))));

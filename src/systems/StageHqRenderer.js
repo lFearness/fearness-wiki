@@ -1,4 +1,4 @@
-import {canvasLimits,SETTINGS_EVENT} from './preferences.js';
+import {SETTINGS_EVENT} from './preferences.js';
 import {drawAlignedFrame,applyNativeFraming} from './stageFraming.js';
 // Uma única superfície na resolução física, com desenho disparado pelo quadro apresentado.
 // Sem leitura de pixels, sem rerender React e sem consultar contadores a cada RAF.
@@ -11,7 +11,7 @@ export function createStageHqRenderer(frame,videos){
  function arm(v){if(pending.has(v)||!v.requestVideoFrameCallback||v.paused||v.ended)return;pending.set(v,v.requestVideoFrameCallback((_,meta)=>{pending.delete(v);frameTimes.set(v,meta.mediaTime);wake()}))}
  function render(){raf=0;if(dead||document.hidden)return;const layers=visible();if(!layers.length)return;
   for(const [v,h] of pending)if(!layers.includes(v)){v.cancelVideoFrameCallback?.(h);pending.delete(v)}
-  if(dirtySize){const limit=canvasLimits(),d=Math.min(limit.dpr,Math.max(1,devicePixelRatio||1)),w=frame.clientWidth,h=frame.clientHeight,s=Math.min(d,limit.width/Math.max(1,w),limit.height/Math.max(1,h));const cw=Math.max(1,Math.round(w*s)),ch=Math.max(1,Math.round(h*s));if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}dirtySize=false}
+  if(dirtySize){const d=2*Math.max(1,devicePixelRatio||1),w=frame.clientWidth,h=frame.clientHeight,s=Math.min(d,1440/Math.max(1,w),2560/Math.max(1,h));const cw=Math.max(1,Math.round(w*s)),ch=Math.max(1,Math.round(h*s));if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}dirtySize=false}
   if(layers[0].readyState>=2&&layers[0].videoWidth){try{const w=canvas.width,h=canvas.height;ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';for(const v of layers){if(v.readyState<2||!v.videoWidth)continue;const s=Math.min(w/v.videoWidth,h/v.videoHeight),vw=v.videoWidth*s,vh=v.videoHeight*s;ctx.globalAlpha=Math.max(0,Math.min(1,Number(v.style.opacity)));const time=frameTimes.get(v)??v.currentTime;drawAlignedFrame(ctx,v,Number(v.dataset.k??videos.indexOf(v)),time,(w-vw)/2,(h-vh)/2,vw,vh)}ctx.globalAlpha=1;canvas.classList.add('painted');canvas.dataset.frames=String(++draws)}catch(_){canvas.classList.remove('painted');for(const v of layers)applyNativeFraming(v,Number(v.dataset.k??videos.indexOf(v)))}}
   for(const v of layers){arm(v);if(!v.requestVideoFrameCallback&&!v.paused&&!v.ended)wake()}
  }
