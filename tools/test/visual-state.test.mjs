@@ -13,7 +13,9 @@ console.log(`${count} combinações × 3 abas, 36 seleções mobile, 56 rotas e 
 for(const [a,b,k] of [[6,7,18],[7,6,19],[2,7,16],[7,2,17]])assert.equal(route(a,b)[0].clip,k);
 for(const e of edges.filter(e=>e.clip>=10&&e.clip<=15)){
  const rev=reverseEdge(e);assert.equal(entryBlend(e),exitBlend(rev));assert.equal(exitBlend(e),entryBlend(rev));
- let peak=0;for(let f=0;f<e.frames;f++){const t=f/60,r=clipRate(e,t);assert(r>=1/0.88-1e-9&&r<=1.35+1e-9);assert(Math.abs(r-clipRate(rev,reverseTime(e,t)))<1e-9);peak=Math.max(peak,r);}assert(peak>1.3);
+ let peak=0;for(let f=0;f<e.frames;f++){const t=f/60,r=clipRate(e,t);assert(r>=1/0.88-1e-9&&r<=1.35*1.55+1e-9);assert(Math.abs(r-clipRate(rev,reverseTime(e,t)))<1e-9);peak=Math.max(peak,r);}assert(peak>2);
+ // A entrega de ambos os lados mantém a velocidade aprovada; só o miolo acelera.
+ assert(Math.abs(clipRate(e,e.entry)-1/0.88)<1e-9);assert(Math.abs(clipRate(e,e.stop)-1/0.88)<1e-9);
 }
 console.log('Transições internas preservadas; ritmo localizado e sobreposições espelhadas validados.');
 
