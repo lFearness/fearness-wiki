@@ -30,7 +30,7 @@ export default function EyeDynamics({ id, family, items, urls, hint, onTarget })
   const text = draining ? (id === 'eyeR' ? 'O vórtice roxo acompanha a redução do excedente energético.' : 'Os olhos recuperam a coloração roxa conforme a energia diminui.') : items[i].t;
   return (
     <div className="eye" id={id} ref={rootRef}>
-      <div className="fr z" ref={frameRef}><img className="ei" ref={imRef} alt={alt} width={1536} height={1149} /><img className="eo" alt="" /></div>
+      <div className="fr z" ref={frameRef}><img className="ei" ref={imRef} alt={alt} width={1124} height={840} /><img className="eo" alt="" /></div>
       <div className="ctl">
         <button className="ep" aria-label="Anterior" disabled={i === 0} onClick={() => ctl.current?.request(ctl.current.target - 1)}>←</button>
         <b className="en" aria-live="polite">{name}</b>

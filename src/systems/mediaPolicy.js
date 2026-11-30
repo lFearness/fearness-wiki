@@ -6,7 +6,9 @@ export function resolveMedia(url,quality){
  // O corpo inteiro e suas transições têm prioridade visual em ambos os layouts.
  // O perfil automático ainda reduz efeitos e pré-carregamento, não estes vídeos.
  const body=/\/video\/(?:corpo|rupture)-[^/?#]+\.mp4(?:[?#].*)?$/.test(url);
- if(quality===undefined)quality=body?'high':activeQuality();
+ // As imagens de repouso são extraídas dos clipes nativos destas famílias.
+ const paired=/\/video\/(?:olhos|mascara|selo)-[^/?#]+\.mp4(?:[?#].*)?$/.test(url);
+ if(quality===undefined)quality=(body||paired)?'high':activeQuality();
  if(quality==='high')return url;
  const m=/^(.*assets\/video\/)([^/?#]+\.mp4)([?#].*)?$/.exec(url);
  return m&&optimized.includes(m[2])?m[1]+'leve/'+m[2]+(m[3]||''):url;

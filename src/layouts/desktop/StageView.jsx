@@ -1,9 +1,11 @@
 import {motionAllowed,SETTINGS_EVENT} from '../../systems/preferences.js';
+import {warmAllowed,fullWarmAllowed} from '../../systems/PreloadQueue.js';
 import ProtectedText from '../../components/ProtectedText.jsx';
 import { memo, useEffect, useRef, useState } from 'react';
 import { installStageZoom } from '../../systems/StageZoom.js';
 import {ElementTransitions} from '../../systems/ElementTransitions.js';
 import { StageController } from '../../systems/StageController.js';
+import { createStageSurface } from '../../systems/StageSurface.js';
 import { createStageHqRenderer } from '../../systems/StageHqRenderer.js';
 import { useVisualState } from '../../context/VisualStateContext.jsx';
 import { stageCaptions,bodyUrls,bodyPosters } from '../../content/stage.js';
@@ -21,12 +23,13 @@ function StageViewImpl({ controllerRef }) {
   useEffect(() => {
     const videos = [...frameRef.current.querySelectorAll('video.sv')];
     const urls = bodyUrls;
-    const elements=new ElementTransitions(frameRef.current);
-    const ctl = new StageController(videos, urls, { elements, motion: motionAllowed, initial:target, onBusy: b => figRef.current?.toggleAttribute('aria-busy', b),onCurrent:n=>{setPresented(n);zoomRef.current?.setTarget(n);if(figRef.current)figRef.current.dataset.presented=n} });
+    const surface=createStageSurface(frameRef.current);
+    const elements=new ElementTransitions(frameRef.current,surface);
+    const ctl = new StageController(videos, urls, { elements, warmBudget:()=>!warmAllowed()?0:fullWarmAllowed()?3:1, motion: motionAllowed, initial:target, onBusy: b => figRef.current?.toggleAttribute('aria-busy', b),onLatency:ms=>{if(figRef.current)figRef.current.dataset.transitionLatencyMs=String(Math.round(ms))},onCurrent:n=>{setPresented(n);zoomRef.current?.setTarget(n);if(figRef.current)figRef.current.dataset.presented=n} });
     controllerRef.current = ctl;
-    const stopHq = createStageHqRenderer(frameRef.current, videos);
+    const stopHq = createStageHqRenderer(frameRef.current, videos,surface);
     zoomRef.current = installStageZoom({badge:badgeRef.current,frame:frameRef.current,figure:figRef.current,controller:ctl,motion:motionAllowed});
-    ctl.start({ warm: false }).then(()=>elements.warm());
+    ctl.start();
     const wake = () => ctl.resume();
     
     let previousMotion=motionAllowed();const onReduced = () => {const m=motionAllowed();if(m===previousMotion)return;previousMotion=m;ctl.seq++; if (motionAllowed()) ctl.resume(); else { videos.forEach(v => v.pause()); ctl.drive(); } };
@@ -35,7 +38,7 @@ function StageViewImpl({ controllerRef }) {
     document.addEventListener('keydown', wake, { capture: true, passive: true });
     return () => {
       document.removeEventListener('pointerdown', wake, { capture: true }); document.removeEventListener('keydown', wake, { capture: true });
-      document.removeEventListener(SETTINGS_EVENT,onReduced); zoomRef.current?.destroy(); zoomRef.current=null; stopHq(); ctl.destroy(); controllerRef.current = null;
+      document.removeEventListener(SETTINGS_EVENT,onReduced); zoomRef.current?.destroy(); zoomRef.current=null; stopHq(); ctl.destroy(); surface.destroy(); controllerRef.current = null;
     };
   }, [controllerRef]);
 

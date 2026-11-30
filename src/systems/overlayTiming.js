@@ -1,7 +1,7 @@
 import measured from './data/overlayPhases.js';
 // Os três pares de energia compartilham os mesmos quadros. Os pares de selos
 // têm durações diferentes e usam correspondências de pose + direção do movimento.
-export const overlayFrames=Object.freeze({0:1196,3:1196,4:460,5:460,2:600,6:600});
+export const overlayFrames=Object.freeze({0:1196,3:1196,4:460,5:460,2:243,6:243});
 const identical=new Set(['0-3','3-0','4-5','5-4','2-6','6-2']);
 const key=(from,to)=>`${from}-${to}`;
 export const isSyncedOverlay=(from,to)=>identical.has(key(from,to))||Object.hasOwn(measured,key(from,to));

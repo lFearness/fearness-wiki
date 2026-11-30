@@ -1,23 +1,44 @@
 import {SETTINGS_EVENT} from './preferences.js';
-import {drawAlignedFrame,applyNativeFraming} from './stageFraming.js';
-// Uma única superfície na resolução física, com desenho disparado pelo quadro apresentado.
-// Sem leitura de pixels, sem rerender React e sem consultar contadores a cada RAF.
-export function createStageHqRenderer(frame,videos){
- const canvas=document.createElement('canvas');canvas.className='stage-hq';canvas.setAttribute('aria-hidden','true');frame.append(canvas);
- const ctx=canvas.getContext('2d',{alpha:false});if(!ctx){canvas.remove();const update=v=>applyNativeFraming(v,Number(v.dataset.k));const handlers=videos.map(v=>{const fn=()=>update(v);for(const e of ['timeupdate','seeked','loadeddata'])v.addEventListener(e,fn);fn();return [v,fn]});return ()=>handlers.forEach(([v,fn])=>['timeupdate','seeked','loadeddata'].forEach(e=>v.removeEventListener(e,fn)))};
- let raf=0,dead=false,dirtySize=true,draws=0;const pending=new Map(),frameTimes=new WeakMap(),listeners=new AbortController();
+import {drawAlignedFrame,applyNativeFraming,stageFraming} from './stageFraming.js';
+import {stageBuffer,STAGE_WIDTH as W,STAGE_HEIGHT as H} from './StageSurface.js';
+const drawable=v=>v.readyState>=2&&v.videoWidth>0&&v.videoHeight>0&&!v.seeking;
+const identity=f=>f.sx===1&&f.sy===1&&f.dx===0&&f.dy===0;
+// A single fixed-resolution surface is shared with ElementPainter. A complete frame
+// is committed only when all contributing media are decoded, retaining the last
+// good frame across seeks, errors, ownership changes and layout changes.
+export function createStageHqRenderer(frame,videos,surface){
+ if(!surface?.available){const update=v=>applyNativeFraming(v,Number(v.dataset.k));const handlers=videos.map(v=>{const fn=()=>update(v);for(const e of ['timeupdate','seeked','loadeddata'])v.addEventListener(e,fn);fn();return [v,fn]});return ()=>handlers.forEach(([v,fn])=>['timeupdate','seeked','loadeddata'].forEach(e=>v.removeEventListener(e,fn)))}
+ let raf=0,dead=false,buffer=null,ctx=null,frameTimes=new WeakMap();const pending=new Map(),listeners=new AbortController();
  const visible=()=>videos.filter(v=>v.classList.contains('is-visible')&&Number(v.style.opacity)>0).sort((a,b)=>Number(a.style.zIndex)-Number(b.style.zIndex));
  function wake(){if(!raf&&!dead&&!document.hidden)raf=requestAnimationFrame(render)}
+ function cancel(){for(const [v,h] of pending)v.cancelVideoFrameCallback?.(h);pending.clear()}
  function arm(v){if(pending.has(v)||!v.requestVideoFrameCallback||v.paused||v.ended)return;pending.set(v,v.requestVideoFrameCallback((_,meta)=>{pending.delete(v);frameTimes.set(v,meta.mediaTime);wake()}))}
- function render(){raf=0;if(dead||document.hidden||frame.dataset.elementsActive)return;const layers=visible();if(!layers.length)return;
+ function render(){raf=0;if(dead||document.hidden)return;if(surface.owner!=='base'){cancel();return}
+  let layers=visible();if(!layers.length)return;
+  // Opaque top layer completely occludes older layers; do not wait for a cleared source.
+  const topOpaque=layers.findLastIndex(v=>Number(v.style.opacity)>=1);if(topOpaque>0)layers=layers.slice(topOpaque);
   for(const [v,h] of pending)if(!layers.includes(v)){v.cancelVideoFrameCallback?.(h);pending.delete(v)}
-  if(dirtySize){const d=2*Math.max(1,devicePixelRatio||1),w=frame.clientWidth,h=frame.clientHeight,s=Math.min(d,1440/Math.max(1,w),2560/Math.max(1,h));const cw=Math.max(1,Math.round(w*s)),ch=Math.max(1,Math.round(h*s));if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch}dirtySize=false}
-  if(layers[0].readyState>=2&&layers[0].videoWidth){try{const w=canvas.width,h=canvas.height;ctx.globalAlpha=1;ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';for(const v of layers){if(v.readyState<2||!v.videoWidth)continue;const s=Math.min(w/v.videoWidth,h/v.videoHeight),vw=v.videoWidth*s,vh=v.videoHeight*s;ctx.globalAlpha=Math.max(0,Math.min(1,Number(v.style.opacity)));const time=frameTimes.get(v)??v.currentTime;drawAlignedFrame(ctx,v,Number(v.dataset.k??videos.indexOf(v)),time,(w-vw)/2,(h-vh)/2,vw,vh)}ctx.globalAlpha=1;canvas.classList.add('painted');canvas.dataset.frames=String(++draws)}catch(_){canvas.classList.remove('painted');for(const v of layers)applyNativeFraming(v,Number(v.dataset.k??videos.indexOf(v)))}}
+  try{if(layers.every(drawable)){
+   const time=v=>frameTimes.get(v)??v.currentTime;
+   const key=v=>Number(v.dataset.k??videos.indexOf(v));
+   const v=layers[0];
+   if(layers.length===1&&Number(v.style.opacity)>=1&&v.videoWidth/v.videoHeight===W/H&&identity(stageFraming(key(v),time(v)))){
+    // The normal loop is copied directly, avoiding a second full-frame buffer pass.
+    surface.present(v);
+   }else{
+    if(!buffer){buffer=stageBuffer();ctx=buffer.getContext('2d',{alpha:false});}
+    if(!ctx)throw Error('Composição de palco indisponível');
+    ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+    for(const x of layers){const s=Math.min(W/x.videoWidth,H/x.videoHeight),w=x.videoWidth*s,h=x.videoHeight*s;ctx.globalAlpha=Math.max(0,Math.min(1,Number(x.style.opacity)));drawAlignedFrame(ctx,x,key(x),time(x),(W-w)/2,(H-h)/2,w,h)}
+    ctx.globalAlpha=1;surface.present(buffer);
+   }
+  }}catch(_){/* Keep the previous complete frame; never expose a partially drawn canvas. */}
   for(const v of layers){arm(v);if(!v.requestVideoFrameCallback&&!v.paused&&!v.ended)wake()}
  }
- const resize=()=>{dirtySize=true;wake()};const ro=new ResizeObserver(resize);ro.observe(frame);const mo=new MutationObserver(wake);mo.observe(frame,{attributes:true,attributeFilter:["data-elements-active"]});
+ const unsub=surface.onRelease(()=>{frameTimes=new WeakMap();wake()});
+ const mo=new MutationObserver(wake);
  for(const v of videos){mo.observe(v,{attributes:true,attributeFilter:['class','style']});for(const e of ['loadeddata','playing','seeked','pause','ended'])v.addEventListener(e,()=>{if(e==='seeked'||e==='loadeddata')frameTimes.delete(v);wake()},{signal:listeners.signal})}
- const vis=()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;for(const [v,h] of pending)v.cancelVideoFrameCallback?.(h);pending.clear()}else resize()};
- document.addEventListener(SETTINGS_EVENT,resize,{signal:listeners.signal});document.addEventListener('visibilitychange',vis,{signal:listeners.signal});addEventListener('resize',resize,{signal:listeners.signal});wake();
- return()=>{dead=true;cancelAnimationFrame(raf);for(const [v,h] of pending)v.cancelVideoFrameCallback?.(h);pending.clear();ro.disconnect();mo.disconnect();listeners.abort();canvas.remove()};
+ const vis=()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;cancel()}else{frameTimes=new WeakMap();wake()}};
+ document.addEventListener(SETTINGS_EVENT,wake,{signal:listeners.signal});document.addEventListener('visibilitychange',vis,{signal:listeners.signal});wake();
+ return()=>{dead=true;cancelAnimationFrame(raf);cancel();unsub();mo.disconnect();listeners.abort();if(buffer){buffer.width=1;buffer.height=1;}};
 }

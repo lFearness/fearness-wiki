@@ -1,33 +1,56 @@
-import {ElementMesh} from './ElementMesh.js';
+import {ElementMesh,meshPoint} from './ElementMesh.js';
+import {stageBuffer,STAGE_WIDTH,STAGE_HEIGHT,STAGE_LOGICAL_WIDTH as W,STAGE_LOGICAL_HEIGHT as H,STAGE_SCALE as S} from './StageSurface.js';
 const clamp=x=>Math.max(0,Math.min(1,x));export const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 const base='assets/elements/';
 const get=async n=>{const r=await fetch(base+n,{cache:'no-cache'});if(!r.ok)throw Error('Dados de transição indisponíveis: '+n);return r.json()};
 const img=async n=>{const i=new Image();i.src=base+n;await i.decode();return i};
-let rupturePromise,sharedShadow;const shadowMasks=new Map();
+let rupturePromise,sharedShadow,geometryPromise;const shadowMasks=new Map();
 const memo=(kind,task)=>rupturePromise??=(task().catch(e=>{rupturePromise=null;throw e}));
+const geometry=()=>geometryPromise??=(get('rupture-tracks.json').catch(e=>{geometryPromise=null;throw e}));
 const getMask=k=>{if(!shadowMasks.has(k))shadowMasks.set(k,get('m'+k+'.json').catch(e=>{shadowMasks.delete(k);throw e}));return shadowMasks.get(k)};
-export const loadShadow=async(a,b)=>{const shared=sharedShadow??=(Promise.all([get('eyes.json'),get('maps.json'),img('flames-normal.png'),img('flames-rupture.png')]).catch(e=>{sharedShadow=null;throw e}));const [[eyes,maps,normal,rupture],ma,mb]=await Promise.all([shared,getMask(a),getMask(b)]);return {eyes,maps,normal,rupture,masks:{[a]:ma,[b]:mb}}};
-export const loadRupture=()=>memo('rupture',async()=>{const [track,meta,eyes,...images]=await Promise.all([get('rupture-tracks.json'),get('rupture-elements.json'),get('eyes.json'),...['left','right','chest','neck'].map(n=>img('mark-'+n+'.webp')),...[0,1,2,3,4].map(n=>img('mask-'+n+'.webp'))]);return {track,meta,eyes,marks:images.slice(0,4),atlas:images.slice(4)}});
-const W=540,H=960,S=8/3;
+export const loadShadow=async(a,b)=>{const shared=sharedShadow??=(Promise.all([get('eyes.json'),get('maps.json'),img('flames-normal.png'),img('flames-rupture.png')]).catch(e=>{sharedShadow=null;throw e}));const [[eyes,maps,normal,rupture],ma,mb,track]=await Promise.all([shared,getMask(a),getMask(b),geometry()]);return {eyes,maps,normal,rupture,track,masks:{[a]:ma,[b]:mb}}};
+export const loadRupture=()=>memo('rupture',async()=>{const [track,meta,eyes,support,...images]=await Promise.all([geometry(),get('rupture-elements.json'),get('eyes.json'),get('mark-support.json'),...['left','right','chest','neck'].map(n=>img('mark-'+n+'.webp')),...[0,1,2,3,4].map(n=>img('mask-'+n+'.webp'))]);return {track,meta,eyes,support,marks:images.slice(0,4),atlas:images.slice(4)}});
+
 function reset(ctx){ctx.setTransform(S,0,0,S,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'}
 function draw(ctx,v){ctx.drawImage(v,0,0,W,H)}
-function fill(ctx,cs,a){if(a<=0)return;ctx.globalAlpha=a;ctx.fillStyle='#000';ctx.beginPath();for(const c of cs){if(c.length<6)continue;ctx.moveTo(c[0]*2,c[1]*2);for(let i=2;i<c.length;i+=2)ctx.lineTo(c[i]*2,c[i+1]*2);ctx.closePath()}ctx.fill('evenodd');ctx.globalAlpha=1;}
+function contourPath(ctx,cs){ctx.beginPath();for(const c of cs){if(c.length<6)continue;ctx.moveTo(c[0]*2,c[1]*2);for(let i=2;i<c.length;i+=2)ctx.lineTo(c[i]*2,c[i+1]*2);ctx.closePath()}}
+function fill(ctx,cs,a){if(a<=0)return;ctx.globalAlpha=a;ctx.fillStyle='#000';contourPath(ctx,cs);ctx.fill('evenodd');ctx.globalAlpha=1;}
 const outer=[[0,'rgba(112,42,255,.93)'],[.27,'rgba(100,20,255,.82)'],[.52,'rgba(97,0,255,.42)'],[.78,'rgba(97,0,255,.12)'],[1,'rgba(97,0,255,0)']],core=[[0,'rgba(255,250,255,1)'],[.32,'rgba(255,250,255,.99)'],[.55,'rgba(255,250,255,.83)'],[.85,'rgba(255,250,255,.2)'],[1,'rgba(255,250,255,0)']];
 function glow(ctx,x,y,rx,ry,stops,alpha){if(alpha<=0)return;ctx.save();ctx.translate(x,y);ctx.scale(rx,ry);const g=ctx.createRadialGradient(0,0,0,0,0,1);for(const [p,c] of stops)g.addColorStop(p,c);ctx.globalAlpha=alpha;ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore();}
-function flame(ctx,data,k,f,a,j){if(a<=0)return;const pts=data.eyes[k][f],r=k===6||k===7,s=.75*(.55+.45*a),z=.4+.6*a;for(const [x,y] of pts)glow(ctx,x,y,35*z,29*z,outer,a**.9);ctx.globalAlpha=a**.8;for(let q=0;q<2;q++){const [x,y]=pts[q],n=Math.max(0,Math.min(47,j))*2+q;ctx.drawImage(r?data.rupture:data.normal,(n%12)*112,Math.floor(n/12)*112,112,112,x-56*s,y-72*s,112*s,112*s)}ctx.globalAlpha=1;ctx.save();ctx.globalCompositeOperation='screen';for(const [x,y] of pts)glow(ctx,x,y,17*(.45+.55*a),14*(.45+.55*a),core,a**.95);ctx.restore()}
+function flame(ctx,data,k,f,a,j,anchors=null){if(a<=0)return;const pts=anchors??data.eyes[k][f],r=k===6||k===7,s=.75*(.55+.45*a),z=.4+.6*a;for(const [x,y] of pts)glow(ctx,x,y,35*z,29*z,outer,a**.9);ctx.globalAlpha=a**.8;for(let q=0;q<2;q++){const [x,y]=pts[q],n=Math.max(0,Math.min(47,j))*2+q;ctx.drawImage(r?data.rupture:data.normal,(n%12)*112,Math.floor(n/12)*112,112,112,x-56*s,y-72*s,112*s,112*s)}ctx.globalAlpha=1;ctx.save();ctx.globalCompositeOperation='screen';for(const [x,y] of pts)glow(ctx,x,y,17*(.45+.55*a),14*(.45+.55*a),core,a**.95);ctx.restore()}
 const affine=(ctx,M)=>ctx.transform(M[0][0],M[1][0],M[0][1],M[1][1],M[0][2],M[1][2]);
 const point=(M,x,y)=>[M[0][0]*x+M[0][1]*y+M[0][2],M[1][0]*x+M[1][1]*y+M[1][2]];
-function marks(ctx,d,f,t,overload=false){for(const [i,m] of d.meta.marks.entries()){const a=overload?14+m.start*.84:m.start,b=overload?14+m.end*.84:m.end;const p=clamp((t-a)/(b-a));if(!p)continue;const [x,y,X,Y]=m.box,front=m.bottom-(m.bottom-m.top)*p;ctx.save();affine(ctx,d.track.tracks[f][m.region]);const im=d.marks[i];if(p>=1)ctx.drawImage(im,x,y,X-x,Y-y);else{const strip=(lo,hi,alpha)=>{lo=Math.max(y,lo);hi=Math.min(Y,hi);if(hi<=lo)return;ctx.globalAlpha=alpha;ctx.drawImage(im,0,(lo-y)/(Y-y)*im.height,im.width,(hi-lo)/(Y-y)*im.height,x,lo,X-x,hi-lo)};strip(front+3,Y,1);for(let j=0;j<6;j++)strip(front-3+j,front-2+j,smooth((j+.5)/6));}ctx.restore();}}
+function marks(ctx,d,f,t,overload=false){ctx.save();contourPath(ctx,d.support[f]);ctx.clip('evenodd');for(const [i,m] of d.meta.marks.entries()){const a=overload?14+m.start*.84:m.start,b=overload?14+m.end*.84:m.end;const p=clamp((t-a)/(b-a));if(!p)continue;const [x,y,X,Y]=m.box,front=m.bottom-(m.bottom-m.top)*p;ctx.save();affine(ctx,d.track.tracks[f][m.region]);const im=d.marks[i];if(p>=1)ctx.drawImage(im,x,y,X-x,Y-y);else{const strip=(lo,hi,alpha)=>{lo=Math.max(y,lo);hi=Math.min(Y,hi);if(hi<=lo)return;ctx.globalAlpha=alpha;ctx.drawImage(im,0,(lo-y)/(Y-y)*im.height,im.width,(hi-lo)/(Y-y)*im.height,x,lo,X-x,hi-lo)};strip(front+3,Y,1);for(let j=0;j<6;j++)strip(front-3+j,front-2+j,smooth((j+.5)/6));}ctx.restore();}ctx.restore();}
 function bone(ctx,d,f,t,overload=false){const p=clamp(overload?(t-32)/36:(t-7)/59),k=Math.round(p*59);if(k===0)return;const m=d.meta.mask,cell=k%12;ctx.save();affine(ctx,d.track.tracks[f][0]);ctx.drawImage(d.atlas[Math.floor(k/12)],(cell%4)*m.pixelW,Math.floor(cell/4)*m.pixelH,m.pixelW,m.pixelH,m.x,m.y,m.w,m.h);ctx.restore();}
 export class ElementPainter {
- constructor(frame){this.canvas=document.createElement('canvas');this.canvas.width=1440;this.canvas.height=2560;this.canvas.className='stage-elements';this.canvas.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none;z-index:4;visibility:hidden';this.canvas.setAttribute('aria-hidden','true');frame.append(this.canvas);this.frame=frame;this.ctx=this.canvas.getContext('2d',{alpha:false});if(!this.ctx)throw Error('Canvas indisponível');this.work=document.createElement('canvas');this.work.width=1440;this.work.height=2560;this.wc=this.work.getContext('2d',{alpha:false});this.mesh=null;}
- prepareRupture(){this.mesh??=new ElementMesh();}
- begin(){this.canvas.width=1440;this.canvas.height=2560;this.work.width=1440;this.work.height=2560;if(this.mesh){this.mesh.canvas.width=1440;this.mesh.canvas.height=2560}}
- show(){this.frame.dataset.elementsActive='1';this.canvas.style.visibility='visible';}
- hide(){this.canvas.style.visibility='hidden';this.frame.querySelector?.('canvas.stage-hq')?.classList.remove('painted');delete this.frame.dataset.elementsActive;this.canvas.width=1;this.canvas.height=1;this.work.width=1;this.work.height=1;if(this.mesh){this.mesh.canvas.width=1;this.mesh.canvas.height=1}}
- shadow(d,v,k,f,p,offset=[0,0]){const ctx=this.ctx;reset(ctx);ctx.save();ctx.translate(...offset);draw(ctx,v);const a=smooth(p<.5?p*2:(1-p)*2),j=Math.min(47,Math.floor(p*48));const [body,skin]=d.masks[k][f];fill(ctx,body,.96*a);fill(ctx,skin,.83*smooth(a*2.4));flame(ctx,d,k,f,a,j);ctx.restore();this.show();}
+ constructor(surface){this.surface=surface;this.canvas=stageBuffer();this.ctx=this.canvas.getContext('2d',{alpha:false});this.work=stageBuffer();this.wc=this.work.getContext('2d',{alpha:false});if(!this.ctx||!this.wc)throw Error('Canvas indisponível');this.other=null;this.oc=null;this.mesh=null;}
+ prepareRupture(){this.mesh??=new ElementMesh();if(!this.other){this.other=stageBuffer();this.oc=this.other.getContext('2d',{alpha:false});if(!this.oc)throw Error('Canvas indisponível');}}
+ begin(){for(const c of [this.canvas,this.work,this.other,this.mesh?.canvas])if(c&&(c.width!==STAGE_WIDTH||c.height!==STAGE_HEIGHT)){c.width=STAGE_WIDTH;c.height=STAGE_HEIGHT;}}
+ show(){this.surface.present(this.canvas,'elements');}
+ hide(){this.surface.release('elements');/* The shared visible surface is never resized or cleared here. */}
+ shadow(d,vs,fs,a,b,p){
+  const ctx=this.ctx;reset(ctx);
+  if(p<=0||p>=1){draw(ctx,vs[p<=0?a:b]);this.show();return;}
+  const strength=smooth(p<.5?p*2:(1-p)*2),j=Math.min(47,Math.floor(p*48));
+  const mix=smooth((p-.38)/.24);
+  const layer=(c,k)=>{reset(c);draw(c,vs[k]);const [body,skin]=d.masks[k][fs[k]];fill(c,body,.96*strength);fill(c,skin,.83*smooth(strength*2.4));};
+  if(mix<=0||mix>=1){const k=mix<=0?a:b;layer(ctx,k);flame(ctx,d,k,fs[k],strength,j);}
+  else{
+   this.prepareRupture();layer(this.wc,a);layer(this.oc,b);
+   const tr=d.track;const pa=d.eyes[a][fs[a]],pb=d.eyes[b][fs[b]];
+   // Rupture loops share one frame/geometry. Conventional loops use the measured mesh.
+   if(a===6){draw(ctx,this.work);ctx.globalAlpha=mix;draw(ctx,this.other);ctx.globalAlpha=1;}
+   else draw(ctx,this.mesh.mix(this.work,this.other,tr.grid,tr.mesh[a][fs[a]],tr.mesh[b][fs[b]],mix,mix));
+   const anchors=pa.map((q,i)=>{
+    if(a===6)return q.map((x,k)=>x*(1-mix)+pb[i][k]*mix);
+    const A=tr.mesh[a][fs[a]],B=tr.mesh[b][fs[b]],aa=meshPoint(tr.grid,A,B,q,mix),bb=meshPoint(tr.grid,B,A,pb[i],1-mix);
+    return aa.map((x,k)=>x*(1-mix)+bb[k]*mix);
+   });
+   flame(ctx,d,a,fs[a],strength,j,anchors);
+  }this.show();
+ }
  rupture(d,vs,fs,source,p){const ctx=this.ctx,t=p*89;reset(ctx);if(p<=0){draw(ctx,vs[source]);this.show();return}if(p>=1){draw(ctx,vs[2]);this.show();return}this.mesh??=new ElementMesh();const f=fs[5],r=fs[2],mesh=d.track.mesh,grid=d.track.grid;const work=this.wc;reset(work);draw(work,vs[5]);marks(work,d,f,t,source===1);
- if(source===1&&t<74){const m=this.mesh.mix(vs[1],this.work,grid,mesh[1][fs[1]],mesh[5][f],0,smooth(t/13),1,t);draw(ctx,m);bone(ctx,d,f,t,true);if(t>15&&t<66){const rise=smooth((t-15)/14),shrink=smooth((t-31)/33),u=smooth((t-32)/24),rad=(4+11*rise)*(1-shrink)+2*shrink,a=rise*(1-smooth((t-53)/13)),M=d.track.tracks[f][0],sockets=[[625*3/8,317*3/8],[765*3/8,317*3/8]].map(q=>point(M,...q));for(let i=0;i<2;i++){const [x,y]=d.eyes[1][fs[1]][i],q=sockets[i];glow(ctx,x*(1-u)+q[0]*u,y*(1-u)+q[1]*u,rad*2.2,rad*1.85,outer,a);glow(ctx,x*(1-u)+q[0]*u,y*(1-u)+q[1]*u,rad,rad*.84,core,a)}}}
+ if(source===1&&t<74){const m=this.mesh.mix(vs[1],this.work,grid,mesh[1][fs[1]],mesh[5][f],0,smooth(t/13),1,t);draw(ctx,m);bone(ctx,d,f,t,true);if(t>15&&t<66){const rise=smooth((t-15)/14),shrink=smooth((t-31)/33),u=smooth((t-32)/24),rad=(4+11*rise)*(1-shrink)+2*shrink,a=rise*(1-smooth((t-53)/13)),M=d.track.tracks[f][0],sockets=[[625*3/8,317*3/8],[765*3/8,317*3/8]].map(q=>point(M,...q));for(let i=0;i<2;i++){const [x,y]=meshPoint(grid,mesh[1][fs[1]],mesh[5][f],d.eyes[1][fs[1]][i]),q=sockets[i];glow(ctx,x*(1-u)+q[0]*u,y*(1-u)+q[1]*u,rad*2.2,rad*1.85,outer,a);glow(ctx,x*(1-u)+q[0]*u,y*(1-u)+q[1]*u,rad,rad*.84,core,a)}}}
  else{bone(work,d,f,t,source===1);if(t>=74){const a=smooth((t-74)/15),m=this.mesh.mix(this.work,vs[2],grid,mesh[5][f],mesh[2][r],a);draw(ctx,m)}else draw(ctx,this.work)}this.show();}
- destroy(){this.hide();this.mesh?.destroy();this.canvas.remove();this.work.width=1;this.work.height=1;}
+ destroy(){this.hide();this.mesh?.destroy();this.canvas.width=1;this.canvas.height=1;this.work.width=1;this.work.height=1;if(this.other){this.other.width=1;this.other.height=1;}}
 }

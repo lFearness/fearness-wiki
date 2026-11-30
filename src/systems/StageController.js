@@ -7,6 +7,7 @@
 import frameMap from './data/stageFrameMap.json';
 import { LOOP_COUNT,route,reverseEdge,reverseTime,shouldReverse,redirectEdge,clipRate,entryBlend,exitBlend,seamInfo,seamEntry,seamExitPhase,internalInfo,internalExitPhase } from './stageRoutes.js';
 import {clearVideo} from './MediaLoader.js';
+import {warmKeys,intentWait} from './stageWarm.js';
 import {resolveMedia} from './mediaPolicy.js';
 import overlayMap from './data/bodyOverlayMap.json';
 import endpoints from './data/stageEndpoints.json';
@@ -32,11 +33,12 @@ export class StageController {
     this.onSource = hooks.onSource || ((v, url, mode) => { if (v.preload !== mode) v.preload = mode; if (!v.hasAttribute('src')) v.src = resolveMedia(url); });
     this.elements=hooks.elements||null;this.elementsFailed=false;
     this.target = hooks.initial ?? 0; this.current = this.target; this.seq = 0; this.working = false; this.failed = false;
-    this.playing = new WeakMap();
+    this.playing = new WeakMap(); this.loading=new WeakMap(); this.intent=new AbortController();
+    this.warmBudget=hooks.warmBudget||(()=>0);this.warmTimer=0;this.warmJob=null;this.warmRetry=new Map();this.requestAt=null;this.onLatency=hooks.onLatency||(()=>{});
     this.watch = 0; this.destroyed = false; this.overlayLead = new Map();
     this._onVis = () => {
-      if (document.hidden) { this.seq++; this.v.forEach(v => v.pause()); }
-      else this.resume();
+      if (document.hidden) { this.seq++;this.intent.abort();this.intent=new AbortController();clearTimeout(this.warmTimer);this.v.forEach(v => v.pause());if(!this.working)this.pruneWarm(); }
+      else {this.resume();this.scheduleWarm();}
     };
     document.addEventListener('visibilitychange', this._onVis);
     this._configure();
@@ -60,15 +62,29 @@ export class StageController {
   ready(v, url) {
     this.onSource(v, url, 'auto');
     if (v.readyState >= 2) return Promise.resolve();
-    return new Promise((res, rej) => {
+    const src=v.getAttribute('src'), existing=this.loading.get(v);
+    if(existing?.src===src)return existing.task;
+    let cancel;const task=new Promise((res, rej) => {
       let timer;
       const clean = () => { clearTimeout(timer); v.removeEventListener('loadeddata', ok); v.removeEventListener('canplay', ok); v.removeEventListener('error', bad); };
       const ok = () => { if (v.readyState >= 2) { clean(); res(); } };
-      const bad = () => { clean(); const current=v.getAttribute?.('src');if(current&&current!==url&&current===resolveMedia(url)&&!this.destroyed){clearVideo(v);v.preload='auto';v.src=url;this.ready(v,url).then(res,rej);return;}rej(Error('Mídia indisponível')); };
+      const bad = () => { clean(); const current=v.getAttribute?.('src');if(current&&current!==url&&current===resolveMedia(url)&&!this.destroyed){this.loading.delete(v);clearVideo(v);v.preload='auto';v.src=url;this.ready(v,url).then(res,rej);return;}rej(Error('Mídia indisponível')); };
+      cancel=()=>{clean();rej(Error('Mídia liberada'));};
       v.addEventListener('loadeddata', ok); v.addEventListener('canplay', ok); v.addEventListener('error', bad);
       timer = setTimeout(bad, 10000); ok();
     });
+    const record={src,task,cancel};this.loading.set(v,record);const done=()=>{if(this.loading.get(v)===record)this.loading.delete(v)};task.then(done,done);return task;
   }
+
+  noteTransitionFrame(){if(this.requestAt!==null){const ms=performance.now()-this.requestAt;this.requestAt=null;this.onLatency(ms);}}
+  waitIntent(task,seq){if(seq!==this.seq){Promise.resolve(task).catch(()=>{});return Promise.reject(Error('Intenção substituída'));}return intentWait(task,this.intent.signal);}
+  warmList(){return this.destroyed||document.hidden||!this.motion()?[]:warmKeys(this.current,this.warmBudget());}
+  clearSource(v){const pending=this.loading.get(v);this.loading.delete(v);pending?.cancel();clearVideo(v);}
+  releaseMedia(k){const v=this.v[k];if(!v||k===this.current)return;v.pause();v.autoplay=false;if(!this.warmList().includes(k))this.clearSource(v);}
+  pruneWarm(){this.v.forEach((v,k)=>{if(k!==this.current&&!v.classList.contains('is-visible')&&v.hasAttribute('src'))this.releaseMedia(k);});}
+  scheduleWarm(ms=80){clearTimeout(this.warmTimer);if(this.destroyed||this.working||document.hidden)return;this.warmTimer=setTimeout(()=>this.warmNext(),ms);}
+  async warmNext(){if(this.destroyed||this.working||this.warmJob||document.hidden||this.v[this.current]?.readyState<2)return;this.pruneWarm();if(this.warmList().length)this.elements?.warm(this.current,()=>!this.working&&!this.destroyed&&!document.hidden&&this.warmBudget()>0,this.warmBudget()>1);const k=this.warmList().find(k=>this.v[k].readyState<2&&(this.warmRetry.get(k)||0)<=Date.now());if(k===undefined)return;const job=this.warmJob={k};try{await this.ready(this.v[k],this.urls[k]);this.warmRetry.delete(k);}catch(_){this.warmRetry.set(k,Date.now()+10000);}finally{if(this.warmJob===job)this.warmJob=null;if(!this.destroyed&&!this.working){this.pruneWarm();this.scheduleWarm();}}}
+
 
   seek(v, t) {
     t = Math.max(0, Math.min((Number.isFinite(v.duration) ? v.duration : 999) - 1/120, t));
@@ -142,7 +158,7 @@ export class StageController {
       alpha=Math.max(0,Math.min(1,alpha+(retreat?-1:1)*dt/Math.max(1,ms)));
       // Nunca mostrar a cauda antiga, incorporada nos clipes externos, se a renderização atrasar.
       if(limit!==null&&old.currentTime>=limit)alpha=1;
-      v.style.opacity=String(ez(alpha));
+      v.style.opacity=String(ez(alpha));if(alpha>0)this.noteTransitionFrame();
       if(this.destroyed){if(sync)v.playbackRate=1;res(false);return;}
       if((retreat&&alpha<=0)||document.hidden&&retreat){v.style.opacity='0';v.classList.remove('is-visible');v.pause();if(sync)v.playbackRate=1;res(false);return;}
       if(alpha>=1||document.hidden){v.style.opacity='1';v.style.zIndex='1';old.style.opacity='0';old.style.zIndex='0';old.classList.remove('is-visible');old.autoplay=false;v.autoplay=v.loop;old.pause();if(sync)v.playbackRate=1;res(true);return;}
@@ -156,8 +172,8 @@ export class StageController {
   async swap(next, choose, ms, seq, mirror = false, options = {}) {
     const from = this.current, old = this.v[from], v = this.v[next];
     if (next === from) return true;
-    await this.ready(v, this.urls[next]);
-    if (seq !== this.seq || document.hidden || this.destroyed) { if(!this.destroyed)clearVideo(v);return false; }
+    try{await this.waitIntent(this.ready(v, this.urls[next]),seq);}catch(e){if(seq!==this.seq){this.releaseMedia(next);return false;}throw e;}
+    if (seq !== this.seq || document.hidden || this.destroyed) { if(!this.destroyed)this.releaseMedia(next);return false; }
     v.pause(); v.playbackRate=options.rate||1; v.classList.add('is-visible');
     
     try {
@@ -178,15 +194,15 @@ export class StageController {
           if(Math.abs(overlayError(sync,old.currentTime,v.currentTime))<=.045||spent<.008)break;
         }
       }else if(!options.prepared)await this.seek(v, choose(old.currentTime));
-      if (seq !== this.seq || document.hidden || this.destroyed) { v.classList.remove('is-visible');if(!this.destroyed)clearVideo(v);return false; }
+      if (seq !== this.seq || document.hidden || this.destroyed) { v.classList.remove('is-visible');if(!this.destroyed)this.releaseMedia(next);return false; }
       this.updateClipRate(v,options.edge);
       await this.play(v);
       // A seeked, decoded loop already has a valid frame. Waiting for another
       // presented frame here used to consume the remaining tail of the clip.
       if(v.readyState<2)await this.painted(v);
-      if (seq !== this.seq || document.hidden || this.destroyed) { v.classList.remove('is-visible');if(!this.destroyed)clearVideo(v);return false; }
-      if(!await this.fade(old,v,ms,options.limit??null,options.edge,sync)){if(!this.destroyed)clearVideo(v);return false;}
-      this.current = next; if(next<LOOP_COUNT){this.prepared=null;this.onCurrent(next);this.v.forEach((x,k)=>{if(k!==next&&!x.classList.contains("is-visible")&&x.hasAttribute("src"))clearVideo(x)})}else if(!this.destroyed)clearVideo(old); return true;
+      if (seq !== this.seq || document.hidden || this.destroyed) { v.classList.remove('is-visible');if(!this.destroyed)this.releaseMedia(next);return false; }
+      if(!await this.fade(old,v,ms,options.limit??null,options.edge,sync)){if(!this.destroyed)this.releaseMedia(next);return false;}
+      this.current = next; if(next<LOOP_COUNT){this.prepared=null;this.onCurrent(next);this.v.forEach((x,k)=>{if(k!==next&&!x.classList.contains("is-visible")&&x.hasAttribute("src"))this.releaseMedia(k)})}else if(!this.destroyed)this.clearSource(old); return true;
     } catch (e) {
       v.classList.remove('is-visible'); if (mirror) this.play(old).catch(() => {}); throw e;
     }
@@ -216,7 +232,7 @@ export class StageController {
             if (seq !== this.seq) continue;
             v.pause(); v.style.opacity = '0'; v.style.zIndex = '0'; v.classList.remove('is-visible'); v.autoplay = false;
             const t = this.v[to]; t.classList.add('is-visible'); t.style.opacity = '1'; t.style.zIndex = '1';
-            this.current = to; this.edge=null; this.onCurrent(to); clearVideo(v); continue;
+            this.current = to; this.edge=null; this.onCurrent(to); this.clearSource(v); continue;
           }
           if(this.failed){await this.swap(to,t=>this.match('body',from,to,t),200,seq);this.edge=null;continue;}
           if(from>=LOOP_COUNT&&this.edge){
@@ -258,8 +274,8 @@ export class StageController {
           // Isso evita buscar o quadro final quando a transformação já terminou.
           const out=this.v[e.to];
           await Promise.allSettled([this.prepareExit(e),this.ready(this.v[e.clip],this.urls[e.clip])]);
-          if(seq!==this.seq||document.hidden||this.destroyed){if(!this.destroyed){if(e.to!==this.current)clearVideo(out);if(e.clip!==this.current)clearVideo(this.v[e.clip]);}this.prepared=null;continue;}
-          if(await this.swap(e.clip,t=>seamEntry(e,t),entryBlend(e),seq,false,{rate:e.rate,edge:e})){this.edge=e;}else if(!this.destroyed&&e.to!==this.current){clearVideo(out);this.prepared=null;}
+          if(seq!==this.seq||document.hidden||this.destroyed){if(!this.destroyed){if(e.to!==this.current)this.releaseMedia(e.to);if(e.clip!==this.current)this.releaseMedia(e.clip);}this.prepared=null;continue;}
+          if(await this.swap(e.clip,t=>seamEntry(e,t),entryBlend(e),seq,false,{rate:e.rate,edge:e})){this.edge=e;}else if(!this.destroyed&&e.to!==this.current){this.releaseMedia(e.to);this.prepared=null;}
 
 
         } catch (e) {
@@ -269,13 +285,13 @@ export class StageController {
           console.warn('Palco:', e); break;
         }
       }
-    } finally { this.working = false; this.onBusy(false); if(this.current===this.target&&this.current<LOOP_COUNT){this.prepared=null;this.v.forEach((v,k)=>{if(k!==this.current&&!v.classList.contains("is-visible")&&v.hasAttribute("src"))clearVideo(v)});} }
+    } finally { this.working = false; this.onBusy(false); if(this.current===this.target&&this.current<LOOP_COUNT){this.prepared=null;this.v.forEach((v,k)=>{if(k!==this.current&&!v.classList.contains("is-visible")&&v.hasAttribute("src"))this.releaseMedia(k)});this.scheduleWarm();} }
   }
 
   // ---------- API pública ----------
   setTarget(n) {
     if (n === this.target) return;
-    this.target = n; this.seq++; this.failed = false; this.elementsFailed=false;
+    this.target = n; this.seq++;this.requestAt=performance.now();this.intent.abort();this.intent=new AbortController();clearTimeout(this.warmTimer); this.failed = false; this.elementsFailed=false;
     this.drive();
   }
 
@@ -291,16 +307,17 @@ export class StageController {
   }
 
   // Aquece em segundo plano os demais corpos, depois do primeiro estar tocando.
-  async start({ warm = true, order = [3, 4, 5, 1, 2], canWarm = () => true } = {}) {
+  async start() {
     try { await this.ready(this.v[this.current], this.urls[this.current]); } catch (_) { return; }
     if(this.destroyed)return;this.play(this.v[this.current]).catch(() => {});
+    this.scheduleWarm(100);
     this.watch = setInterval(() => { if (!this.working && this.v[this.current].paused && this.motion()) this.resume(); }, 1100);
-    if (warm) setTimeout(async () => { for (const k of order) { if (!canWarm() || this.destroyed) break; try { await this.ready(this.v[k], this.urls[k]); } catch (_) {} } }, 350);
+    // Speculation is exclusively handled by warmNext, with a bounded budget.
   }
 
   destroy() {
-    this.destroyed = true; this.seq++; clearInterval(this.watch);this.elements?.destroy();
+    this.destroyed = true; this.seq++;this.intent.abort();clearTimeout(this.warmTimer); clearInterval(this.watch);this.elements?.destroy();
     document.removeEventListener('visibilitychange', this._onVis);
-    this.v.forEach(clearVideo);
+    this.v.forEach(v=>this.clearSource(v));
   }
 }

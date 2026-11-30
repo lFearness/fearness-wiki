@@ -7,6 +7,7 @@ import {SETTINGS_EVENT} from './preferences.js';
 import maps from './data/transitionMaps.json';
 import { combinedUrls } from './data/media.shared.js';
 import * as loader from './MediaLoader.js';
+import {resolveMedia} from './mediaPolicy.js';
 
 const KEYS = ['01', '12', '21', '10', '02', '20'];
 
@@ -34,7 +35,7 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
   const map = maps[family];
   const paths = Object.fromEntries(KEYS.map((k, i) => [k, [...urls, ...combinedUrls[family]][i]]));
   let desired = initial, settled = initial, current = null, cover = null, revision = 0, quick = false;
-  let releaseTimer = 0, warmTimer = 0, stopNotice = null, preparingKey = null;
+  let requestAt=null;let releaseTimer = 0, warmTimer = 0, stopNotice = null, preparingKey = null;
   const pool = new Map();
   frame.style.position = 'relative'; im.style.transition = 'none';
 
@@ -68,14 +69,15 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
     v.muted = true; v.defaultMuted = true; v.volume = 0; v.playsInline = true; v.controls = false; v.loop = false;
     v.preload = 'auto'; v.disablePictureInPicture = true; v.disableRemotePlayback = true;
     v.setAttribute('aria-hidden', 'true'); v.setAttribute('playsinline', ''); v.setAttribute('muted', ''); v.tabIndex = -1;
-    v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:fill;background:' + (family === 'selo' ? '#fff' : 'transparent') + ';opacity:0;pointer-events:none;transition:none;z-index:0';
+    v.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;background:' + (family === 'selo' ? '#fff' : 'transparent') + ';opacity:0;pointer-events:none;transition:none;z-index:0';
     frame.appendChild(v);
     const record = { v, task: null }; pool.set(k, record);
     record.task = (async () => {
       try {
-        const blob = await loader.getClip(paths[k], urgent);
+        // A cold request can decode the first frame while the remainder streams.
+        // Prepared clips are reused; no full-blob download on the critical path.
         if (pool.get(k) !== record) throw Error('cancelled');
-        const source = URL.createObjectURL(blob); loader.setOwnedSource(v, source); v.src = source;
+        const blob=loader.cachedClip(paths[k]);if(blob){const source=URL.createObjectURL(blob);loader.setOwnedSource(v,source);v.src=source;}else v.src=resolveMedia(paths[k]);
         await waitMedia(v, ['loadeddata', 'canplay'], () => v.readyState >= 2);
         return v;
       } catch (e) {
@@ -139,7 +141,7 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
     if (old && old !== v) old.style.zIndex = '2';
     v.style.zIndex = '3';
     let revealed = false;
-    const reveal = () => { if (current !== record || revealed) return; revealed = true; v.style.opacity = '1'; cover = v; if (old && old !== v) hide(old); };
+    const reveal = () => { if (current !== record || revealed) return; revealed = true; if(requestAt!==null){root.dataset.transitionLatencyMs=String(Math.round(performance.now()-requestAt));requestAt=null;} v.style.opacity = '1'; cover = v; if (old && old !== v) hide(old); };
     if (v.requestVideoFrameCallback) { v.requestVideoFrameCallback(reveal); setTimeout(() => { if (v.readyState >= 2 && !v.seeking) reveal(); }, 120); }
     else loader.nextPaint().then(reveal);
     // Pré-decodificar sem modificar o src da imagem visível: impede o flash do destino.
@@ -171,7 +173,7 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
       if (current && current.v.ended) { ended(current); return; }
       if (current) {
         const record = current, r = route(record, desired);
-        if (r.keep) { quick = !!r.fast; clearNotice(); resume(record, quick); scheduleWarm(); return; }
+        if (r.keep) { if(requestAt!==null){root.dataset.transitionLatencyMs=String(Math.round(performance.now()-requestAt));requestAt=null;} quick = !!r.fast; clearNotice(); resume(record, quick); scheduleWarm(); return; }
         record.v.pause(); quick = !!r.fast; await start(r.k, r.f, t, quick); return;
       }
       if (desired === settled) { await showStill(settled, t); return; }
@@ -182,19 +184,19 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
 
   function request(n) {
     n = Math.max(0, Math.min(2, n | 0)); if (n === desired) return;
-    const old = desired; desired = n; preparingKey = null; onTarget?.(n, old);
+    const old = desired; desired = n;requestAt=performance.now(); preparingKey = null; onTarget?.(n, old);
     root.setAttribute('aria-busy', 'true'); loader.mediaNotice(noticeRoot, ''); d.bgYield(350, true);
     if(!d.isActive(root)){deactivate();return;}const t = ++revision; drive(t);
   }
 
-  function scheduleWarm() {
+  function scheduleWarm(delay=40) {
     clearTimeout(warmTimer);
     if (!d.isActive(root) || !d.motion()) return;
     warmTimer = setTimeout(() => {
-      if (!d.isActive(root) || !d.warmAllowed() || document.querySelector('.face-zoom-open')) return;
+      if (!d.isActive(root))return;if(!d.warmAllowed() || document.querySelector('.face-zoom-open')){scheduleWarm(500);return;}
       const k = current?.k;
       const order = k ? [k[1] + k[0], ...(map.join[k] ? [map.join[k].to] : []), ...(k === '02' || k === '20' ? ['01', '21'] : []), String(+k[1]) + String(2 - +k[0])]
-        : desired === 0 ? ['01', '10', '02'] : desired === 2 ? ['21', '12', '20'] : ['10', '12', '01', '21'];
+        : desired === 0 ? ['01', '02', '10'] : desired === 2 ? ['21', '20', '12'] : ['10', '12', '01', '21'];
       const likely = [...new Set(order.filter(x=>paths[x]))].slice(0,d.fullWarm()?2:1);
       const candidate = likely.find(x => paths[x] && !pool.has(x));
       if (candidate) prepare(candidate).then(() => scheduleWarm(), () => {});
@@ -206,7 +208,7 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
           pool.delete(key); loader.clearVideo(r.v); r.v.remove();
         }
       }
-    }, 40);
+    }, delay);
   }
 
   function deactivate() {

@@ -688,3 +688,11 @@ section.nav-swipe-out.nav-swipe-settle,section.nav-swipe-preview.nav-swipe-settl
  #q0>.q,#q2>.q,#q3>.q{min-width:0;padding:clamp(14px,1.6vw,26px) clamp(12px,1.65vw,28px);overflow-wrap:break-word}
  #q0>.q b,#q2>.q b,#q3>.q b{overflow-wrap:anywhere}
 }
+
+/* Fase 2: caixa comum das três famílias; sem esticar a imagem ou o vídeo. */
+#eyeP .ei,#eyeR .ei,#eyeP .eo,#eyeR .eo{aspect-ratio:1124/840;object-fit:contain;object-position:center}
+.g2.selo>figure .fr>img{aspect-ratio:660/720;object-fit:contain;object-position:center}
+.eye .ev,.g2.selo>figure .seal-clip{object-fit:contain;object-position:center}
+
+/* Fase 3: superfície única, mesma área de exibição dos vídeos de base. */
+#stagefig .sf canvas.stage-hq{object-fit:contain;background:#fff;transform:none;filter:none;}

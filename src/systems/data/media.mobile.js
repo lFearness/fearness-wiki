@@ -49,40 +49,40 @@ export default {
    1606
   ],
   "assets/img/mascara-normal.webp?v=tone1": [
-   1536,
-   1149
+   1124,
+   840
   ],
   "assets/img/mascara-ossea.webp": [
    1536,
    1536
   ],
   "assets/img/mascara-reserva.webp?v=tone1": [
-   1536,
-   1149
+   1124,
+   840
   ],
   "assets/img/mascara-sobrecarga.webp?v=tone1": [
-   1536,
-   1149
+   1124,
+   840
   ],
   "assets/img/olhos-normal.webp?v=tone1": [
-   1536,
-   1149
+   1124,
+   840
   ],
   "assets/img/olhos-reserva.webp?v=tone1": [
-   1536,
-   1149
+   1124,
+   840
   ],
   "assets/img/olhos-sobrecarga.webp?v=tone1": [
-   1536,
-   1149
+   1124,
+   840
   ],
   "assets/img/poster-corpo-frente.webp?v=visual3": [
    1620,
    2880
   ],
   "assets/img/poster-corpo-rupture.webp?v=rupture5": [
-   1152,
-   2048
+   1440,
+   2560
   ],
   "assets/img/poster-corpo-sobrecarga.webp?v=visual3": [
    1620,
@@ -105,16 +105,16 @@ export default {
    1536
   ],
   "assets/img/selo-removido.webp?v=tone1": [
-   1200,
-   1311
+   660,
+   720
   ],
   "assets/img/selo-rupture.webp?v=tone1": [
-   1406,
-   1536
+   660,
+   720
   ],
   "assets/img/selo.webp?v=tone1": [
-   1200,
-   1311
+   660,
+   720
   ],
   "assets/img/selos-antebraco.webp?v=seal4": [
    1200,
@@ -137,8 +137,8 @@ export default {
    2048
   ],
   "assets/img/poster-corpo-rupture.webp": [
-   1152,
-   2048
+   1440,
+   2560
   ],
   "assets/img/poster-corpo-reserva.webp": [
    1152,
@@ -153,12 +153,12 @@ export default {
    2048
   ],
   "assets/img/poster-corpo-rupture-estado-reserva.webp": [
-   1152,
-   2048
+   1440,
+   2560
   ],
   "assets/img/poster-corpo-rupture-estado-sobrecarga.webp": [
-   1152,
-   2048
+   1440,
+   2560
   ]
  },
  "mediaGroups": [

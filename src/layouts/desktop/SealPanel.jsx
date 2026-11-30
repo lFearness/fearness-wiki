@@ -40,7 +40,7 @@ export default function SealPanel({onViewRupture}) {
   const rows = [['Armazenamento', both ? 'Capacidade expandida' : o ? 'Instável' : 'Convencional'], ['Anulação e absorção', o && !s ? 'Interrompidas' : 'Ativas'], ['Forsaken Rupture', both ? 'Ativa' : s ? 'Liberada' : 'Restringida']];
   return (
     <div className="g2 selo" ref={rootRef}>
-      <figure className="z"><div className="fr" ref={frameRef}><img ref={imRef} loading="lazy" decoding="async" src={SS[0]} alt={alt} /></div><figcaption><ProtectedText>{caption}</ProtectedText></figcaption></figure>
+      <figure className="z"><div className="fr" ref={frameRef}><img ref={imRef} width={660} height={720} loading="lazy" decoding="async" src={SS[0]} alt={alt} /></div><figcaption><ProtectedText>{caption}</ProtectedText></figcaption></figure>
       <div>
         <p>As faixas negras dos antebraços restringem o acesso à <span translate="no">Forsaken Rupture</span> e à sua capacidade adicional de armazenamento energético. A retirada dos selos libera o acesso à transformação, cuja ativação depende da presença de energia excedente à capacidade convencional. Ative as duas condições abaixo:</p>
         <div className="eqn"><span id="c1" className={s ? 'on' : ''}>Selos removidos</span><i>+</i><span id="c2" className={o ? 'on' : ''}>Excedente energético</span><i>=</i><span id="c3" translate="no" className={both ? 'on' : ''}>Forsaken Rupture</span></div>

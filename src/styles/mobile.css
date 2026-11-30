@@ -587,3 +587,8 @@ body[data-t="2"] #bg{background-color:#040009}body[data-t="2"] #fx{opacity:.62}
 
 /* Em telas muito estreitas, preserva os três botões sem cortar as palavras. */
 @media(max-width:350px){#nav[role="tablist"]>button{font-size:clamp(.66rem,3.15vw,.75rem)!important;padding-inline:2px;letter-spacing:0}}
+
+/* Fase 2: caixa comum das três famílias; sem esticar a imagem ou o vídeo. */
+#eyeP .ei,#eyeR .ei,#eyeP .eo,#eyeR .eo{aspect-ratio:1124/840;object-fit:contain;object-position:center}
+.g2.selo>figure .fr>img{aspect-ratio:660/720;object-fit:contain;object-position:center}
+.eye .ev,.g2.selo>figure .seal-clip{object-fit:contain;object-position:center}

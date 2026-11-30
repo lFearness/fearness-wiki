@@ -36,6 +36,7 @@ export function getClip(url, urgent = false) {
   })();
   clipPending.set(url, task); return task;
 }
+export function cachedClip(url){url=resolveMedia(url);const b=clipCache.get(url);if(b){clipCache.delete(url);clipCache.set(url,b);}return b||null;}
 export const hasClip = url => clipCache.has(resolveMedia(url)) || clipPending.has(resolveMedia(url));
 export const setOwnedSource = (v, src) => ownedVideo.set(v, src);
 

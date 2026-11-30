@@ -40,7 +40,7 @@ export function installPreloadQueue(media,{mobile=false}={}){
   const tab=Number(document.body.dataset.t)||0;
   const stage=Number(document.body.dataset.st)||0;
   const related=mobile?[]:[...new Set([stage,...(stage===2?[6,7]:stage===6?[2,7]:stage===7?[6,2]:stage===1?[0,2]:stage===3?[0,5,1]:[3,4,1])].flatMap(n=>route(stage,n).flatMap(e=>[e.clip,e.to]).filter(Number.isInteger)).map(i=>bodyUrls[i]).filter(Boolean))];
-  const near=mobile?media.mainBodies.filter(b=>b.tab===tab).map(b=>b.video):related;
+  const near=mobile?media.mainBodies.filter(b=>b.tab===tab).map(b=>b.video):related.filter(u=>!bodyUrls.slice(0,8).includes(u));
   const order=[...new Set([...media.mainBodies.filter(b=>b.tab===tab).map(b=>b.poster),...(media.exposedMedia[tab]||[]),...near,...(media.interactionMedia[tab]||[]),...priorityList(media,tab).filter(u=>/\.webp(?:\?|$)/.test(u))])];
   const principal=media.bodyVideos.filter(u=>!/-normal-sobrecarga|-sobrecarga-normal/.test(u));
   if(!motionAllowed())principal.forEach(u=>done.add(u));

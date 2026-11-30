@@ -1,5 +1,6 @@
 import ruptureSeams from './data/ruptureSeams.js';
 import internalEntry from './data/internalRuptureEntry.js';
+import correctedEndpoints from './data/correctedLoopEndpoints.js';
 // Índices 0–7: loops. 8–19: clipes. Arestas direcionais com tempos em segundos.
 export const LOOP_COUNT=8;
 const E=(from,to,clip,reverse,frames,resume,entry=0,stop=null)=>{
@@ -40,13 +41,13 @@ export function clipRate(e,t){
 // que fica fora da rota de Reserva. 16 quadros de entrada, 9 de saída;
 // a duração da mistura é espelhada nos reversos.
 const internal={16:{entryFrames:16,exitFrames:9,sourcePhase:244/60,endPhase:92/60},18:{entryFrames:16,exitFrames:9,sourcePhase:247/60,endPhase:92/60},17:{entryFrames:9,exitFrames:16,sourcePhase:312/60,endPhase:15/60},19:{entryFrames:9,exitFrames:16,sourcePhase:312/60,endPhase:29/60}};
-export function internalInfo(e){return internal[e?.clip]||null;}
-export function internalExitPhase(e,t){const m=internalInfo(e);return m?m.endPhase-(e.stop-t):null;}
+export function internalInfo(e){const m=internal[e?.clip];return m?{...m,endPhase:correctedEndpoints[e.clip]??m.endPhase}:null;}
+export function internalExitPhase(e,t){const m=internalInfo(e);return m?(correctedEndpoints[e.clip]??m.endPhase)-(e.stop-t):null;}
 export function entryBlend(e){const m=internalInfo(e);return m?m.entryFrames*1000/60:externalWindows[e.clip%2===0?e.clip:e.clip-1]?90:135;}
 export function exitBlend(e){const m=internalInfo(e);return m?m.exitFrames*1000/60:externalWindows[e.clip%2===0?e.clip:e.clip-1]?90:150;}
 // As seis mídias incluem a emenda compensada por fluxo óptico. A sobreposição
 // de 90 ms é apenas a entrega entre dois vídeos que já estão alinhados.
-export function seamInfo(e){return ruptureSeams[e?.clip%2===0?e.clip:e?.clip-1]||null;}
+export function seamInfo(e){const k=e?.clip%2===0?e.clip:e?.clip-1,m=ruptureSeams[k];if(!m)return null;const endphase=correctedEndpoints[k]??m.endphase;return {...m,phase:endphase-(m.endphase-m.phase),endphase};}
 export function seamEntry(e,time){
  const aInternal=internalEntry[e?.clip];
  if(aInternal){const i=((Math.round(time*10)%aInternal.length)+aInternal.length)%aInternal.length;return Math.max(e.entry,Math.min(e.entry+3/60,aInternal[i]/60));}
@@ -58,7 +59,7 @@ export function seamEntry(e,time){
 }
 export function seamExitPhase(e,t){
  const info=seamInfo(e);if(!info)return null;
- if(e.clip%2===0){const f=Math.max(0,Math.min(1,(t*60-info.begin)/(info.end-info.begin)));return info.phase+(info.endphase-info.phase)*f;}
+ if(e.clip%2===0){const f=Math.max(0,Math.min(1,(t*60-info.begin)/(info.end-info.begin)));return (correctedEndpoints[e.clip]??info.endphase)-(1-f)*(info.endphase-info.phase);}
  return info.reverseEndPhase-(e.stop-t)/clipRate(e,e.stop);
 }
 // Rotas visuais por nós compatíveis; preferência por aresta direta.
