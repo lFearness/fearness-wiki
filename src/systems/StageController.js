@@ -1,0 +1,273 @@
+// Controlador do palco (corpo inteiro). Independente do React: opera sobre elementos
+// <video> recebidos por referência e usa só APIs nativas de mídia.
+// Índices dos vídeos: 0 Normal · 1 Sobrecarga · 2 Rupture · 3 Reserva ·
+//                     4 Normal→Sobrecarga · 5 Sobrecarga→Normal (84 quadros a 60 fps).
+// Os três corpos ficam empilhados no mesmo lugar; a troca é uma sobreposição em que o
+// vídeo novo entra no quadro escolhido por tabela de correspondência (continuidade do movimento).
+import frameMap from './data/stageFrameMap.json';
+import { LOOP_COUNT,route,reverseEdge,reverseTime,shouldReverse,redirectEdge,clipRate,entryBlend,exitBlend,seamInfo,seamEntry,seamExitPhase,internalInfo,internalExitPhase } from './stageRoutes.js';
+import {clearVideo} from './MediaLoader.js';
+import {resolveMedia} from './mediaPolicy.js';
+import overlayMap from './data/bodyOverlayMap.json';
+import endpoints from './data/stageEndpoints.json';
+
+const ez = x => x * x * (3 - 2 * x);
+const RUPTURE = new Set([2,6,7]);
+
+export class StageController {
+  /**
+   * @param {HTMLVideoElement[]} videos  seis elementos, na ordem dos índices acima
+   * @param {string[]} urls              url de cada vídeo
+   * @param {object} hooks
+   *   motion(): bool                    false = sem animação (apenas trocar o quadro)
+   *   onBusy(bool)                      indica que há uma troca em andamento (aria-busy)
+   *   onSource(video,url,mode)          opcional: o carregador decide como definir o src
+   */
+  constructor(videos, urls, hooks = {}) {
+    this.v = videos; this.urls = urls;
+    this.motion = hooks.motion || (() => true);
+    this.onBusy = hooks.onBusy || (() => {}); this.onCurrent=hooks.onCurrent||(()=>{}); this.edge=null; this.prepared=null;
+    this.onSource = hooks.onSource || ((v, url, mode) => { if (v.preload !== mode) v.preload = mode; if (!v.hasAttribute('src')) v.src = resolveMedia(url); });
+    this.target = hooks.initial ?? 0; this.current = this.target; this.seq = 0; this.working = false; this.failed = false;
+    this.playing = new WeakMap();
+    this.watch = 0; this.destroyed = false;
+    this._onVis = () => {
+      if (document.hidden) { this.seq++; this.v.forEach(v => v.pause()); }
+      else this.resume();
+    };
+    document.addEventListener('visibilitychange', this._onVis);
+    this._configure();
+  }
+
+  _configure() {
+    this.v.forEach((v, k) => {
+      v.muted = true; v.defaultMuted = true; v.volume = 0; v.loop = k < LOOP_COUNT;
+      v.playsInline = true; v.disablePictureInPicture = true; v.disableRemotePlayback = true;
+      v.tabIndex = -1; v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+      v.style.opacity = k === this.current ? '1' : '0';
+      v.style.zIndex = k === this.current ? '1' : '0';
+      v.classList.toggle('is-visible', k === this.current);
+      v.setAttribute('data-stage-ready', '');
+      v.autoplay = k === this.current && this.motion();
+      v.setAttribute('preload', k === this.current ? 'auto' : 'none');
+    });
+  }
+
+  // ---------- primitivas de mídia ----------
+  ready(v, url) {
+    this.onSource(v, url, 'auto');
+    if (v.readyState >= 2) return Promise.resolve();
+    return new Promise((res, rej) => {
+      let timer;
+      const clean = () => { clearTimeout(timer); v.removeEventListener('loadeddata', ok); v.removeEventListener('canplay', ok); v.removeEventListener('error', bad); };
+      const ok = () => { if (v.readyState >= 2) { clean(); res(); } };
+      const bad = () => { clean(); const current=v.getAttribute?.('src');if(current&&current!==url&&current===resolveMedia(url)&&!this.destroyed){clearVideo(v);v.preload='auto';v.src=url;this.ready(v,url).then(res,rej);return;}rej(Error('Mídia indisponível')); };
+      v.addEventListener('loadeddata', ok); v.addEventListener('canplay', ok); v.addEventListener('error', bad);
+      timer = setTimeout(bad, 10000); ok();
+    });
+  }
+
+  seek(v, t) {
+    t = Math.max(0, Math.min((Number.isFinite(v.duration) ? v.duration : 999) - 1/120, t));
+    if (!v.seeking && Math.abs(v.currentTime - t) < .012 && v.readyState >= 2) return Promise.resolve();
+    return new Promise((res, rej) => {
+      let timer;
+      const clean = () => { clearTimeout(timer); v.removeEventListener('seeked', ok); v.removeEventListener('error', bad); };
+      const ok = () => { clean(); res(); }, bad = () => { clean(); rej(Error('Busca de quadro indisponível')); };
+      v.addEventListener('seeked', ok, { once: true }); v.addEventListener('error', bad, { once: true });
+      timer = setTimeout(bad, 3000);
+      try { v.currentTime = t; } catch (_) { bad(); }
+    });
+  }
+
+  play(v) {
+    if (document.hidden || !this.motion()) return Promise.resolve();
+    if (!v.paused && !this.playing.has(v)) return Promise.resolve();
+    if (this.playing.has(v)) return this.playing.get(v);
+    try {
+      const p = Promise.resolve(v.play()).finally(() => this.playing.delete(v));
+      this.playing.set(v, p); return p;
+    } catch (e) { return Promise.reject(e); }
+  }
+
+  painted(v) { // espera o primeiro quadro apresentado (ou 160 ms)
+    return new Promise(res => {
+      let done = false; let handle=0,timer=0; const fin = () => { if (!done) { done = true; clearTimeout(timer); if(handle)v.cancelVideoFrameCallback?.(handle);res(); } };
+      if (v.requestVideoFrameCallback) handle=v.requestVideoFrameCallback(fin);
+      timer=setTimeout(fin, 160);
+    });
+  }
+
+  // Quadro de entrada que preserva a pose: converte o tempo do vídeo atual no do novo.
+  match(kind, from, to, time) {
+    if(kind==='body'&&overlayMap[from+'-'+to]){const a=overlayMap[from+'-'+to];return this.loopTime(to,a[Math.max(0,Math.min(a.length-1,Math.round(time*10)))]/10);}
+    const mapIndex=n=>n===8?4:n===9?5:n;
+    const a = (kind==='body'&&overlayMap[from+'-'+to])||((kind==='body'&&(from===4||from===5||to===4||to===5||from===6||to===6||from===7||to===7))?null:frameMap[kind]?.[mapIndex(from)+'-'+mapIndex(to)]);
+    if (!a?.length) return time % (Number.isFinite(this.v[to]?.duration)?this.v[to].duration:999);
+    return a[Math.max(0, Math.min(a.length - 1, Math.round(time * 10)))] / 10;
+  }
+
+  loopTime(k,t){const d=this.v[k]?.duration;return Number.isFinite(d)&&d>0?((t%d)+d)%d:Math.max(0,t);}
+
+  // Prepare the exact exit frame BEFORE showing the animated clip. The loop is
+  // decoded but paused, leaving only the current body + one incoming video playing.
+  exitPlan(e){
+    const rate=clipRate(e,e.stop), lead=internalInfo(e)?(internalInfo(e).exitFrames-1)/60:(exitBlend(e)+(seamInfo(e)?15:35))/1000;
+    const at=Math.max(e.entry||0,e.stop-rate*lead);
+    const forward=e.clip%2===0?e.clip:e.clip-1, measured=endpoints[forward];
+    const resume=(e.to===3?measured?.reserveStart:e.clip%2===0?(measured?.cleanEnd??measured?.end):measured?.start)??e.resume??this.match('body',e.clip,e.to,e.stop);
+    return {edge:e,at,phase:this.loopTime(e.to,internalExitPhase(e,at)??seamExitPhase(e,at)??(resume-(e.stop-at)/rate))};
+  }
+  async prepareExit(e){
+    const v=this.v[e.to];
+    await this.ready(v,this.urls[e.to]);v.pause();v.playbackRate=1;
+    const p=this.exitPlan(e);await this.seek(v,p.phase);this.prepared=p;return p;
+  }
+  fade(old,v,ms,limit=null,incomingEdge=null){
+    v.classList.add('is-visible');old.style.zIndex='1';old.style.opacity='1';v.style.zIndex='2';v.style.opacity='0';
+    const from=this.v.indexOf(old),to=this.v.indexOf(v),reversible=from<LOOP_COUNT&&to<LOOP_COUNT;
+    return new Promise(res=>{let alpha=0,last=performance.now();const step=now=>{
+      const dt=Math.min(100,Math.max(0,now-last));last=now;
+      this.updateClipRate(old,this.edge);this.updateClipRate(v,incomingEdge);
+      const back=(reversible||!!seamInfo(incomingEdge)||!!internalInfo(incomingEdge))&&this.target===from;
+      // During the final delivery, allow a changed intent to reverse before the handoff.
+      // If the clean endpoint is reached, complete the handoff and immediately route again.
+      const abortExit=!!(seamInfo(this.edge)||internalInfo(this.edge))&&to===this.edge.to&&this.target===this.edge.from&&limit!==null&&old.currentTime<limit-.03;
+      const retreat=back||abortExit;
+      alpha=Math.max(0,Math.min(1,alpha+(retreat?-1:1)*dt/Math.max(1,ms)));
+      // Nunca mostrar a cauda antiga, incorporada nos clipes externos, se a renderização atrasar.
+      if(limit!==null&&old.currentTime>=limit)alpha=1;
+      v.style.opacity=String(ez(alpha));
+      if(this.destroyed){res(false);return;}
+      if((retreat&&alpha<=0)||document.hidden&&retreat){v.style.opacity='0';v.classList.remove('is-visible');v.pause();res(false);return;}
+      if(alpha>=1||document.hidden){v.style.opacity='1';v.style.zIndex='1';old.style.opacity='0';old.style.zIndex='0';old.classList.remove('is-visible');old.autoplay=false;v.autoplay=v.loop;old.pause();res(true);return;}
+      requestAnimationFrame(step);
+    };if(document.hidden)step(last+ms);else requestAnimationFrame(step);});
+  }
+
+  updateClipRate(v,e){if(!e||this.v[e.clip]!==v)return;const rate=clipRate(e,v.currentTime);if(Math.abs(v.playbackRate-rate)>.002)v.playbackRate=rate;}
+
+  // ---------- troca de vídeo ----------
+  async swap(next, choose, ms, seq, mirror = false, options = {}) {
+    const from = this.current, old = this.v[from], v = this.v[next];
+    if (next === from) return true;
+    await this.ready(v, this.urls[next]);
+    if (seq !== this.seq || document.hidden || this.destroyed) { if(!this.destroyed)clearVideo(v);return false; }
+    v.pause(); v.playbackRate=options.rate||1; v.classList.add('is-visible');
+    
+    try {
+      if(!options.prepared)await this.seek(v, choose(old.currentTime));
+      if (seq !== this.seq || document.hidden || this.destroyed) { v.classList.remove('is-visible');if(!this.destroyed)clearVideo(v);return false; }
+      this.updateClipRate(v,options.edge);
+      await this.play(v);
+      // A seeked, decoded loop already has a valid frame. Waiting for another
+      // presented frame here used to consume the remaining tail of the clip.
+      if(v.readyState<2)await this.painted(v);
+      if (seq !== this.seq || document.hidden || this.destroyed) { v.classList.remove('is-visible');if(!this.destroyed)clearVideo(v);return false; }
+      if(!await this.fade(old,v,ms,options.limit??null,options.edge)){if(!this.destroyed)clearVideo(v);return false;}
+      this.current = next; if(next<LOOP_COUNT){this.prepared=null;this.onCurrent(next);this.v.forEach((x,k)=>{if(k!==next&&!x.classList.contains("is-visible")&&x.hasAttribute("src"))clearVideo(x)})}else if(!this.destroyed)clearVideo(old); return true;
+    } catch (e) {
+      v.classList.remove('is-visible'); if (mirror) this.play(old).catch(() => {}); throw e;
+    }
+  }
+
+  wait(k, at, seq) {
+    return new Promise(res => {
+      const tick = () => {
+        const v = this.v[k];this.updateClipRate(v,this.edge);
+        if (seq !== this.seq || document.hidden || v.ended || v.currentTime >= at) res(); else requestAnimationFrame(tick);
+      };
+      tick();
+    });
+  }
+
+  // ---------- fila de trocas: não bloqueia a interação ----------
+  async drive() {
+    if (this.working || document.hidden || this.destroyed) return;
+    this.working = true;
+    try {
+      while (this.current !== this.target && !document.hidden && !this.destroyed) {
+        const from = this.current, to = this.target, seq = this.seq, v = this.v[from];
+        this.onBusy(true);
+        try {
+          if (!this.motion()) {
+            await this.ready(this.v[to], this.urls[to]);
+            if (seq !== this.seq) continue;
+            v.pause(); v.style.opacity = '0'; v.style.zIndex = '0'; v.classList.remove('is-visible'); v.autoplay = false;
+            const t = this.v[to]; t.classList.add('is-visible'); t.style.opacity = '1'; t.style.zIndex = '1';
+            this.current = to; this.edge=null; this.onCurrent(to); clearVideo(v); continue;
+          }
+          if(this.failed){await this.swap(to,t=>this.match('body',from,to,t),200,seq);this.edge=null;continue;}
+          if(from>=LOOP_COUNT&&this.edge){
+            let e=this.edge;
+            const branch=redirectEdge(e,to,v.currentTime);
+            if(branch){if(branch.settle!==undefined){if(await this.swap(branch.settle,()=>this.loopTime(branch.settle,branch.time),180,seq)){this.edge=null;this.prepared=null;}continue;}if(branch.same){this.edge=e=branch.edge;this.prepared=null;}else{
+              if(await this.swap(branch.edge.clip,t=>Math.max(branch.edge.entry||0,Math.min(branch.edge.stop,internalInfo(e)?(e.from===branch.edge.from?t:reverseTime(e,t)):e.to===branch.edge.from&&e.from!==branch.edge.to?reverseTime(e,t):t)),65,seq,true,{rate:branch.edge.rate,edge:branch.edge})){this.edge=branch.edge;this.prepared=null;}continue;}}
+            if(shouldReverse(e,to)){
+              const rev=reverseEdge(e);
+              if(rev&&await this.swap(rev.clip,t=>Math.max(rev.entry||0,Math.min(rev.stop,reverseTime(e,t))),65,seq,true,{rate:rev.rate,edge:rev})){this.edge=rev;this.prepared=null;}continue;
+            }
+            // Reutilizar a preparação feita antes de entrar no clipe. Só uma
+            // inversão/redirecionamento exige uma nova preparação.
+            let plan=this.prepared;
+            if(plan?.edge!==e||this.v[e.to].readyState<2){
+              try{plan=await this.prepareExit(e);}catch(_){plan=this.exitPlan(e);}
+            }
+            if(seq!==this.seq||document.hidden)continue;
+            await this.wait(from,plan.at,seq);if(seq!==this.seq||document.hidden)continue;
+            const already=this.prepared===plan&&this.v[e.to].readyState>=2;
+            if(await this.swap(e.to,t=>this.loopTime(e.to,internalExitPhase(e,t)??seamExitPhase(e,t)??plan.phase),exitBlend(e),seq,false,{prepared:already&&(!(seamInfo(e)||internalInfo(e))||Math.abs(v.currentTime-plan.at)<.035),limit:e.stop})){this.edge=null;}continue;
+          }
+          const e=route(from,to)[0];
+          if(!e)break;
+          if(e.clip==null){await this.swap(e.to,t=>this.match('body',from,e.to,t+.05),200,seq);continue;}
+          // Prepare primeiro a saída e o clipe, com o corpo atual em movimento.
+          // Isso evita buscar o quadro final quando a transformação já terminou.
+          const out=this.v[e.to];
+          await Promise.allSettled([this.prepareExit(e),this.ready(this.v[e.clip],this.urls[e.clip])]);
+          if(seq!==this.seq||document.hidden||this.destroyed){if(!this.destroyed){if(e.to!==this.current)clearVideo(out);if(e.clip!==this.current)clearVideo(this.v[e.clip]);}this.prepared=null;continue;}
+          if(await this.swap(e.clip,t=>seamEntry(e,t),entryBlend(e),seq,false,{rate:e.rate,edge:e})){this.edge=e;}else if(!this.destroyed&&e.to!==this.current){clearVideo(out);this.prepared=null;}
+
+
+        } catch (e) {
+          if (seq !== this.seq) continue;
+          // Falha numa transição intermediária: tenta uma vez a troca direta.
+          if (!this.failed) { this.failed = true; continue; }
+          console.warn('Palco:', e); break;
+        }
+      }
+    } finally { this.working = false; this.onBusy(false); if(this.current===this.target&&this.current<LOOP_COUNT){this.prepared=null;this.v.forEach((v,k)=>{if(k!==this.current&&!v.classList.contains("is-visible")&&v.hasAttribute("src"))clearVideo(v)});} }
+  }
+
+  // ---------- API pública ----------
+  setTarget(n) {
+    if (n === this.target) return;
+    this.target = n; this.seq++; this.failed = false;
+    this.drive();
+  }
+
+  resume() {
+    if (document.hidden || !this.motion() || this.destroyed) return;
+    const v = this.v[this.current];
+    if (!this.working) {
+      v.classList.add('is-visible'); v.autoplay = v.loop;
+      if (!v.hasAttribute('src')) this.onSource(v, this.urls[this.current], 'auto');
+      if (v.paused && !v.ended) this.play(v).catch(() => {});
+    }
+    this.drive();
+  }
+
+  // Aquece em segundo plano os demais corpos, depois do primeiro estar tocando.
+  async start({ warm = true, order = [3, 4, 5, 1, 2], canWarm = () => true } = {}) {
+    try { await this.ready(this.v[this.current], this.urls[this.current]); } catch (_) { return; }
+    if(this.destroyed)return;this.play(this.v[this.current]).catch(() => {});
+    this.watch = setInterval(() => { if (!this.working && this.v[this.current].paused && this.motion()) this.resume(); }, 1100);
+    if (warm) setTimeout(async () => { for (const k of order) { if (!canWarm() || this.destroyed) break; try { await this.ready(this.v[k], this.urls[k]); } catch (_) {} } }, 350);
+  }
+
+  destroy() {
+    this.destroyed = true; this.seq++; clearInterval(this.watch);
+    document.removeEventListener('visibilitychange', this._onVis);
+    this.v.forEach(clearVideo);
+  }
+}
