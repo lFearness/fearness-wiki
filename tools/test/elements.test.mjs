@@ -32,13 +32,13 @@ const systems=new URL('../../src/systems/',import.meta.url);
 const source=readFileSync(new URL('ElementTransitions.js',systems),'utf8').replace(/import \{ElementPainter,loadShadow,loadRupture\} from '[^']+';/,`const {ElementPainter,loadShadow,loadRupture,smooth}=globalThis.__elementTest;`).replace(/from '(\.\/[^']+\.js)'/g,(_,p)=>`from '${new URL(p,systems).href}'`);
 test('controlador por elementos: ida, volta e reversão em execução com PTS simulado',async()=>{
  const old={document:globalThis.document,HTMLCanvasElement:globalThis.HTMLCanvasElement};globalThis.document={hidden:false};globalThis.HTMLCanvasElement=class{};
- let drawn=[];globalThis.__elementTest={ElementPainter:class{begin(){}prepareRupture(){}hide(){}destroy(){}shadow(d,v,fs,a,b,p){for(const k of [a,b])assert(fs[k]>=0&&fs[k]<counts[k]);drawn.push(p)}rupture(d,v,fs,a,p){for(const k of (a===1?[1,5,2]:[5,2]))assert(fs[k]>=0&&fs[k]<counts[k]);drawn.push(p)}},loadShadow:async()=>({eyes,maps:shadowMaps}),loadRupture:async()=>({track:rt}),smooth:x=>Math.max(0,Math.min(1,x))};
+ let drawn=[];globalThis.__elementTest={ElementPainter:class{constructor(surface){this.surface=surface}begin(){}prepareRupture(){}hide(){this.surface.owner="base"}destroy(){}shadow(d,v,fs,a,b,p){for(const k of [a,b])assert(fs[k]>=0&&fs[k]<counts[k]);this.surface.owner="elements";drawn.push(p)}rupture(d,v,fs,a,p){for(const k of (a===1?[1,5,2]:[5,2]))assert(fs[k]>=0&&fs[k]<counts[k]);this.surface.owner="elements";drawn.push(p)}},loadShadow:async()=>({eyes,maps:shadowMaps}),loadRupture:async()=>({track:rt}),smooth:x=>Math.max(0,Math.min(1,x))};
  const {ElementTransitions}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
  let h=0;class Video{constructor(k){this.k=k;this.duration=counts[k]/60;this.currentTime=0;this.paused=true;this.videoWidth=1440;this.videoHeight=2560;this.readyState=4;this.style={};this.classList={toggle(){}};this.cb=new Map();}requestVideoFrameCallback(fn){this.cb.set(++h,fn);return h;}cancelVideoFrameCallback(id){this.cb.delete(id)}pause(){this.paused=true}removeAttribute(){}load(){}getAttribute(){return null}}
  try{for(const [a,b] of pairs)for(const [from,to,revert] of [[a,b,false],[b,a,false],[a,b,true],[b,a,true]]){
   drawn=[];const v=Array.from({length:8},(_,k)=>new Video(k));v[from].paused=false;v[from].currentTime=(counts[from]-7)/60;
   const ctl={v,urls:v.map(x=>String(x.k)),current:from,target:to,seq:0,ready:async()=>{},seek:async(x,t)=>{x.currentTime=t},play:async x=>{x.paused=false},onCurrent(){}};
-  const runner=new ElementTransitions({}, {available:true});let settled=false,res;const work=runner.run(ctl,from,to,0).then(r=>{settled=true;res=r});let switched=false;
+  const runner=new ElementTransitions({}, {available:true,owner:"base"});let settled=false,res;const work=runner.run(ctl,from,to,0).then(r=>{settled=true;res=r});let switched=false;
   for(let i=0;i<400&&!settled;i++){await new Promise(r=>setImmediate(r));for(const x of v){if(x.paused)continue;x.currentTime=(x.currentTime+1/60)%x.duration;const callbacks=[...x.cb.values()];x.cb.clear();for(const fn of callbacks)fn((i+1)*1000/60,{mediaTime:x.currentTime});}
    if(revert&&!switched&&drawn.length>12){switched=true;ctl.target=from;ctl.seq++;}}
   await work;assert.equal(res,true,`${from}-${to}`);assert.equal(ctl.current,revert?from:to);assert.equal(v.filter(x=>!x.paused).length,1);assert(drawn.length>0);if(revert)assert(switched);runner.destroy();
@@ -53,7 +53,7 @@ test('todos os quadros iniciais têm emendas válidas, nos dois sentidos e nos p
   const maps=b===2?rt.maps:shadowMaps,plan=planLoopFrames(a,b,origin,i,maps);
   assert.equal(plan[origin],i);
   const joined=(x,y,at)=>assert.equal(wrapFrame(plan[y]+at,counts[y]),maps[`${x}-${y}`][wrapFrame(plan[x]+at,counts[x])]);
-  if(a===1&&b===2){if(origin===1){joined(1,5,13);joined(5,2,74);}else{joined(2,5,15);joined(5,1,76);}}else joined(origin,origin===a?b:a,b===2?(origin===a?74:15):24);
+  if(a===1&&b===2){if(origin===1){joined(1,5,38);joined(5,2,81);}else{joined(2,5,8);joined(5,1,51);}}else joined(origin,origin===a?b:a,b===2?(origin===a?81:8):24);
   for(const [k,v] of Object.entries(plan))assert(Number.isInteger(v)&&v>=0&&v<counts[k]);checked++;
  }
  assert.equal(checked,4798);

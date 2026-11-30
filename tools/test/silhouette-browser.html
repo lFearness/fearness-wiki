@@ -1,0 +1,5 @@
+<!doctype html><meta charset="utf-8"><title>Fearness – teste da composição</title><pre id="result">PENDENTE</pre><script type="module">
+import {ElementMesh} from '../../src/systems/ElementMesh.js';
+import {FIELD_SIZE,identityGrid,identityOffsets} from '../../src/systems/ElementSilhouette.js';
+try{const mesh=new ElementMesh(),canvas=()=>{const c=document.createElement('canvas');c.width=1440;c.height=2560;return c;},a=canvas(),b=canvas();for(const [c,x] of [[a,300],[b,370]]){const g=c.getContext('2d');g.fillStyle='white';g.fillRect(0,0,1440,2560);g.fillStyle='black';g.fillRect(x,500,600,1600);}const fields=[new Uint8Array(FIELD_SIZE).fill(255),new Uint8Array(FIELD_SIZE).fill(255)];mesh.mix(a,b,identityGrid,identityOffsets,identityOffsets,.5,.5,2,81,fields);document.querySelector('#result').textContent='OK – shader WebGL compilado e desenhado';mesh.destroy();}catch(e){document.querySelector('#result').textContent='ERRO: '+e.message;}
+</script>

@@ -29,3 +29,36 @@ test('controlador reaproveita a preparação, preserva os vizinhos e libera os d
  }finally{c?.destroy();globalThis.document=prev;}
 });
 test('o caminho frio dos dinamismos não aguarda o download integral',()=>{const s=readFileSync(new URL('InterruptibleMedia.js',systems),'utf8');assert(s.includes('loader.cachedClip(paths[k])'));assert(s.includes('else v.src=resolveMedia(paths[k])'));assert(!s.includes('await loader.getClip(paths[k]'));});
+
+// Second round: actual pending operations, not a timing claim about a browser.
+import {intentWarmKeys,firstElementHop} from '../../src/systems/stageWarm.js';
+import {ElementTransitions} from '../../src/systems/ElementTransitions.js';
+test('pré-carga acompanha a rota pedida e inclui o corpo auxiliar da Rupture',()=>{
+ for(let from=0;from<8;from++)for(let to=0;to<8;to++)for(const budget of [0,1,2,3]){
+  const keys=intentWarmKeys(from,to,budget);assert(keys.length<=budget);assert.equal(keys.length,new Set(keys).size);assert(!keys.includes(from));
+  if(from!==to&&budget)assert.equal(keys[0],elementPath(from,to)[1]);
+ }
+ assert.deepEqual(intentWarmKeys(0,2,3),[3,5,2]);assert(intentWarmKeys(1,2,3).includes(5));
+ assert.deepEqual(firstElementHop(0,1),[3,1]);assert.deepEqual(firstElementHop(0,2),[5,2]);assert.equal(firstElementHop(0,3),null);
+});
+test('busca de quadro compartilhada e substituída: evento antigo não entrega quadro incorreto',async()=>{
+ const c={seeking:new WeakMap()};const v=new EventTarget();Object.assign(v,{duration:10,readyState:2,seeking:false});let time=0;
+ Object.defineProperty(v,'currentTime',{get:()=>time,set:t=>{time=t;v.seeking=true;}});
+ const seek=t=>StageController.prototype.seek.call(c,v,t);
+ const a=seek(1);assert.equal(a,seek(1));const b=seek(2);await assert.rejects(a,/substituída/);let settled=false;b.then(()=>settled=true);
+ time=1;v.seeking=false;v.dispatchEvent(new Event('seeked'));await Promise.resolve();assert(!settled);
+ time=2;v.readyState=1;v.dispatchEvent(new Event('seeked'));await Promise.resolve();assert(!settled);
+ v.readyState=2;v.dispatchEvent(new Event('loadeddata'));await b;assert(settled);
+});
+test('preparação dos efeitos solicitados compartilha uma única operação e permite nova tentativa',async()=>{
+ let calls=0,resolve;const runner=new ElementTransitions({},null,{loadShadow:()=>{calls++;return new Promise(r=>resolve=r)}});
+ try{const a=runner.primePair(3,1);assert.equal(a,runner.primePair(3,1));await Promise.resolve();assert.equal(calls,1);resolve(42);assert.equal(await a,42);assert.equal(await runner.primePair(3,1),42);
+ runner.loadRupture=async()=>{throw Error('rede')};await assert.rejects(runner.primePair(5,2),/rede/);runner.loadRupture=async()=>7;assert.equal(await runner.primePair(5,2),7);
+ }finally{runner.destroy()}
+});
+test('durante a sobreposição intermediária prepara somente um próximo vídeo sem tocar ou buscar',async()=>{
+ const old=globalThis.document;globalThis.document=new EventTarget();document.hidden=false;let c;
+ try{const v=Array.from({length:20},(_,k)=>new Video(k));c=new StageController(v,v.map(x=>String(x.k)),{warmBudget:()=>3});c.current=0;c.target=2;c.working=true;v[0].decoded();v[3].decoded();
+ c.primeFollowing(0,3);assert.equal(v[5].loads,1);assert.equal(v[2].loads,0);c.primeFollowing(0,3);assert.equal(v[5].loads,1);assert(v[5].paused);v[5].decoded();await new Promise(r=>setImmediate(r));assert.equal(c.warmJob,null);
+ }finally{c?.destroy();globalThis.document=old}
+});
