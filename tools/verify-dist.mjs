@@ -21,12 +21,12 @@ for (const m of index.matchAll(/<link\b[^>]*\bhref=["']([^"']+)["'][^>]*>/gi)) {
   if (href.startsWith('./')) assert(existsSync(resolve(dist, href.split(/[?#]/)[0])), `Recurso HTML ausente: ${href}`);
   else assert(!href.startsWith('/'), `Recurso absoluto incompatível com subpasta: ${href}`);
 }
-const expected = assetManifest(assets);
-const actual = assetManifest(resolve(dist, 'assets'));
+const expected = {...assetManifest(assets),...assetManifest(resolve(root,'public/modular-v15'),'modular-v15')};
+const actual = {...assetManifest(resolve(dist, 'assets')),...assetManifest(resolve(dist,'modular-v15'),'modular-v15')};
 assert(Object.keys(expected).length > 0, 'Nenhuma mídia de origem');
 assert.deepEqual(actual, expected, 'Mídias no dist ausentes, adicionais ou alteradas');
 assert(!worker.includes('__FEARNESS_ASSET_REVISION__') && !worker.includes('/*__ASSET_MANIFEST__*/{}'), 'Cache não foi versionado');
-const revision = assetRevision(assets, sourceWorker);
+const revision = assetRevision(resolve(root,'public'), sourceWorker);
 assert(worker.includes(`const REVISION='${revision}'`), 'Revisão do Service Worker não corresponde à origem');
 const match=worker.match(/const MANIFEST=(\{[^\n]*\});/);
 assert(match, 'Manifesto de mídias ausente');

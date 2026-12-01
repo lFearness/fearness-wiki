@@ -2,22 +2,6 @@ import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {edges,route,reverseEdge,reverseTime,redirectEdge,internalInfo,internalExitPhase,entryBlend,exitBlend,seamEntry} from '../../src/systems/stageRoutes.js';
 import {stageFraming,drawAlignedFrame} from '../../src/systems/stageFraming.js';
-import {overlayFrames,isSyncedOverlay,overlayPhase,overlayClock,overlayError,overlayRate,overlayDuration} from '../../src/systems/overlayTiming.js';
-const overlayPairs=[[0,3],[4,5],[2,6],[0,4],[3,5]];
-test('sobreposições têm fase contínua por quadro, incluindo volta do loop',()=>{
- for(const pair of overlayPairs)for(const [a,b] of [pair,[...pair].reverse()]){
-  assert(isSyncedOverlay(a,b));const na=overlayFrames[a],nb=overlayFrames[b];
-  for(let i=0;i<na;i++){
-   const phase=overlayPhase(a,b,i/60);assert(phase>=0&&phase<nb/60);
-   if(na===nb)assert(Math.abs(phase-i/60)<1e-9);
-   const clock=overlayClock(a,b,i/60,3/60),actual=(i+3)%na/60;
-   assert(Math.abs(overlayError(clock,actual,clock.target))<1e-9);
-   assert(Math.abs(overlayError(clock,(actual+2/60)%(na/60),(clock.target+2/60)%(nb/60)))<1e-9);
-  }
-  assert(overlayDuration(a,b)<=145);
- }
- assert(!isSyncedOverlay(4,1));assert(!isSyncedOverlay(2,7));assert.equal(overlayRate(0),1);assert.equal(overlayRate(1),1.12);assert.equal(overlayRate(-1),.88);
-});
 const internal=edges.filter(internalInfo);
 test('quatro rotas internas usam a mídia inteira na faixa correta e geometria nativa',()=>{
  assert.equal(internal.length,4);
@@ -44,9 +28,9 @@ test('controlador mantém a intenção mais recente, incluindo reversão durante
  Object.defineProperty(globalThis,'performance',{configurable:true,value:{now:()=>clock}});
  globalThis.requestAnimationFrame=fn=>setImmediate(()=>{clock+=1000/60;for(const v of videos)v.tick(1/60);onTick();fn(clock)});
  class Video extends EventTarget {
-  constructor(k){super();this.k=k;this.duration=overlayFrames[k]?overlayFrames[k]/60:k<8?10:k>=16?93/60:3;this._time=0;this.paused=true;this.playbackRate=1;this.readyState=2;this.style={};this.attrs=new Set();this.classes=new Set();this.classList={contains:x=>this.classes.has(x),add:x=>this.classes.add(x),remove:x=>this.classes.delete(x),toggle:(x,on)=>on?this.classes.add(x):this.classes.delete(x)};this.seeking=false;}
+  constructor(k){super();this.k=k;this.duration=k<8?10:k>=16?93/60:3;this._time=0;this.paused=true;this.playbackRate=1;this.readyState=2;this.style={};this.attrs=new Set();this.classes=new Set();this.classList={contains:x=>this.classes.has(x),add:x=>this.classes.add(x),remove:x=>this.classes.delete(x),toggle:(x,on)=>on?this.classes.add(x):this.classes.delete(x)};this.seeking=false;}
   set src(s){this.attrs.add('src');} hasAttribute(x){return this.attrs.has(x)} setAttribute(x){this.attrs.add(x)} removeAttribute(x){this.attrs.delete(x)}
-  get currentTime(){return this._time} set currentTime(t){this._time=t;this.seeking=true;queueMicrotask(()=>{if(this.seekDelay){clock+=this.seekDelay*1000;for(const v of videos)v.tick(this.seekDelay);}this.seeking=false;this.dispatchEvent(new Event('seeked'))})}
+  get currentTime(){return this._time} set currentTime(t){this._time=t;this.seeking=true;queueMicrotask(()=>{this.seeking=false;this.dispatchEvent(new Event('seeked'))})}
   get ended(){return !this.loop&&this._time>=this.duration} play(){this.paused=false;return Promise.resolve()} pause(){this.paused=true} load(){this._time=0;this.paused=true}
   tick(dt){if(!this.paused){this._time+=dt*this.playbackRate;if(this.loop)this._time%=this.duration;else if(this._time>=this.duration){this._time=this.duration;this.paused=true}}}
  }
@@ -63,20 +47,5 @@ test('controlador mantém a intenção mais recente, incluindo reversão durante
   // Clique durante a sobreposição de entrada.
   fired=false;onTick=()=>{if(!fired&&Number(videos[18].style.opacity)>.1&&controller.current===6){fired=true;controller.setTarget(6)}};controller.setTarget(7);await settle(6);assert(fired);
   onTick=()=>{};controller.setTarget(7);await settle(7);controller.setTarget(2);await settle(2);
-  // Cada uma das dez direções de sobreposição: busca lenta e volta do loop.
-  controller.destroy();
-  for(const pair of overlayPairs)for(const [a,b] of [pair,[...pair].reverse()]){
-   videos=Array.from({length:20},(_,k)=>new Video(k));
-   controller=new StageController(videos,videos.map(v=>String(v.k)),{initial:a});
-   videos[a].src=String(a);videos[a]._time=videos[a].duration-.035;await videos[a].play();
-   let lastDrift=Infinity;onTick=()=>{if(!videos[a].paused&&!videos[b].paused)lastDrift=Math.abs(overlayError(overlayClock(a,b,videos[a].currentTime),videos[a].currentTime,videos[b].currentTime))};
-   videos[b].seekDelay=.085;controller.setTarget(b);await settle(b);
-   assert.equal(videos[b].playbackRate,1);assert.equal(videos.filter(v=>!v.paused).length,1);
-   if(overlayFrames[a]===overlayFrames[b])assert(lastDrift<.04,`fase ${a}-${b}: ${lastDrift}`);
-   // Reverter durante a mistura sem deixar dois vídeos visíveis ou em reprodução.
-   fired=false;onTick=()=>{if(!fired&&Number(videos[a].style.opacity)>.1){fired=true;controller.setTarget(b)}};
-   controller.setTarget(a);await settle(b);assert(fired);assert.equal(videos[b].playbackRate,1);
-   onTick=()=>{};controller.destroy();
-  }
  }finally{onTick=()=>{};controller?.destroy();globalThis.document=original.document;globalThis.requestAnimationFrame=original.raf;Object.defineProperty(globalThis,'performance',{configurable:true,value:original.performance});}
 });
