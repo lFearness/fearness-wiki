@@ -6,7 +6,9 @@ import { protectHtml,protectedLabels } from '../content/protectedTerms.js';
 import imageSizes from './data/media.desktop.js';
 import { highlight } from '../content/highlightRegex.js';
 
-const WIDE = new Set(['q0', 'q1', 'q2', 'q3', 'q0b', 'q3b']);
+const WIDE = new Set(['q0', 'q1', 'q2', 'q3']);
+// Grupos de ilustrações: detalhes na própria coluna, independentes entre si.
+export const isVisualQuadrant = id => id === 'q0b' || id === 'q3b';
 const ROMAN = new Set(['q0', 'q2', 'q3']);
 const widePanels = new Map();
 const scrollRecords = new WeakMap();
@@ -23,6 +25,9 @@ function loadImg(img) {
 function qFree(d) { d.style.transition = 'none'; d.style.maxHeight = ''; void d.offsetHeight; d.style.transition = ''; }
 function qOpenInline(b) {
   const d = b.querySelector('.d'); if (!d) return;
+  if (isVisualQuadrant(b.parentElement.id)) {
+    b.classList.add('open'); b.setAttribute('aria-expanded', 'true'); d.setAttribute('aria-hidden', 'false'); d.inert = false; return;
+  }
   clearTimeout(d._qt); const h = d.scrollHeight;
   b.classList.add('open'); b.setAttribute('aria-expanded', 'true'); d.setAttribute('aria-hidden', 'false');
   if (!env.motion()) return;
@@ -31,6 +36,9 @@ function qOpenInline(b) {
 function qCloseInline(b) {
   const d = b.querySelector('.d'); b.setAttribute('aria-expanded', 'false');
   if (!d) { b.classList.remove('open'); return; }
+  if (isVisualQuadrant(b.parentElement.id)) {
+    b.classList.remove('open'); d.setAttribute('aria-hidden', 'true'); d.inert = true; return;
+  }
   const was = b.classList.contains('open'); clearTimeout(d._qt); d.setAttribute('aria-hidden', 'true');
   if (was && env.motion()) {
     d.style.transition = 'none'; d.style.maxHeight = d.offsetHeight + 'px'; void d.offsetHeight; d.style.transition = '';
@@ -41,9 +49,8 @@ function qCloseInline(b) {
 function wideColumns(g) {
   const cards = [...g.children].filter(e => e.classList.contains('q'));
   const gap = parseFloat(getComputedStyle(g).columnGap) || 0;
-  if (g.id === 'q1' || g.id === 'q3b') return 2;
+  if (g.id === 'q1') return 2;
   if (['q0','q2','q3'].includes(g.id)) return Math.min(3,cards.length);
-  if (g.id === 'q0b') return matchMedia('(min-width:1560px)').matches ? 3 : 2;
   return Math.max(1, Math.min(cards.length, Math.floor((g.clientWidth + gap) / (300 + gap))));
 }
 function deskRounded(points, r = 14) {
@@ -131,58 +138,45 @@ export function refreshWidePanels() {
 
 /** Constrói os cartões dentro de g. data: [[título, resumo, corpo, imagem|0, destaque?], ...] */
 export function buildQuadrants(g, id, data) {
+  const visual = isVisualQuadrant(id);
+  g.classList.toggle('visual-quadrants', visual);
   data.forEach((d, i) => {
     const b = document.createElement('button');
     b.className = 'q'; b.id=id+'-card-'+i; b.setAttribute('aria-expanded', 'false');
-    b.innerHTML = (ROMAN.has(id) ? '<span class="n">' + ['I', 'II', 'III'][i] + '</span>' : '') + '<b>' + d[0] + '</b><span class="t">' + d[1] + '</span><i></i><div class="d">'
-      + (d[3] ? '<img class="qi" decoding="async" data-src="' + d[3] + '" alt="' + d[0] + '">' : '') + highlight(d[2], d[4]) + '</div>';
+    const img = d[3] ? '<img class="qi" decoding="async" data-src="' + d[3] + '" alt="' + d[0] + '">' : '';
+    const copy = highlight(d[2], d[4]);
+    const content = visual ? '<div class="visual-detail-clip"><div class="visual-detail-content"><div class="visual-detail-copy">' + copy + '</div>' + img + '</div></div>' : img + copy;
+    b.innerHTML = (ROMAN.has(id) ? '<span class="n">' + ['I', 'II', 'III'][i] + '</span>' : '') + '<b>' + d[0] + '</b><span class="t">' + d[1] + '</span><i></i><div class="d">' + content + '</div>';
+    // Reserva o tamanho intrínseco antes da primeira abertura (inclusive URLs versionadas).
+    if (visual) b.querySelectorAll('img[data-src]').forEach(img => {
+      const url = img.dataset.src, size = imageSizes.imageSizes[url] || imageSizes.imageSizes[url.split('?')[0]];
+      if (size) { img.width = size[0]; img.height = size[1]; }
+    });
     b.querySelectorAll('.n,.t,b').forEach(el=>{if(el.closest('.d'))return;if(protectedLabels.has(el.textContent.trim()))el.setAttribute('translate','no');else if(!el.querySelector('[translate=no]'))el.innerHTML=protectHtml(el.innerHTML)});
     b.onclick = () => {
       const o = b.classList.contains('open');
       stopQuadrantScroll(); const before={offset:b.getBoundingClientRect().top};
-      g.querySelectorAll('.q').forEach(card=>qClose(card,o&&card===b));
+      if (visual) { if (o) qClose(b, true); }
+      else g.querySelectorAll('.q').forEach(card=>qClose(card,o&&card===b));
       if (!o) { b.querySelectorAll('img[data-src]').forEach(loadImg); qOpen(b); const rec=widePanels.get(g);if(env.isDesktop()){scrollRecords.set(b,before);if(rec?.b===b)rec.scrollRecord=before;followQuadrant(b,{opening:true,detail:rec?.b===b?rec.panel:b.querySelector('.d'),record:before,motion:env.motion()});} }
     };
-    const detail = b.querySelector('.d'); detail.addEventListener('click',e=>{e.stopPropagation();if(!b.classList.contains('open')||e.target.closest('img,video,a,button:not(.q),input,select,textarea,[role=button],.hs,.ref,.abtn')||String(getSelection()||'').trim())return;qClose(b,true)}); detail.id = id + '-detail-' + i; detail.setAttribute('aria-hidden', 'true'); b.setAttribute('aria-controls', detail.id);
+    const detail = b.querySelector('.d'); detail.addEventListener('click',e=>{e.stopPropagation();if(!b.classList.contains('open')||e.target.closest('img,video,a,button:not(.q),input,select,textarea,[role=button],.hs,.ref,.abtn')||String(getSelection()||'').trim())return;qClose(b,true)}); detail.id = id + '-detail-' + i; detail.setAttribute('aria-hidden', 'true'); if (visual) detail.inert = true; b.setAttribute('aria-controls', detail.id);
     g.appendChild(b);
   });
   return () => { const rec = widePanels.get(g); if (rec) wideRestore(rec); g.replaceChildren(); };
 }
 
-// Alturas: cartões com numeral romano fecham todos com a altura do maior; Anulação define a referência do grupo q1.
+// Altura intrínseca: CSS iguala apenas os cartões da mesma linha fechada.
+// Não usar o maior resumo do grupo (nem a altura de Anulação) como mínimo global.
 export function installQuadrantMetrics(root) {
-  const num = (st, k) => parseFloat(st[k]) || 0;
-  const raf1 = fn => { let p = 0; return () => { if (p) return; p = requestAnimationFrame(() => { p = 0; fn(); }); }; };
-  const measure = q => {
-    const st = getComputedStyle(q); let h = num(st, 'paddingTop') + num(st, 'paddingBottom') + num(st, 'borderTopWidth') + num(st, 'borderBottomWidth');
-    for (const el of q.children) { if (el.classList.contains('d')) continue; const cs = getComputedStyle(el); h += el.offsetHeight + num(cs, 'marginTop') + num(cs, 'marginBottom'); }
-    return h;
-  };
-  function syncRoman() {
-    for (const id of ['q0', 'q2', 'q3']) {
-      const g = root.querySelector('#' + id); if (!g || !g.offsetWidth) continue;
-      const items = [...g.children].filter(q => q.classList.contains('q')); if (!items.length) continue;
-      items.forEach(q => { q.style.minHeight = ''; });
-      const h = Math.ceil(Math.max(...items.map(q => Math.max(measure(q), num(getComputedStyle(q), 'minHeight')))));
-      items.forEach(q => { q.style.minHeight = h + 'px'; });
-    }
+  function refresh() {
+    root.querySelectorAll('.qg>.q').forEach(q => q.style.removeProperty('min-height'));
+    root.querySelector('#q1')?.style.removeProperty('--q1-reference-height');
   }
-  function syncPower() {
-    const grid = root.querySelector('#q1'), ref = grid?.firstElementChild; if (!ref || !ref.offsetWidth) return;
-    const parts = [...ref.children].filter(e => !e.classList.contains('d')), st = getComputedStyle(ref);
-    let height = num(st, 'paddingTop') + num(st, 'paddingBottom') + num(st, 'borderTopWidth') + num(st, 'borderBottomWidth');
-    for (const el of parts) { const cs = getComputedStyle(el); height += el.offsetHeight + num(cs, 'marginTop') + num(cs, 'marginBottom'); }
-    const value = Math.ceil(height) + 'px';
-    if (grid.style.getPropertyValue('--q1-reference-height') !== value) grid.style.setProperty('--q1-reference-height', value);
-  }
-  const run = raf1(() => { syncRoman(); syncPower(); });
-  const ro = new ResizeObserver(run);
-  root.querySelectorAll('.qg').forEach(g => [...g.children].forEach(q => [...q.children].filter(e => !e.classList.contains('d')).forEach(e => ro.observe(e))));
-  addEventListener('resize', run, { passive: true }); document.fonts?.ready.then(run); run();
-  return { refresh: run, destroy() { ro.disconnect(); removeEventListener('resize', run); } };
+  refresh();
+  return { refresh, destroy() {} };
 }
 
-// Reposiciona painéis largos ao redimensionar a janela, mudar o breakpoint ou mudar a largura de um grupo.
 export function installWideRefresh(root) {
   const raf1 = fn => { let p = 0; return () => { if (p) return; p = requestAnimationFrame(() => { p = 0; fn(); }); }; };
   const refresh = raf1(refreshWidePanels);

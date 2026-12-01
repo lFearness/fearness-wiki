@@ -7,7 +7,10 @@ import { highlight } from '../content/highlightRegex.js';
 const ez = x => x * x * (3 - 2 * x);
 const lerp = (a, b, x) => a + (b - a) * ez(Math.max(0, Math.min(1, x)));
 const N = .6, R = .94;
-const clip = (e, l, r) => { const v = 'inset(0 ' + (100 - r).toFixed(1) + '% 0 ' + l.toFixed(1) + '%)'; if (e.style.clipPath !== v) e.style.clipPath = v; };
+// Fase 15.2: somente as demonstrações autônomas; o ciclo (b1) permanece intacto.
+export const RESERVE_SPEED = 1.4;
+export const advanceReserveClock = (elapsed, dt) => elapsed + Math.max(0, Math.min(100, dt)) * RESERVE_SPEED;
+const clip = (e, l, r) => { const v = 'inset(0 ' + (100 - r).toFixed(3) + '% 0 ' + l.toFixed(3) + '%)'; if (e.style.clipPath !== v) e.style.clipPath = v; };
 const raf1 = fn => { let p = 0; return () => { if (p) return; p = requestAnimationFrame(() => { p = 0; fn(); }); }; };
 
 export function mkbar(w, label) {
@@ -73,7 +76,7 @@ function paintReserve(p, v, limit, unstable, label, alpha = 1, expansion = 0) {
   const pct = x => Math.max(0, Math.min(100, x * scale * 100));
   clip(p.fl, 0, pct(Math.min(v, Nn))); clip(p.ex, pct(Nn), pct(Math.max(v, Nn)));
   clip(p.zn, pct(Nn), 100);
-  const zoneOpacity = (1 - expansion).toFixed(3); if (p.zn.style.opacity !== String(Number(zoneOpacity))) p.zn.style.opacity = zoneOpacity;
+  const zoneOpacity = (1 - expansion).toFixed(3); if (p._zoneOpacity !== zoneOpacity) { p._zoneOpacity = zoneOpacity; p.zn.style.opacity = zoneOpacity; }
   const marker = 'min(' + pct(limit).toFixed(2) + '%, calc(100% - 3px))'; if (p._marker !== marker) { p._marker = marker; p.mk.style.left = marker; }
   const filter = unstable ? 'brightness(1.9) saturate(.45)' : `brightness(${(1 + 1.1 * (1 - expansion)).toFixed(3)}) saturate(${(.35 + .65 * expansion).toFixed(3)})`;
   if (p._filter !== filter) { p._filter = filter; p.ex.style.filter = filter; }
@@ -125,9 +128,8 @@ export function createReserveBars(root, { motion = () => true } = {}) {
   const byElement = new Map(configs.map(([p, state]) => { clocks.set(p, { state, t: 0 }); return [p.w, p]; }));
   function run(t) {
     frame = 0; if (document.hidden || !visible.size) return;
-    if (t - last < 32) { frame = requestAnimationFrame(run); return; }
-    const dt = last ? Math.min(100, t - last) : 0; last = t;
-    for (const p of visible) { const c = clocks.get(p); if (!c || p === p1) continue; if (motion()) c.t += dt; paintReserve(p, ...c.state(c.t)); }
+    const dt = last ? t - last : 0; last = t;
+    for (const p of visible) { const c = clocks.get(p); if (!c || p === p1) continue; if (motion()) c.t = advanceReserveClock(c.t, dt); paintReserve(p, ...c.state(c.t)); }
     if (motion() && [...visible].some(p => p !== p1)) frame = requestAnimationFrame(run);
   }
   function sync() {
