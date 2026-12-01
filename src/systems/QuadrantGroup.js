@@ -9,6 +9,7 @@ import { highlight } from '../content/highlightRegex.js';
 const WIDE = new Set(['q0', 'q1', 'q2', 'q3', 'q0b', 'q3b']);
 const ROMAN = new Set(['q0', 'q2', 'q3']);
 const widePanels = new Map();
+const scrollRecords = new WeakMap();
 let env = { isDesktop: () => true, motion: () => true };
 export const configureQuadrants = e => { env = { ...env, ...e }; };
 
@@ -117,7 +118,7 @@ function qClose(b, restoreScroll = false) {
     rec.timer = setTimeout(() => { if (widePanels.get(g) === rec) wideRestore(rec); }, 590);
     b.dispatchEvent(new Event('q:closed')); return;
   }
-  const was = b.classList.contains('open'); qCloseInline(b); if (was) b.dispatchEvent(new Event('q:closed'));
+  const was = b.classList.contains('open'); qCloseInline(b); if (was) {if(restoreScroll&&env.isDesktop())followQuadrant(b,{opening:false,record:scrollRecords.get(b),detail:b.querySelector('.d'),motion:env.motion()});b.dispatchEvent(new Event('q:closed'));}
 }
 
 // Recalcula painéis abertos quando a janela muda (equivale ao wideRefresh do legado).
@@ -140,7 +141,7 @@ export function buildQuadrants(g, id, data) {
       const o = b.classList.contains('open');
       stopQuadrantScroll(); const before={offset:b.getBoundingClientRect().top};
       g.querySelectorAll('.q').forEach(card=>qClose(card,o&&card===b));
-      if (!o) { b.querySelectorAll('img[data-src]').forEach(loadImg); qOpen(b); const rec=widePanels.get(g);if(rec?.b===b&&env.isDesktop()){rec.scrollRecord=before;followQuadrant(b,{opening:true,detail:rec.panel,record:before,motion:env.motion()});} }
+      if (!o) { b.querySelectorAll('img[data-src]').forEach(loadImg); qOpen(b); const rec=widePanels.get(g);if(env.isDesktop()){scrollRecords.set(b,before);if(rec?.b===b)rec.scrollRecord=before;followQuadrant(b,{opening:true,detail:rec?.b===b?rec.panel:b.querySelector('.d'),record:before,motion:env.motion()});} }
     };
     const detail = b.querySelector('.d'); detail.addEventListener('click',e=>{e.stopPropagation();if(!b.classList.contains('open')||e.target.closest('img,video,a,button:not(.q),input,select,textarea,[role=button],.hs,.ref,.abtn')||String(getSelection()||'').trim())return;qClose(b,true)}); detail.id = id + '-detail-' + i; detail.setAttribute('aria-hidden', 'true'); b.setAttribute('aria-controls', detail.id);
     g.appendChild(b);
