@@ -696,3 +696,5 @@ section.nav-swipe-out.nav-swipe-settle,section.nav-swipe-preview.nav-swipe-settl
 
 /* Fase 3: superfície única, mesma área de exibição dos vídeos de base. */
 #stagefig .sf canvas.stage-hq{object-fit:contain;background:#fff;transform:none;filter:none;}
+/* O painel de leitura movimenta a rolagem por código, não por ancoragem automática. */
+@media(min-width:1000px){.qg.wide-reading,.desk-detail{overflow-anchor:none}}

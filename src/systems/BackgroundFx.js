@@ -1,11 +1,11 @@
-import {ambientMotionAllowed,getPreferences,activeQuality,SETTINGS_EVENT} from './preferences.js';
+import {motionAllowed,getPreferences,activeQuality,SETTINGS_EVENT} from './preferences.js';
 // Perfis e desenho dos relâmpagos portados do legado; ciclo de vida isolado.
 export function installBackgroundFx({mobile=false}={}){
 const cv=document.createElement('canvas');cv.id='fx';cv.setAttribute('aria-hidden','true');document.body.prepend(cv);const x=cv.getContext('2d');if(!x){cv.remove();return ()=>{};}
 let W,H,fxTimer=0,fxFrame=0,scrollingUntil=0,clock=0,last=0,lastDraw=0,next=180,fxTab=-1,bolts=[];
 const ac=new AbortController();const listen=(target,event,fn,options={})=>target.addEventListener(event,fn,{...options,signal:ac.signal});
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'),desktopMotion=matchMedia('(min-width:1000px), (hover:hover) and (pointer:fine)');
-const ambientMotion=ambientMotionAllowed;
+const ambientMotion=()=>motionAllowed();
 const mobileFX=matchMedia('(hover:none) and (pointer:coarse)').matches;
 const rand=(a,b)=>a+Math.random()*(b-a),tau=Math.PI*2;
 // Quantidade máxima, intervalo, comprimento relativo, desvio, ramificações, duração, intensidade.

@@ -44,10 +44,11 @@ export function installPreloadQueue(media,{mobile=false}={}){
   const order=[...new Set([...media.mainBodies.filter(b=>b.tab===tab).map(b=>b.poster),...(media.exposedMedia[tab]||[]),...near,...(media.interactionMedia[tab]||[]),...priorityList(media,tab).filter(u=>/\.webp(?:\?|$)/.test(u))])];
   const principal=media.bodyVideos.filter(u=>!/-normal-sobrecarga|-sobrecarga-normal/.test(u));
   if(!motionAllowed())principal.forEach(u=>done.add(u));
-  const bodyNode=document.querySelector(mobile?'section.on video.bv':'video.sv.is-visible');bodyReady=(bodyNode?.readyState||0)>=2||(mobile&&!bodyNode)||!motionAllowed();
+  const modular=document.querySelector(mobile?'section.on [data-modular-ready]':'#stagefig[data-modular-ready]');
+  const bodyNode=document.querySelector(mobile?'section.on video.bv':'video.sv.is-visible');bodyReady=modular?modular.dataset.modularReady==='true':(bodyNode?.readyState||0)>=2||(mobile&&!bodyNode)||!motionAllowed();
   // As três/quatro mídias de corpo principal precedem imagens e clipes. A aba prevista só reordena recursos secundários.
   if(anticipated>=0&&Date.now()<until&&bodyReady){const predicted=media.exposedMedia[anticipated]||[];order.splice(Math.min(3,order.length),0,...predicted)}
-  const eligible=u=>(bodyReady||!/\.mp4(?:\?|$)/.test(u))&&!done.has(u)&&(!retry.has(u)||retry.get(u)<Date.now())&&(fullWarmAllowed()||!isClip(u));
+  const eligible=u=>(!modular||!/\/video\/(corpo|rupture|zoom-rosto)-/.test(u))&&(bodyReady||!/\.mp4(?:\?|$)/.test(u))&&!done.has(u)&&(!retry.has(u)||retry.get(u)<Date.now())&&(fullWarmAllowed()||!isClip(u));
   const url=order.find(eligible);if(!url){if(!bodyReady)schedule(500);else if(retry.size)schedule(15000);return}
   if(isBody(media,url)&&!motionAllowed()){done.add(url);schedule(0);return}
   const controller=new AbortController();job=controller;const timeout=setTimeout(()=>controller.abort(),20000);

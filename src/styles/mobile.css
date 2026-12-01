@@ -592,3 +592,7 @@ body[data-t="2"] #bg{background-color:#040009}body[data-t="2"] #fx{opacity:.62}
 #eyeP .ei,#eyeR .ei,#eyeP .eo,#eyeR .eo{aspect-ratio:1124/840;object-fit:contain;object-position:center}
 .g2.selo>figure .fr>img{aspect-ratio:660/720;object-fit:contain;object-position:center}
 .eye .ev,.g2.selo>figure .seal-clip{object-fit:contain;object-position:center}
+
+/* Mantém as três abas simétricas, inclusive Transformação, sem quebra de letras. */
+#nav[role="tablist"]>button{white-space:nowrap;overflow-wrap:normal;word-break:normal;letter-spacing:0;font-size:clamp(.65rem,2.7vw,1.12rem)!important;padding-inline:2px;min-width:0}
+@media(max-width:360px){#nav[role="tablist"]{gap:3px;padding-inline:max(5px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}#nav[role="tablist"]>button{font-size:clamp(.58rem,2.75vw,.72rem)!important}}

@@ -30,7 +30,7 @@ export function useTabs({ count, onChange, navRef, panelRefs, mobile = false, in
     if (Number.isFinite(opts.targetY)) scrollTo({top:opts.targetY,behavior:'instant'});
     else if (returning) scrollTo({ top: saved, behavior: 'instant' });
     else {const hero=mobile&&!init.current&&matchMedia('(min-width:1000px)').matches?panelRefs[i].current.querySelector('.hero'):null;const top=hero?Math.max(0,hero.getBoundingClientRect().top+scrollY-nav.offsetHeight-12):0;scrollTo({top,behavior:init.current||!motionAllowed()||opts.swipe?'auto':'smooth'});}
-    try { history.replaceState(null, '', location.pathname + location.search); } catch (_) {}
+    try { history.replaceState(null, '', location.pathname + location.search + '#t' + i); } catch (_) {}
     init.current = false; onChange(i);
     // Avisa os componentes (olhos, barras, ciclo) para ativar ou liberar suas mídias.
     document.dispatchEvent(new CustomEvent('fearness:tab', { detail: i }));

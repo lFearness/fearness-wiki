@@ -1,3 +1,4 @@
+import {followQuadrant,stopQuadrantScroll} from './QuadrantScroll.js';
 import { protectHtml,protectedLabels } from '../content/protectedTerms.js';
 // Grupo de quadrantes expansíveis (ilha imperativa).
 // O React cria só o contêiner; os cartões são criados e movidos aqui, como no site anterior,
@@ -39,9 +40,8 @@ function qCloseInline(b) {
 function wideColumns(g) {
   const cards = [...g.children].filter(e => e.classList.contains('q'));
   const gap = parseFloat(getComputedStyle(g).columnGap) || 0;
-  // O painel de leitura deve ocupar a linha abaixo dos três numerais, como no CSS fechado.
-  if (ROMAN.has(g.id)) return 3;
   if (g.id === 'q1' || g.id === 'q3b') return 2;
+  if (['q0','q2','q3'].includes(g.id)) return Math.min(3,cards.length);
   if (g.id === 'q0b') return matchMedia('(min-width:1560px)').matches ? 3 : 2;
   return Math.max(1, Math.min(cards.length, Math.floor((g.clientWidth + gap) / (300 + gap))));
 }
@@ -107,12 +107,13 @@ function qOpen(b) {
   b.classList.add('open', 'desk-linked'); b.setAttribute('aria-expanded', 'true'); d.setAttribute('aria-hidden', 'false'); d.inert = false;
   widePlace(rec); void panel.offsetHeight; panel.classList.add('is-open'); wideAnimate(rec);
 }
-function qClose(b) {
+function qClose(b, restoreScroll = false) {
   const g = b.parentElement, rec = widePanels.get(g);
   if (rec?.b === b) {
     if (!b.classList.contains('open')) return;
     b.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); rec.d.setAttribute('aria-hidden', 'true'); rec.d.inert = true;
     rec.panel.classList.remove('is-open'); wideAnimate(rec);
+    if(restoreScroll&&env.isDesktop())followQuadrant(b,{opening:false,record:rec.scrollRecord,motion:env.motion()});
     rec.timer = setTimeout(() => { if (widePanels.get(g) === rec) wideRestore(rec); }, 590);
     b.dispatchEvent(new Event('q:closed')); return;
   }
@@ -137,10 +138,11 @@ export function buildQuadrants(g, id, data) {
     b.querySelectorAll('.n,.t,b').forEach(el=>{if(el.closest('.d'))return;if(protectedLabels.has(el.textContent.trim()))el.setAttribute('translate','no');else if(!el.querySelector('[translate=no]'))el.innerHTML=protectHtml(el.innerHTML)});
     b.onclick = () => {
       const o = b.classList.contains('open');
-      g.querySelectorAll('.q').forEach(qClose);
-      if (!o) { b.querySelectorAll('img[data-src]').forEach(loadImg); qOpen(b); }
+      stopQuadrantScroll(); const before={offset:b.getBoundingClientRect().top};
+      g.querySelectorAll('.q').forEach(card=>qClose(card,o&&card===b));
+      if (!o) { b.querySelectorAll('img[data-src]').forEach(loadImg); qOpen(b); const rec=widePanels.get(g);if(rec?.b===b&&env.isDesktop()){rec.scrollRecord=before;followQuadrant(b,{opening:true,detail:rec.panel,record:before,motion:env.motion()});} }
     };
-    const detail = b.querySelector('.d'); detail.addEventListener('click',e=>{e.stopPropagation();if(!b.classList.contains('open')||e.target.closest('img,video,a,button:not(.q),input,select,textarea,[role=button],.hs,.ref,.abtn')||String(getSelection()||'').trim())return;qClose(b)}); detail.id = id + '-detail-' + i; detail.setAttribute('aria-hidden', 'true'); b.setAttribute('aria-controls', detail.id);
+    const detail = b.querySelector('.d'); detail.addEventListener('click',e=>{e.stopPropagation();if(!b.classList.contains('open')||e.target.closest('img,video,a,button:not(.q),input,select,textarea,[role=button],.hs,.ref,.abtn')||String(getSelection()||'').trim())return;qClose(b,true)}); detail.id = id + '-detail-' + i; detail.setAttribute('aria-hidden', 'true'); b.setAttribute('aria-controls', detail.id);
     g.appendChild(b);
   });
   return () => { const rec = widePanels.get(g); if (rec) wideRestore(rec); g.replaceChildren(); };
