@@ -6,9 +6,9 @@ import { protectHtml,protectedLabels } from '../content/protectedTerms.js';
 import imageSizes from './data/media.desktop.js';
 import { highlight } from '../content/highlightRegex.js';
 
-const WIDE = new Set(['q0', 'q1', 'q2', 'q3']);
-// Grupos de ilustrações: detalhes na própria coluna, independentes entre si.
-export const isVisualQuadrant = id => id === 'q0b' || id === 'q3b';
+const WIDE = new Set(['q0', 'q1', 'q2', 'q3', 'q3b']);
+// Somente vestimenta: detalhes na própria coluna, independentes entre si.
+export const isVisualQuadrant = id => id === 'q0b';
 const ROMAN = new Set(['q0', 'q2', 'q3']);
 const widePanels = new Map();
 const scrollRecords = new WeakMap();
@@ -49,7 +49,7 @@ function qCloseInline(b) {
 function wideColumns(g) {
   const cards = [...g.children].filter(e => e.classList.contains('q'));
   const gap = parseFloat(getComputedStyle(g).columnGap) || 0;
-  if (g.id === 'q1') return 2;
+  if (g.id === 'q1' || g.id === 'q3b') return 2;
   if (['q0','q2','q3'].includes(g.id)) return Math.min(3,cards.length);
   return Math.max(1, Math.min(cards.length, Math.floor((g.clientWidth + gap) / (300 + gap))));
 }

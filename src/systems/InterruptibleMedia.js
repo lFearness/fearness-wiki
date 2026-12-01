@@ -39,6 +39,30 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
   let requestAt=null;let releaseTimer = 0, warmTimer = 0, stopNotice = null, preparingKey = null;
   const pool = new Map(),health=playbackHealth();let dead=false,healthPending=false;
   frame.style.position = 'relative'; im.style.transition = 'none';
+  // A mesma superfície RGB para repouso e movimento, sem troca de compositor.
+  // Máscara mantém o comportamento anterior: esta revisão é só olhos e selos.
+  const unified = family === 'olhos' || family === 'selo';
+  const surface = unified ? document.createElement('canvas') : null;
+  const ctx = surface?.getContext('2d', {alpha:false,colorSpace:'srgb'});
+  const stills = new Map();
+  let paintId=0, lastVideoTime=-1, fadeFrom=null, fadeStart=0;
+  const W=family==='selo'?660:1124, H=family==='selo'?720:840;
+  if(ctx){surface.width=W;surface.height=H;surface.setAttribute('aria-hidden','true');surface.className='interaction-surface';surface.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:center;z-index:4;pointer-events:none;visibility:hidden';frame.appendChild(surface);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';}
+  function getStill(n){const task=loader.decodedImage(images[n]);task.then(img=>stills.set(n,img),()=>{});return task;}
+  if(ctx) getStill(initial).then(img=>{if(!dead&&!current&&settled===initial)paintStill(img)},()=>{});
+  function paintStill(img){if(!ctx||!img)return;ctx.globalAlpha=1;ctx.drawImage(img,0,0,W,H);surface.style.visibility='visible';}
+  function stopPaint(){cancelAnimationFrame(paintId);paintId=0;fadeFrom=null;lastVideoTime=-1;}
+  function startPaint(record){if(!ctx)return;stopPaint();if(surface.style.visibility==='visible'){fadeFrom=document.createElement('canvas');fadeFrom.width=W;fadeFrom.height=H;fadeFrom.getContext('2d').drawImage(surface,0,0);}
+    fadeStart=performance.now();const v=record.v;
+    const paint=now=>{if(dead||current!==record)return;if(v.readyState>=2&&!v.seeking){const time=v.currentTime;
+      if(time!==lastVideoTime||fadeFrom){lastVideoTime=time;ctx.globalAlpha=1;try{ctx.drawImage(v,0,0,W,H);}catch(e){surface.style.visibility='hidden';paintId=requestAnimationFrame(paint);return;}
+        // Apenas uma curta concordância nos encontros, sem sobrepor todo o movimento.
+        if(fadeFrom){const a=Math.max(0,1-(now-fadeStart)/100);if(a>0){ctx.globalAlpha=a;ctx.drawImage(fadeFrom,0,0);}else fadeFrom=null;}
+        const tail=stills.get(+record.k[1]),remain=(v.duration-time)/Math.max(.1,v.playbackRate);if(tail&&Number.isFinite(remain)&&remain<.12){ctx.globalAlpha=Math.max(0,Math.min(1,1-remain/.12));ctx.drawImage(tail,0,0,W,H);}
+        ctx.globalAlpha=1;surface.style.visibility='visible';}}
+      paintId=requestAnimationFrame(paint);
+    };paint(performance.now());
+  }
 
   const valid = t => !dead && t === revision && d.isActive(root);
   const displayNotice = () => { if (!stopNotice) stopNotice = loader.waitNotice(noticeRoot, 'Preparando transição…'); };
@@ -112,9 +136,10 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
 
   async function showStill(n, t) {
     // A imagem anterior continua visível até o vídeo terminar; o quadro final cobre a troca.
-    await loader.decodedImage(images[n]); if (!valid(t)) return; prime(n);
+    const targetImage = await getStill(n); if (!valid(t)) return; prime(n);
     if (im.decode) await loader.mediaTimeout(im.decode(), 8000);
     if (!valid(t)) return;
+    if(ctx){stopPaint();paintStill(targetImage);}
     if (cover) { await loader.nextPaint(); if (!valid(t)) return; for (const r of pool.values()) hide(r.v); cover = null; }
     finishStill(n);
   }
@@ -123,6 +148,7 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
     if (current !== record) return;
     record.v.pause(); record.v.onended = null; record.v.onerror = null;
     settled = +record.k[1]; current = null; cover = record.v;
+    if(ctx){stopPaint();const img=stills.get(settled);if(img)paintStill(img);else if(record.v.readyState>=2)paintStill(record.v);}
     const t = ++revision; drive(t);
   }
 
@@ -142,11 +168,12 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
     if (old && old !== v) old.style.zIndex = '2';
     v.style.zIndex = '3';
     let revealed = false;
-    const reveal = () => { if (current !== record || revealed) return; revealed = true; if(requestAt!==null){root.dataset.transitionLatencyMs=String(Math.round(performance.now()-requestAt));requestAt=null;} v.style.opacity = '1'; cover = v; if (old && old !== v) hide(old); };
-    if (v.requestVideoFrameCallback) { v.requestVideoFrameCallback(reveal); setTimeout(() => { if (v.readyState >= 2 && !v.seeking) reveal(); }, 120); }
+    const reveal = () => { if (current !== record || revealed) return; revealed = true; if(requestAt!==null){root.dataset.transitionLatencyMs=String(Math.round(performance.now()-requestAt));requestAt=null;} v.style.opacity = '1'; cover = v; if(ctx)startPaint(record); if (old && old !== v) hide(old); };
+    if(ctx) reveal();
+    else if (v.requestVideoFrameCallback) { v.requestVideoFrameCallback(reveal); setTimeout(() => { if (v.readyState >= 2 && !v.seeking) reveal(); }, 120); }
     else loader.nextPaint().then(reveal);
     // Pré-decodificar sem modificar o src da imagem visível: impede o flash do destino.
-    loader.decodedImage(images[+k[1]]).catch(() => {});
+    getStill(+k[1]).catch(() => {});
     const reverse = k[1] + k[0]; if (d.fullWarm() || loader.hasClip(paths[reverse])) prepare(reverse).catch(() => {});
     v.playbackRate = normalRate(k) * (fast ? 1.8 : 1); v.defaultPlaybackRate = v.playbackRate;
     try { await boundedPlay(v); } catch (e) { if (valid(t) && current === record) throw e; }
@@ -156,13 +183,13 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
 
   async function fallback(t) {
     if (!valid(t)) return;
-    const n = desired; if (current) { current.v.pause(); current = null; }
+    const n = desired; if(ctx)stopPaint(); if (current) { current.v.pause(); current = null; }
     clearNotice();
     try { await loader.decodedImage(images[n]); if (valid(t)) await showStill(n, t); }
     catch (_) {
       if (!valid(t)) return;
       for (const r of pool.values()) hide(r.v);
-      cover = null; prime(settled); desired = settled; onTarget?.(desired, desired); onFailure?.(desired);
+      cover = null; prime(settled); if(ctx){stopPaint();surface.style.visibility='hidden';} desired = settled; onTarget?.(desired, desired); onFailure?.(desired);
       root.removeAttribute('aria-busy'); loader.mediaNotice(noticeRoot, 'Não foi possível preparar a transição. Tente novamente.');
     }
   }
@@ -216,6 +243,7 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
     ++revision; preparingKey = null; clearNotice(); clearTimeout(warmTimer);
     for (const r of pool.values()) hide(r.v);
     current = cover = null; settled = desired; quick = false; prime(desired);
+    if(ctx){stopPaint();surface.style.visibility='hidden';const n=desired;getStill(n).then(img=>{if(!dead&&!current&&settled===n)paintStill(img)},()=>{});}
     root.removeAttribute('aria-busy'); onSettled?.(desired);
     clearTimeout(releaseTimer);
     releaseTimer = setTimeout(() => { if (!d.isActive(root)) for (const [k, r] of pool) { pool.delete(k); loader.clearVideo(r.v); r.v.remove(); } }, 800);
@@ -244,6 +272,6 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
     request, refresh,
     get target() { return desired; },
     get settled() { return settled; },
-    destroy() { dead=true;clearInterval(watch);++revision; clearTimeout(warmTimer); clearTimeout(releaseTimer); document.removeEventListener('visibilitychange', onVis);document.removeEventListener(SETTINGS_EVENT,onPrefs); for (const [k, r] of pool) { pool.delete(k); loader.clearVideo(r.v); r.v.remove(); } }
+    destroy() { dead=true;stopPaint();surface?.remove();clearInterval(watch);++revision; clearTimeout(warmTimer); clearTimeout(releaseTimer); document.removeEventListener('visibilitychange', onVis);document.removeEventListener(SETTINGS_EVENT,onPrefs); for (const [k, r] of pool) { pool.delete(k); loader.clearVideo(r.v); r.v.remove(); } }
   };
 }

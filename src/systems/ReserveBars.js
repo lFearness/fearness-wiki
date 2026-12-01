@@ -28,12 +28,12 @@ function overloadState(t) {
   if (m < 7900) return [lerp(1, 0, (m - 3700) / 4200), L, true, 'SOBRECARGA: vazamento'];
   return [0, L, false, 'Reservatório vazio'];
 }
-function activationState(t) {
+export function activationState(t) {
   const m = t % 9400;
   if (m < 2600) return [lerp(0, N, m / 2600), N, false, 'Reserva convencional', 1, 0];
   if (m < 3100) return [N, N, false, 'Limite convencional', 1, 0];
   if (m < 3500) return [lerp(N, .64, (m - 3100) / 400), N, false, 'Concluindo absorção', 1, 0];
-  if (m < 4700) { const c = ez((m - 3500) / 1200); return [.64, .64 + (R - .64) * c, false, 'Excedente sustentando a Rupture', 1, c]; }
+  if (m < 4700) { const c = ez((m - 3500) / 1200); return [.64, N + (R - N) * c, false, 'Excedente sustentando a Rupture', 1, c]; }
   if (m < 6900) return [lerp(.64, R, (m - 4700) / 2200), R, false, 'Reserva expandida', 1, 1];
   if (m < 8500) return [R, R, false, 'Reserva expandida', 1, 1];
   if (m < 8900) return [R, R, false, 'Reserva expandida', 1 - ez((m - 8500) / 400), 1];
@@ -71,13 +71,18 @@ function metabolicState(t) {
   return [R, R, false, 'Rupture ativa', ez((m - 6950) / 450), 1];
 }
 
+// Percorre toda a extensão útil da faixa, sem perder o marcador na borda arredondada.
+export function ruptureMarkerPosition(limit) {
+  const f = Math.max(0, Math.min(1, limit / R));
+  return `calc(${(f * 100).toFixed(5)}% - ${(f * 6).toFixed(5)}px)`;
+}
 function paintReserve(p, v, limit, unstable, label, alpha = 1, expansion = 0) {
   const Nn = p.w.id === 'b2' ? .75 : .6, stableOnly = p.w.id === 'b3' || p.w.id === 'end-bar-0' || p.w.id === 'end-bar-2', scale = stableOnly ? 1 / R : 1;
   const pct = x => Math.max(0, Math.min(100, x * scale * 100));
   clip(p.fl, 0, pct(Math.min(v, Nn))); clip(p.ex, pct(Nn), pct(Math.max(v, Nn)));
   clip(p.zn, pct(Nn), 100);
   const zoneOpacity = (1 - expansion).toFixed(3); if (p._zoneOpacity !== zoneOpacity) { p._zoneOpacity = zoneOpacity; p.zn.style.opacity = zoneOpacity; }
-  const marker = 'min(' + pct(limit).toFixed(2) + '%, calc(100% - 3px))'; if (p._marker !== marker) { p._marker = marker; p.mk.style.left = marker; }
+  const marker = p.w.id === 'b3' ? ruptureMarkerPosition(limit) : 'min(' + pct(limit).toFixed(2) + '%, calc(100% - 3px))'; if (p._marker !== marker) { p._marker = marker; p.mk.style.left = marker; }
   const filter = unstable ? 'brightness(1.9) saturate(.45)' : `brightness(${(1 + 1.1 * (1 - expansion)).toFixed(3)}) saturate(${(.35 + .65 * expansion).toFixed(3)})`;
   if (p._filter !== filter) { p._filter = filter; p.ex.style.filter = filter; }
   if (p._unstable !== unstable) { p._unstable = unstable; p.w.classList.toggle('ov', unstable); }
