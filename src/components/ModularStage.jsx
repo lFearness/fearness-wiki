@@ -7,7 +7,7 @@ export default function ModularStage({index,mobile=false,primary=false,onFailure
  const frame=useRef(null),fig=useRef(null),wanted=useRef({}),timer=useRef(0),failed=useRef(false);
  const [loaded,setLoaded]=useState(!mobile),[ready,setReady]=useState(false),[visible,setVisible]=useState(!mobile),[open,setOpen]=useState(false),[presented,setPresented]=useState(index),[busy,setBusy]=useState(false),[faceFailed,setFaceFailed]=useState(false);
  const reportReady=()=>document.dispatchEvent(new Event('fearness:stage-ready'));
- function send(){frame.current?.contentWindow?.siteEmbed?.configure(wanted.current)}
+ function send(){try{frame.current?.contentWindow?.siteEmbed?.configure(wanted.current)}catch(e){if(!failed.current){failed.current=true;reportReady();onFailure?.(e.message)}}}
  useEffect(()=>{
   const node=fig.current;
   const sync=()=>{const r=node.getBoundingClientRect(),active=!document.hidden&&(!mobile||!!node.closest('section.on'))&&r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight;
@@ -28,7 +28,7 @@ export default function ModularStage({index,mobile=false,primary=false,onFailure
  const figure=<figure id={mobile?(primary?'bigf':undefined):'stagefig'} className={mobile?'z'+(primary?' big':''):undefined} ref={fig} data-state={index} data-st={index} data-presented={presented} data-modular-ready={String(ready)} aria-busy={busy||undefined} onClick={mobile?close:undefined}>
   <div className={mobile?'fr modular-frame':'fr sf modular-frame'}>
    <img className="modular-poster" src={bodyPosters[ready?presented:index]} alt="" aria-hidden="true"/>
-   {loaded&&<iframe ref={frame} className={'modular-iframe'+(ready?' ready':'')} src="modular-v15/corpo/index.html" title="Animação de Fearness" allow="autoplay" tabIndex={-1} onLoad={send}/>}
+   {loaded&&<iframe ref={frame} className={'modular-iframe'+(ready?' ready':'')} src="modular-v15/corpo/index.html?v=15.1" title="Animação de Fearness" allow="autoplay" tabIndex={-1} onLoad={send}/>}
    {visible&&faceFailed&&(open||mobile)&&<video className={'modular-face-fallback '+(open?'full':'')} src={stageZoom[presented].vid} poster={stageZoom[presented].img} autoPlay={motionAllowed()&&visible} muted loop playsInline aria-label="Rosto de Fearness"/>}
    {mobile?<button className={'modular-mobile-hotspot'+(open?' enlarged':'')} aria-label={open?'Fechar rosto':'Ampliar rosto'} aria-expanded={open} onClick={e=>{e.stopPropagation();toggle()}} onKeyDown={onKeyDown}/>:<button type="button" className="face-hotspot" aria-label="Ampliar rosto" aria-expanded={open} onMouseEnter={()=>setOpen(true)} onMouseLeave={close} onBlur={close} onClick={()=>setOpen(true)} onKeyDown={e=>{onKeyDown(e);if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}}}/>}
   </div>
