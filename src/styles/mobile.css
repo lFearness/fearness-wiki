@@ -597,3 +597,42 @@ body[data-t="2"] #bg{background-color:#040009}body[data-t="2"] #fx{opacity:.62}
 /* Mantém as três abas simétricas, inclusive Transformação, sem quebra de letras. */
 #nav[role="tablist"]>button{white-space:nowrap;overflow-wrap:normal;word-break:normal;letter-spacing:0;font-size:clamp(.65rem,2.7vw,1.12rem)!important;padding-inline:2px;min-width:0}
 @media(max-width:360px){#nav[role="tablist"]{gap:3px;padding-inline:max(5px,env(safe-area-inset-left,0px),env(safe-area-inset-right,0px))}#nav[role="tablist"]>button{font-size:clamp(.58rem,2.75vw,.72rem)!important}}
+
+/* Fase 15.2: cartões compactos, sem texto artificial nem altura mínima global. */
+.qg > .q, #q0b > .q, #q1 > .q, #q1b > .q, #q3b > .q { min-height:0; }
+.qg > .q { padding:clamp(12px,1.25vw,20px) clamp(12px,1.45vw,24px); }
+#q1 > .q, #q1b > .q, #q3b > .q, #q0b > .q { padding:clamp(12px,1.25vw,20px) clamp(12px,1.45vw,24px); }
+#q0b > .q { justify-content:flex-start; }
+#qib > .q, #qor > .q { padding:12px 16px; }
+@media(min-width:1000px){
+ .qg:not(:has(>.q.open)):not(.wide-reading),.qg.wide-reading { align-items:stretch; }
+ .qg:has(>.q.open):not(.wide-reading){align-items:start;}
+}
+/* Mesmo retângulo e proporção intrínseca para imagem e clipe (somente olhos convencionais e selos). */
+#eyeP .fr { aspect-ratio:1124/840; }
+#eyeP .fr > .ei, #eyeP .fr > .ev { width:100%;height:100%;aspect-ratio:1124/840;object-fit:contain;object-position:50% 50%; }
+.g2.selo>figure .fr { aspect-ratio:660/720; }
+.g2.selo>figure .fr>img,.g2.selo>figure .fr>.seal-clip { width:100%;height:100%;aspect-ratio:660/720;object-fit:contain;object-position:50% 50%; }
+
+
+/* Fase 15.3 — detalhes visuais independentes; imagem em foco, sem painel transversal. */
+#q0b.visual-quadrants,#q3b.visual-quadrants { align-items:start; }
+#q0b.visual-quadrants>.q,#q3b.visual-quadrants>.q {
+  display:block; min-width:0; grid-column:auto; align-self:start; overflow-wrap:break-word;
+}
+#q3b.visual-quadrants>.q:last-of-type:nth-of-type(odd) { grid-column:auto; }
+.visual-quadrants>.q>.d, .visual-quadrants>.q.open>.d {
+  display:grid; grid-template-rows:0fr; max-height:none; width:100%; min-width:0;
+  margin:0; padding:0; border:0; overflow:hidden;
+  transition:grid-template-rows .55s cubic-bezier(.2,.75,.25,1),opacity .35s ease;
+}
+.visual-quadrants>.q.open>.d { grid-template-rows:1fr; opacity:1; }
+.visual-detail-clip { min-height:0; min-width:0; overflow:hidden; }
+.visual-detail-content { padding-top:12px; margin-top:10px; border-top:1px dashed #3a3558; }
+.visual-detail-copy { margin-bottom:14px; }
+.visual-quadrants .visual-detail-content .qi {
+  display:block; float:none; width:100%; max-width:none; height:auto; max-height:none;
+  object-fit:contain; aspect-ratio:auto; margin:0; box-sizing:border-box;
+}
+#q0b.visual-quadrants,#q3b.visual-quadrants{grid-template-columns:minmax(0,1fr);gap:14px;}
+@media(min-width:700px){#q0b.visual-quadrants,#q3b.visual-quadrants{grid-template-columns:repeat(2,minmax(0,1fr));}}
