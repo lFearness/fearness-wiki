@@ -1,0 +1,107 @@
+{
+  "frames": 560,
+  "fps": 60,
+  "grid": [
+    73,
+    73
+  ],
+  "size": [
+    1440,
+    1440
+  ],
+  "quantization": 64,
+  "units": "native pixels",
+  "layout": "frame,row,column,xy; int16 LE; forward displacement",
+  "tracks": [
+    "base",
+    "respiracao",
+    "cabelo",
+    "pelagem"
+  ],
+  "presets": {
+    "normal": [
+      [
+        1,
+        0.67
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "reserva": [
+      [
+        1,
+        0.67
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "sobrecarga": [
+      [
+        1.7,
+        0.67
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "rupture": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "rupture-reserva": [
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ],
+    "rupture-sobrecarga": [
+      [
+        1.7,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        1,
+        1
+      ]
+    ]
+  }
+}

@@ -1,0 +1,84 @@
+import {stateIndex,nextFlamePhase} from './estados-faciais.mjs';
+import {makeMicro,microGainForProfile} from './microanimacao.mjs';
+import {pack} from './modulacao-facial.mjs';
+import {loadIntegratedModel} from './modelo-integrado.mjs';
+const $=id=>document.getElementById(id),v=$('source'),cv=$('out');
+const bridge=parent.fearnessSync;
+if(!bridge)throw Error('Abra o protótipo integrado pela raiz.');
+try{
+ const loadImage=src=>new Promise((ok,fail)=>{const im=new Image();im.onload=()=>ok(im);im.onerror=()=>fail(Error('Atlas ausente: '+src));im.src=src;});
+ // The 3456x2160 flame pixels are identical to the corresponding rectangle of the body atlas.
+ // Keep original texture dimensions and sampler coordinates; browser HTTP cache can reuse the common URL.
+ async function loadSharedFlames(){
+  try{const im=await loadImage('../corpo/elementos/sobrecarga-atlas.png');
+   if(im.width<3456||im.height<2160)throw Error('Atlas comum incompatível');
+   const cropped=document.createElement('canvas');cropped.width=3456;cropped.height=2160;
+   const ctx=cropped.getContext('2d',{alpha:false});if(!ctx)throw Error('Canvas indisponível');
+   ctx.drawImage(im,0,0,3456,2160,0,0,3456,2160);return cropped;
+  }catch(e){return loadImage('elementos/chamas-corpo.png');}
+ }
+ const [model,microMeta,microImage,appearance,eyes,flames]=await Promise.all([
+  loadIntegratedModel(),fetch('dados/microanimacao.json').then(r=>{if(!r.ok)throw Error('Microanimação ausente');return r.json();}),
+  loadImage('dados/micro-mascara.png'),loadImage('elementos/aparencia-facial.png'),loadImage('elementos/olhos-rupture.png'),loadSharedFlames()
+ ]);
+ const micro=makeMicro(microMeta),m=model.meta,[gw,gh]=m.grid;
+ const base=new Float32Array(model.k),delta=new Float32Array(model.k),bufB=new Uint8Array(model.k*2),bufD=new Uint8Array(model.k*2);
+ const gl=cv.getContext('webgl',{alpha:false,antialias:false});if(!gl)throw Error('WebGL indisponível');
+ function compile(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x;}
+ const p=gl.createProgram();gl.attachShader(p,compile(gl.VERTEX_SHADER,'attribute vec2 pos;varying vec2 uv;void main(){gl_Position=vec4(pos,0.,1.);uv=vec2((pos.x+1.)*.5,(1.-pos.y)*.5);}'));gl.attachShader(p,compile(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 uv;uniform sampler2D source,baseField,deltaField,microMask;uniform vec4 microMotion;uniform sampler2D appearanceAtlas,eyesAtlas,flamesAtlas;uniform int visualState;uniform float flamePhase;
+ vec4 patch(sampler2D atlas,vec2 q,vec2 off){return texture2D(atlas,(clamp(q,0.,1.)+off)*.5);}
+ vec3 blendLayer(vec3 c,vec4 a){return mix(c,a.rgb,a.a);}
+ vec3 flameAt(vec2 q,float j){vec2 tile=vec2(mod(j,12.),floor(j/12.))*vec2(288.,144.);return texture2D(flamesAtlas,(tile+clamp(q,vec2(.5),vec2(287.5,143.5)))/vec2(3456.,2160.)).rgb;}
+ vec3 eyeEffect(vec2 px,bool res){bool left=px.x<720.;vec2 center=res?(left?vec2(580.,698.):vec2(860.,698.)):(left?vec2(586.,703.):vec2(834.,703.));vec2 donor=res?(left?vec2(67.,81.):vec2(220.,81.)):(left?vec2(85.,88.):vec2(203.,88.));vec2 fq=(px-center)/(res?vec2(.79,.68):vec2(2.10))+donor;
+ if(fq.y<.5||fq.y>143.5||(left?(fq.x<.5||fq.x>140.):(fq.x<148.||fq.x>287.5)))return vec3(0.);
+ float j=floor(flamePhase);vec3 f=mix(flameAt(fq,j),flameAt(fq,mod(j+1.,180.)),fract(flamePhase));
+ if(res){float lum=max(max(f.r,f.g),f.b);float violet=max(f.b-max(f.r,f.g),0.);float neutral=min(min(f.r,f.g),f.b);float intensity=pow(clamp((lum-.035)/.965,0.,1.),.88)*max(smoothstep(.015,.12,violet),smoothstep(.18,.60,neutral));return vec3(83.,5.,166.)/255.*intensity;}
+ float chroma=max(f.b-f.g,0.);return clamp(f+chroma*vec3(-.22,-.60,.18*(1.-f.b)),0.,1.);}
+uniform vec2 grid,size;vec2 field(sampler2D s,vec2 q){vec4 d=texture2D(s,(clamp(q,0.,1.)*(grid-1.)+.5)/grid)*255.;return (vec2(d.r*256.+d.g,d.b*256.+d.a)-32768.)/256.;}void main(){vec2 x=uv;vec2 q=x;for(int i=0;i<4;i++){q=clamp(x-(field(baseField,q)+field(deltaField,q))/(size-1.),0.,1.);}vec2 sampleUV=clamp(x-field(deltaField,q)/(size-1.),0.,1.);vec2 weights=texture2D(microMask,q).rg;vec2 values=q.x<.5?microMotion.xy:microMotion.zw;sampleUV=clamp(sampleUV-vec2(0.,dot(weights,values)/(size.y-1.)),0.,1.);vec3 c=texture2D(source,sampleUV).rgb;bool rup=visualState>=3;bool over=visualState==2||visualState==5;vec2 px=q*1440.;
+ if(visualState==1)c=blendLayer(c,patch(appearanceAtlas,q,vec2(0.,0.)));
+ if(rup)c=blendLayer(c,patch(appearanceAtlas,q,vec2(0.,1.)));
+ if(over)c*=1.-.965*patch(appearanceAtlas,q,vec2(1.,1.)).a;
+ if(rup){c=blendLayer(c,patch(appearanceAtlas,q,vec2(1.,0.)));if(visualState==4){c=blendLayer(c,patch(eyesAtlas,q,vec2(0.,0.)));float a=patch(eyesAtlas,q,vec2(0.,1.)).a;if(a>0.){vec3 energy=eyeEffect(px,true)*a;c=1.-(1.-c)*(1.-energy);}}if(visualState==5){c=blendLayer(c,patch(eyesAtlas,q,vec2(1.,0.)));vec3 glow=eyeEffect(px+vec2(px.x<720.?5.:-25.,-7.),false);float whiteCore=smoothstep(.55,.97,max(glow.b,max(glow.r,glow.g)))*.70;glow=mix(glow,vec3(1.),whiteCore);float inward=px.x<720.?px.x:1440.-px.x;float trim=smoothstep(608.,640.,inward)*smoothstep(678.,710.,px.y);glow*=1.-trim;c=1.-(1.-c)*(1.-glow);}}
+ else if(over)c=1.-(1.-c)*(1.-eyeEffect(px,false));gl_FragColor=vec4(c,1.);}`));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));gl.useProgram(p);
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const loc=gl.getAttribLocation(p,'pos');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+ const uniform=n=>gl.getUniformLocation(p,n);gl.uniform2f(uniform('grid'),gw,gh);gl.uniform2f(uniform('size'),...m.size);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+ function tex(i,name,w,h){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);for(const n of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,n,gl.LINEAR);for(const n of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,n,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.uniform1i(uniform(name),i);return t;}
+ const vt=tex(0,'source',1,1),bt=tex(1,'baseField',gw,gh),dt=tex(2,'deltaField',gw,gh);const mt=tex(3,'microMask',1440,1440);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,microImage);if(gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)<7||gl.getParameter(gl.MAX_TEXTURE_SIZE)<3456)throw Error('GPU não comporta os atlas faciais');for(const [i,n,img] of [[4,'appearanceAtlas',appearance],[5,'eyesAtlas',eyes],[6,'flamesAtlas',flames]]){tex(i,n,1,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);}if(flames instanceof HTMLCanvasElement){flames.width=1;flames.height=1;}const stateU=uniform('visualState'),flameU=uniform('flamePhase');let flamePhase=0;const mu=uniform('microMotion');let frame=-1,dirty=false,ready=false,lastT=0,textureReady=false,profile='normal',gain=1,eyeGain=1,browGain=1;
+
+ let enabled=false,raf=null,uploadedFrame=-1,draws=0,uploads=0,needsSeek=true,seenRevision=-1,renderedState='',waiting=false,loaded=false,rvfc=null,decodedTime=null;
+ function report(type,message=''){parent.dispatchEvent(new CustomEvent('fearness-face-event',{detail:{type,message,draws,uploads,state:renderedState}}));}
+ function hideOutput(){waiting=true;cv.style.visibility='hidden';report('waiting');}
+ const wrap=(x,n)=>((x%n)+n)%n;
+ const distance=(a,b,n)=>wrap(a-b+n/2,n)-n/2;
+ function schedule(){if(enabled&&raf===null)raf=requestAnimationFrame(tick);}
+ function watch(){if(enabled&&rvfc===null&&v.requestVideoFrameCallback)rvfc=v.requestVideoFrameCallback((_,data)=>{rvfc=null;decodedTime=data.mediaTime;schedule();watch();});}
+ function stop(){enabled=false;if(raf!==null){cancelAnimationFrame(raf);raf=null;}if(rvfc!==null){v.cancelVideoFrameCallback?.(rvfc);rvfc=null;}v.pause();needsSeek=true;decodedTime=null;hideOutput();report('hidden');}
+ function start(){if(enabled)return;enabled=true;needsSeek=true;hideOutput();watch();schedule();}
+ function upload(f){if(v.readyState<2||v.seeking)return false;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,vt);if(!textureReady){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);textureReady=true;}else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,v);uploadedFrame=f;uploads++;return true;}
+ function tick(){raf=null;if(!enabled)return;const s=bridge.snapshot();if(s.active){v.pause();needsSeek=true;hideOutput();return;}
+  if(v.readyState<2||v.seeking){schedule();return;}
+  const pos=v.currentTime*m.fps,drift=Math.abs(distance(pos,s.frame,m.frames));
+  if(needsSeek||drift>12){needsSeek=false;hideOutput();v.pause();decodedTime=null;v.currentTime=(Math.min(m.frames-1,Math.floor(s.frame))+.001)/m.fps;schedule();return;}
+  if(s.playing&&v.paused&&!playPending){playPending=true;v.play().catch(e=>{if(enabled&&e.name!=='AbortError')report('error',e.message);}).finally(()=>{playPending=false;});}else if(!s.playing&&!v.paused)v.pause();
+  const f=Math.min(m.frames-1,Math.max(0,Math.round((decodedTime??v.currentTime)*m.fps)));
+  if(f!==uploadedFrame||!textureReady){if(!upload(f)){schedule();return;}}
+  const gain=microGainForProfile(s.face), offset=distance(f,s.frame,m.frames), phase=wrap(s.phase+offset*s.rate,m.frames);
+  const motionKey=[f,s.face,phase,s.amp,s.flame].join(':');
+  if(motionKey!==lastDraw||seenRevision!==s.revision||waiting){
+   const fieldsKey=[f,phase,s.amp].join(':');
+   if(fieldsKey!==lastFields){
+    model.fields(f,phase,s.amp,base,delta);
+    if(f!==lastBase){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,bt);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gw,gh,gl.RGBA,gl.UNSIGNED_BYTE,pack(base,bufB));lastBase=f;fieldUploads++;}
+    gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,dt);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gw,gh,gl.RGBA,gl.UNSIGNED_BYTE,pack(delta,bufD));fieldUploads++;lastFields=fieldsKey;
+   }
+   gl.uniform4f(mu,...micro.sample(f,gain,gain));gl.uniform1i(stateU,stateIndex(s.face));gl.uniform1f(flameU,s.flame);gl.viewport(0,0,cv.width,cv.height);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);draws++;const announce=waiting||renderedState!==s.face;lastDraw=motionKey;seenRevision=s.revision;renderedState=s.face;cv.style.visibility='visible';waiting=false;if(announce)report('draw');
+  }
+  if(s.playing)schedule();
+ }
+ let lastDraw='',lastFields='',lastBase=-1,fieldUploads=0,playPending=false;
+ window.faceRenderer={start,stop,stats:()=>({enabled,draws,uploads,fieldUploads,renderedState})};
+ bridge.subscribe(s=>{if(!enabled)return;if(s.active){stop();return;}schedule();});
+ v.addEventListener('seeked',()=>{uploadedFrame=-1;decodedTime=null;schedule();});v.addEventListener('loadeddata',schedule);
+ cv.addEventListener('webglcontextlost',e=>{e.preventDefault();stop();report('error','Contexto WebGL perdido; recarregue a página.');});
+ report('ready');
+}catch(e){$('status').textContent='Falha: '+e.message;parent.dispatchEvent(new CustomEvent('fearness-face-event',{detail:{type:'error',message:e.message}}));console.error(e);}
