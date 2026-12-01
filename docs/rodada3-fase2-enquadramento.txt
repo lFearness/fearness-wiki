@@ -1,0 +1,8 @@
+TERCEIRA RODADA — FASE 2
+Base: mídias aprovadas na fase 1 revisada, sobre a segunda rodada publicada.
+- Emenda final da Rupture (5↔2 e 1↔2): nova malha de destino (243 quadros) obtida comparando o corpo com máscara e marcas já aplicadas à Rupture revisada. Limites fixos, sem alteração dos loops.
+- Silhueta composta (460 quadros) inclui máscara e chifres; os cinco campos de silhueta de mídias modificadas foram recalculados.
+- O shader da emenda separa iluminação e traços, seleciona a região facial de forma coerente e usa o campo composto em vez do corpo sem máscara. A mesma função atende o reverso.
+- Os mapas de fase temporal, duração e demais efeitos não foram alterados nesta fase. Os clipes antigos de segurança ainda não receberam a padronização de pele/cabelo; podem divergir caso o compositor por elementos não seja utilizado.
+- 59 testes aprovados; 82 referências de mídia presentes. Comparação CPU em quatro pares de quadros (aproximação do shader; não teste de WebGL nem de vídeo contínuo). Pequenas diferenças de traços persistem. Vite ausente, compilação e validação visual no navegador pendentes.
+- Não publicar antes da fase 4. Próxima fase: resposta da Sobrecarga convencional.

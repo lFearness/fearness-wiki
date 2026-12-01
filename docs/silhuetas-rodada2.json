@@ -4,23 +4,23 @@
     "bytes": 1494123
   },
   "public/assets/elements/silhouette-2.bin": {
-    "sha256": "a47fe810676206e76a97fee1bcceb5bc2dfe12ee8c90bd96788bd12fb27445ae",
-    "bytes": 624810
+    "sha256": "57b9fab8cb1226f5a1ec84aeaca10efc38505b3c3a85200fa6dede0b8168932b",
+    "bytes": 617042
   },
   "public/assets/elements/silhouette-3.bin": {
-    "sha256": "292e61a526b4b96c0a39f7d530905b80c01b0a223acf18d1b38e719182c43865",
-    "bytes": 3124025
+    "sha256": "9868bd04a271329d6af59bd236bb944b1859adf3357907b59d8e632b91cacf22",
+    "bytes": 2740237
   },
   "public/assets/elements/silhouette-5.bin": {
-    "sha256": "889469d5b86101d2628a958274f3cd71eeb08409fa6fd6d0ab012ab2c61cae94",
-    "bytes": 1156698
+    "sha256": "c9b9dc2ac9189a339fa2e68ba0c0c8c9b9905f09964147bf10098f653af02fdf",
+    "bytes": 1027696
   },
   "public/assets/elements/silhouette-6.bin": {
-    "sha256": "a295033eaec5d06f678449fdb46997460f6a67babe0cbc63623a558d934997d3",
-    "bytes": 700929
+    "sha256": "69445a68ea26212c4140739254847ce6e34b2fa186edbe33835aa4849ad24e1e",
+    "bytes": 617234
   },
   "public/assets/elements/silhouette-7.bin": {
-    "sha256": "cc7dbe3a52dc4176a7cac38b0839d282f45420a7f4d36ec75be3a860afc54e4a",
-    "bytes": 698412
+    "sha256": "6279e92148c934115141a0f4552fedb8a119f2c2d4cde2166b8a4042c054cf11",
+    "bytes": 616135
   }
 }

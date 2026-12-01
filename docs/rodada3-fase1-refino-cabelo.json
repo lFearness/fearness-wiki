@@ -1,0 +1,38 @@
+{
+  "corpo-rupture": {
+    "master": {
+      "codec_name": "h264",
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "nb_frames": "243"
+    },
+    "seam_before": 2.5844219393004115,
+    "seam_after": 2.5924729938271605,
+    "detected_frames": 243
+  },
+  "corpo-rupture-estado-reserva": {
+    "master": {
+      "codec_name": "h264",
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "nb_frames": "243"
+    },
+    "seam_before": 2.6845698302469136,
+    "seam_after": 2.6590702160493827,
+    "detected_frames": 243
+  },
+  "corpo-rupture-estado-sobrecarga": {
+    "master": {
+      "codec_name": "h264",
+      "width": 1440,
+      "height": 2560,
+      "avg_frame_rate": "60/1",
+      "nb_frames": "243"
+    },
+    "seam_before": 2.6953195730452677,
+    "seam_after": 2.693494727366255,
+    "detected_frames": 243
+  }
+}

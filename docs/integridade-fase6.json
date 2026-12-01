@@ -85,16 +85,16 @@
       "sha256": "55564e9d470a937b2dad5ac31065aede4350d1ca696e308843540c9a34e3a35f"
     },
     "public/assets/img/poster-corpo-rupture-estado-reserva.webp": {
-      "bytes": 1168552,
-      "sha256": "da662a964c9524a253645fdb845fb16b0e81f73f279833e90ea89db5598fef06"
+      "bytes": 914650,
+      "sha256": "f736b02809d24058c819a75f2fb95c8dcc0fca2c587b05dbff7ad93c2ecb23f7"
     },
     "public/assets/img/poster-corpo-rupture-estado-sobrecarga.webp": {
-      "bytes": 1154448,
-      "sha256": "7900cceef61efa3e8ac4faa2e6b153318d730cb5dfe75d9b6cad23aa55511119"
+      "bytes": 888974,
+      "sha256": "a250b58d297b6aa32c853271db368e55a17ffbb8eeb5d9d504312687a256e5d8"
     },
     "public/assets/img/poster-corpo-rupture.webp": {
-      "bytes": 1173574,
-      "sha256": "8ea4725506767a96a88613987066ef1365594c1d80dc0100ecc88d7b19bc4e04"
+      "bytes": 917200,
+      "sha256": "6d2d04419417046e8b3983d96c8810d9b4cad96e0e84aeccbf297384c14a72b3"
     },
     "public/assets/img/selo-removido.webp": {
       "bytes": 162714,
@@ -109,28 +109,28 @@
       "sha256": "6c65939fe0d27417a3946ec539e2e6e37c6d8bea48ba0eed46e714c264a18306"
     },
     "public/assets/video/corpo-rupture-estado-reserva.mp4": {
-      "bytes": 3983462,
-      "sha256": "ae4196db747217579eefea3366178d93165d4ce0a593a5559dc3d0d019d00eed"
+      "bytes": 4296856,
+      "sha256": "062e12afad58f0714f940500336c725eec84c9b9f3b436d6cb381f4992d79426"
     },
     "public/assets/video/corpo-rupture-estado-sobrecarga.mp4": {
-      "bytes": 4321317,
-      "sha256": "955a3b6176f9c9f2e21d3857e7600aa60841c9e2871509e8971ec46c987de767"
+      "bytes": 4505642,
+      "sha256": "dec465e254be467ce15f7ac480c16b04b47f8d6c487b490253629a69b1f65bdf"
     },
     "public/assets/video/corpo-rupture.mp4": {
-      "bytes": 3866817,
-      "sha256": "5f1e4c57581e63272f78577f8ab463d08f58e1fbc1ab81faf8e8c1593e4b9bab"
+      "bytes": 4119087,
+      "sha256": "b78744a809c97ecb02482211a5f4bf38387b4d37fa198fe8c48cf660aa7dd0d1"
     },
     "public/assets/video/leve/corpo-rupture-estado-reserva.mp4": {
-      "bytes": 1036027,
-      "sha256": "2ddbde1ce6852c71f8cc4d1d5d50af1b2cee0b555931aa7590aa35c50dd7057e"
+      "bytes": 993557,
+      "sha256": "6241f4e74e20d6cf364b4c65edede6172d86ef6a7d5a9ce95c302188b8d23f08"
     },
     "public/assets/video/leve/corpo-rupture-estado-sobrecarga.mp4": {
-      "bytes": 992807,
-      "sha256": "480463bcd098a8736b52875eab6f7f99b16a61c4141996457244889544f12521"
+      "bytes": 926594,
+      "sha256": "b577762c99e851f0b4c9c2246d1645806b86d4a21b11c61d48ce2e49951d7086"
     },
     "public/assets/video/leve/corpo-rupture.mp4": {
-      "bytes": 990058,
-      "sha256": "ac5ddca0ab689654d6be3f636a92eb3b6e3040f6741e15f3cfdeac582197b998"
+      "bytes": 946767,
+      "sha256": "8f3267cfb76f55553a887e4bfd85eb02543765793ae685c0a33f377a6c20b592"
     },
     "public/assets/video/leve/mascara-normal-reserva.mp4": {
       "bytes": 779519,
@@ -357,8 +357,8 @@
       "sha256": "0bcbf2225c33a8a298cdc76958c7926f2df8328743cbf53527863c1577cd8613"
     },
     "public/assets/elements/rupture-tracks.json": {
-      "bytes": 7252279,
-      "sha256": "928039c90e31815c569569f39d131eeb2f0c675f58708dbcc9a29b474ce20f54"
+      "bytes": 7961861,
+      "sha256": "07da97af22c74d89105c301697db2c6cc96f2b368888d77378451749c0a72551"
     }
   }
 }

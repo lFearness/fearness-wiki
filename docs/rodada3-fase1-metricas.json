@@ -1,0 +1,453 @@
+{
+  "referencia_peitoral": [
+    [
+      153.8,
+      141.0,
+      146.0
+    ],
+    [
+      171.0,
+      143.0,
+      150.0
+    ],
+    [
+      172.0,
+      145.0,
+      152.0
+    ]
+  ],
+  "videos": {
+    "corpo-reserva": {
+      "original": {
+        "codec_name": "h264",
+        "width": 1440,
+        "height": 2560,
+        "r_frame_rate": "60/1",
+        "avg_frame_rate": "60/1",
+        "nb_frames": "1196"
+      },
+      "corrigido": {
+        "codec_name": "h264",
+        "width": 1440,
+        "height": 2560,
+        "r_frame_rate": "60/1",
+        "avg_frame_rate": "60/1",
+        "nb_frames": "1196"
+      },
+      "leve": {
+        "codec_name": "h264",
+        "width": 540,
+        "height": 960,
+        "r_frame_rate": "60/1",
+        "avg_frame_rate": "60/1",
+        "nb_frames": "1196"
+      },
+      "seam_before": 2.6937062757201646,
+      "seam_after": 1.9799813528806585,
+      "next_frame": 0.019744727366255144,
+      "pele_peitoral_antes": [
+        [
+          158.0,
+          141.0,
+          150.0
+        ],
+        [
+          180.0,
+          144.0,
+          154.0
+        ],
+        [
+          182.0,
+          145.0,
+          155.0
+        ]
+      ],
+      "pele_peitoral_depois": [
+        [
+          155.0,
+          142.0,
+          148.0
+        ],
+        [
+          170.0,
+          144.0,
+          150.0
+        ],
+        [
+          172.0,
+          145.0,
+          152.0
+        ]
+      ]
+    },
+    "corpo-normal-sem-selos": {
+      "original": {
+        "codec_name": "h264",
+        "width": 1440,
+        "height": 2560,
+        "r_frame_rate": "60/1",
+        "avg_frame_rate": "60/1",
+        "nb_frames": "460"
+      },
+      "corrigido": {
+        "codec_name": "h264",
+        "width": 1440,
+        "height": 2560,
+        "r_frame_rate": "60/1",
+        "avg_frame_rate": "60/1",
+        "nb_frames": "460"
+      },
+      "leve": {
+        "codec_name": "h264",
+        "width": 540,
+        "height": 960,
+        "r_frame_rate": "60/1",
+        "avg_frame_rate": "60/1",
+        "nb_frames": "460"
+      },
+      "seam_before": 2.6135300925925926,
+      "seam_after": 1.9401787551440328,
+      "next_frame": 0.014041923868312758,
+      "pele_peitoral_antes": [
+        [
+          159.0,
+          138.0,
+          148.0
+        ],
+        [
+          177.0,
+          140.0,
+          152.0
+        ],
+        [
+          179.0,
+          141.0,
+          154.0
+        ]
+      ],
+      "pele_peitoral_depois": [
+        [
+          151.4,
+          141.0,
+          144.4
+        ],
+        [
+          169.0,
+          144.0,
+          150.0
+        ],
+        [
+          171.0,
+          145.0,
+          152.0
+        ]
+      ]
+    },
+    "corpo-reserva-sem-selos": {
+      "original": {
+        "codec_name": "h264",
+        "width": 1440,
+        "height": 2560,
+        "r_frame_rate": "60/1",
+        "avg_frame_rate": "60/1",
+        "nb_frames": "460"
+      },
+      "corrigido": {
+        "codec_name": "h264",
+        "width": 1440,
+        "height": 2560,
+        "r_frame_rate": "60/1",
+        "avg_frame_rate": "60/1",
+        "nb_frames": "460"
+      },
+      "leve": {
+        "codec_name": "h264",
+        "width": 540,
+        "height": 960,
+        "r_frame_rate": "60/1",
+        "avg_frame_rate": "60/1",
+        "nb_frames": "460"
+      },
+      "seam_before": 2.6531320730452674,
+      "seam_after": 1.9507079475308642,
+      "next_frame": 0.01646604938271605,
+      "pele_peitoral_antes": [
+        [
+          156.0,
+          139.0,
+          148.0
+        ],
+        [
+          177.0,
+          141.0,
+          152.0
+        ],
+        [
+          179.0,
+          142.0,
+          154.0
+        ]
+      ],
+      "pele_peitoral_depois": [
+        [
+          151.0,
+          142.0,
+          146.0
+        ],
+        [
+          170.0,
+          143.0,
+          150.0
+        ],
+        [
+          171.0,
+          144.0,
+          152.0
+        ]
+      ]
+    },
+    "corpo-rupture": {
+      "original": {
+        "codec_name": "h264",
+        "width": 1440,
+        "height": 2560,
+        "r_frame_rate": "60/1",
+        "avg_frame_rate": "60/1",
+        "nb_frames": "243"
+      },
+      "corrigido": {
+        "codec_name": "h264",
+        "width": 1440,
+        "height": 2560,
+        "r_frame_rate": "60/1",
+        "avg_frame_rate": "60/1",
+        "nb_frames": "243"
+      },
+      "leve": {
+        "codec_name": "h264",
+        "width": 540,
+        "height": 960,
+        "r_frame_rate": "60/1",
+        "avg_frame_rate": "60/1",
+        "nb_frames": "243"
+      },
+      "seam_before": 2.642014531893004,
+      "seam_after": 2.5924729938271605,
+      "next_frame": 1.1922389403292182,
+      "pele_peitoral_antes": [
+        [
+          86.0,
+          133.0,
+          138.0
+        ],
+        [
+          143.5,
+          138.0,
+          140.0
+        ],
+        [
+          187.0,
+          140.0,
+          142.0
+        ]
+      ],
+      "pele_peitoral_depois": [
+        [
+          81.0,
+          136.0,
+          140.0
+        ],
+        [
+          138.5,
+          138.5,
+          144.0
+        ],
+        [
+          181.0,
+          142.4,
+          147.0
+        ]
+      ]
+    },
+    "corpo-rupture-estado-reserva": {
+      "original": {
+        "codec_name": "h264",
+        "width": 1440,
+        "height": 2560,
+        "r_frame_rate": "60/1",
+        "avg_frame_rate": "60/1",
+        "nb_frames": "243"
+      },
+      "corrigido": {
+        "codec_name": "h264",
+        "width": 1440,
+        "height": 2560,
+        "r_frame_rate": "60/1",
+        "avg_frame_rate": "60/1",
+        "nb_frames": "243"
+      },
+      "leve": {
+        "codec_name": "h264",
+        "width": 540,
+        "height": 960,
+        "r_frame_rate": "60/1",
+        "avg_frame_rate": "60/1",
+        "nb_frames": "243"
+      },
+      "seam_before": 2.7092238940329216,
+      "seam_after": 2.6590702160493827,
+      "next_frame": 1.2154192386831275,
+      "pele_peitoral_antes": [
+        [
+          87.0,
+          135.0,
+          137.0
+        ],
+        [
+          143.0,
+          138.0,
+          140.0
+        ],
+        [
+          190.8,
+          140.0,
+          143.8
+        ]
+      ],
+      "pele_peitoral_depois": [
+        [
+          79.8,
+          137.0,
+          139.0
+        ],
+        [
+          136.5,
+          139.0,
+          142.0
+        ],
+        [
+          183.0,
+          141.0,
+          147.0
+        ]
+      ]
+    },
+    "corpo-rupture-estado-sobrecarga": {
+      "original": {
+        "codec_name": "h264",
+        "width": 1440,
+        "height": 2560,
+        "r_frame_rate": "60/1",
+        "avg_frame_rate": "60/1",
+        "nb_frames": "243"
+      },
+      "corrigido": {
+        "codec_name": "h264",
+        "width": 1440,
+        "height": 2560,
+        "r_frame_rate": "60/1",
+        "avg_frame_rate": "60/1",
+        "nb_frames": "243"
+      },
+      "leve": {
+        "codec_name": "h264",
+        "width": 540,
+        "height": 960,
+        "r_frame_rate": "60/1",
+        "avg_frame_rate": "60/1",
+        "nb_frames": "243"
+      },
+      "seam_before": 2.7175263631687243,
+      "seam_after": 2.693494727366255,
+      "next_frame": 1.1329128086419753
+    }
+  },
+  "hair_detection": {
+    "corpo-rupture": {
+      "frames": 243,
+      "hair_detected": 243
+    },
+    "corpo-rupture-estado-reserva": {
+      "frames": 243,
+      "hair_detected": 243
+    },
+    "corpo-rupture-estado-sobrecarga": {
+      "frames": 243,
+      "hair_detected": 243
+    }
+  },
+  "files": {
+    "public/assets/video/corpo-rupture-estado-reserva.mp4": {
+      "bytes": 4292475,
+      "sha256": "10bbabdfc9399a66b37d034eb2cbe06364083f42c980cdf4b4c154ce109ecd41"
+    },
+    "public/assets/video/corpo-normal-sem-selos.mp4": {
+      "bytes": 7370193,
+      "sha256": "bb86bec82dee9eab52dc0b028f3edf584a11b9ac4c471cbda0087ec1d9d56ee3"
+    },
+    "public/assets/video/corpo-rupture-estado-sobrecarga.mp4": {
+      "bytes": 4502240,
+      "sha256": "038a943cdb06425a6d7929ffe214ee2aefa9e72ec78443a05180ec40aaa02b99"
+    },
+    "public/assets/video/corpo-reserva-sem-selos.mp4": {
+      "bytes": 7166724,
+      "sha256": "4d947ef6d7ef9241cfe967d767d184c3f92f8283ccd1e8c2200807d9ed1ab83b"
+    },
+    "public/assets/video/corpo-reserva.mp4": {
+      "bytes": 23638156,
+      "sha256": "e2a76957abddf4355611c0d6a1221548b1cef59990155e1e6239131989466ff2"
+    },
+    "public/assets/video/corpo-rupture.mp4": {
+      "bytes": 4117696,
+      "sha256": "3ef090bbf8eae64db99c9f8954da3c83a40cdb607ee15f526f50b9557255afda"
+    },
+    "public/assets/img/poster-corpo-rupture-estado-reserva.webp": {
+      "bytes": 914592,
+      "sha256": "901a67a2db98565b18a9aa0968d8ff53d12db86b3f7f5224b6b2e904ab2ab7db"
+    },
+    "public/assets/img/poster-corpo-reserva.webp": {
+      "bytes": 941798,
+      "sha256": "00b8ace2970f38263c245c590b0dfa42e10a58629449a6fc1298ea2690ad669a"
+    },
+    "public/assets/img/poster-corpo-rupture.webp": {
+      "bytes": 916980,
+      "sha256": "087793295c67ae6d926d738a6008d87662c399be0bc2dc283981d51db8682622"
+    },
+    "public/assets/img/poster-corpo-normal-sem-selos.webp": {
+      "bytes": 847938,
+      "sha256": "0c9518fa7d8775c539c5ff69f91f58b8eef72b2074f1265a1214f3f2366827ad"
+    },
+    "public/assets/img/poster-corpo-reserva-sem-selos.webp": {
+      "bytes": 833852,
+      "sha256": "0e6803ac5ceb7a5877da1d88641497db77954d64ab27c31740bd180177bc2a5b"
+    },
+    "public/assets/img/poster-corpo-rupture-estado-sobrecarga.webp": {
+      "bytes": 889216,
+      "sha256": "e7fdee897d4de97224d36b52bfa79b9ad5e95cb9e0ddac93077ef03f335667d7"
+    },
+    "public/assets/video/leve/corpo-rupture-estado-reserva.mp4": {
+      "bytes": 985112,
+      "sha256": "12980c17bed9328c803fd167d825841b89e9b99032ca8665bcd4ff46e80f8ee7"
+    },
+    "public/assets/video/leve/corpo-normal-sem-selos.mp4": {
+      "bytes": 1320864,
+      "sha256": "b7ff4c4d63889a4a51254dec265fa9503068934e19d73daa21ea0c24b01c21e1"
+    },
+    "public/assets/video/leve/corpo-rupture-estado-sobrecarga.mp4": {
+      "bytes": 927981,
+      "sha256": "723b751c4559a05949115433079129267fa945a705038c58fde92169ccfeb2e2"
+    },
+    "public/assets/video/leve/corpo-reserva-sem-selos.mp4": {
+      "bytes": 1292612,
+      "sha256": "bd4a03bf4e3c192dd8c7635fb9cf81dcbbd8fb0ff7a4b67a0e39f6b68ee4342e"
+    },
+    "public/assets/video/leve/corpo-reserva.mp4": {
+      "bytes": 4494178,
+      "sha256": "348740f899fd78db47d1a0835404c9dcd40b053fa2a535a77a17fc6e16215542"
+    },
+    "public/assets/video/leve/corpo-rupture.mp4": {
+      "bytes": 933098,
+      "sha256": "fe621c8e27ed4a998fa7e75459c21f68dd1990f24446f84e84a16cdb0fe1bc9b"
+    }
+  }
+}
