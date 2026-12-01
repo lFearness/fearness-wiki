@@ -22,7 +22,7 @@
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800&display=swap"></noscript>
 <style id="startup-style">
 /* O primeiro carregamento tem apenas a marca; nunca é exibida em visitas rápidas. */
-html[data-startup="pending"] #root{visibility:hidden}
+html[data-startup="pending"] #root{visibility:visible}
 #startup{position:fixed;inset:0;z-index:9999;display:none;place-items:center;pointer-events:auto;color:#fff;text-align:center;overflow:hidden}
 #startup[data-visible]{display:grid}
 #startup[data-visible] #startup-brand{animation:startup-enter .48s cubic-bezier(.2,.75,.25,1) both}
@@ -46,12 +46,11 @@ html[data-startup="handoff"] #root [data-startup-title],html[data-startup="hando
   let settled = false, shown = false, waiting = false, shownAt = 0, finishing = false;
   html.dataset.startup = 'pending';
   // A decisão usa o tempo real de preparação, não o modelo do aparelho nem a velocidade declarada da rede.
-  const show = setTimeout(() => { if (!settled) { shown = true; shownAt = performance.now(); splash.setAttribute('data-visible', ''); } }, 400);
+  const show = setTimeout(() => { if (!settled) { shown = true; shownAt = performance.now(); splash.setAttribute('data-visible', ''); } }, 1200);
   const poster = new Image();
   poster.fetchPriority = 'high';
   poster.src = './assets/img/poster-corpo-frente.webp';
-  const posterReady = poster.decode ? poster.decode().catch(() => {}) : Promise.resolve();
-  const firstStage = new Promise(resolve => document.addEventListener('fearness:stage-ready',resolve,{once:true}));
+  poster.decode?.().catch(() => {});
   const cleanup = () => {
     delete html.dataset.startup;
     splash.remove();
@@ -90,9 +89,9 @@ html[data-startup="handoff"] #root [data-startup-title],html[data-startup="hando
   window.addEventListener('fearness:startup-ready', () => {
     if (waiting || settled) return;
     waiting = true;
-    // Prioriza o poster e o primeiro quadro modular, sem bloquear indefinidamente a leitura.
-    let limit;
-    Promise.race([Promise.all([posterReady,firstStage]), new Promise(resolve => { limit = setTimeout(resolve, 1800); })]).then(() => {clearTimeout(limit); finish();});
+    // A interface e o poster são suficientes. O motor modular prepara-se em paralelo,
+    // sem bloquear a leitura nem provocar splash em computadores rápidos.
+    finish();
   }, {once:true});
   window.addEventListener('fearness:startup-error', finish, {once:true});
 })();
