@@ -47,7 +47,7 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
     let currentStateName=engine.state,currentControls=engine.controls,transition=null;
     function refreshEngine(){currentStateName=engine.state;currentControls=engine.controls;transition=engine.route;shared.state(currentStateName,engine.active,currentControls);}
     let lastMedia=-1,current=-1,ready=false,drag=false,lastT=null,flamePhase=0;
-    let paletteDirty=true,videoSize="",motionDirty=true,lastUI=-Infinity,draws=0,uploads=0,uiDirty=true;
+    let paletteDirty=true,videoSize="",motionDirty=true,lastUI=-Infinity,draws=0,uploads=0,uiDirty=true,lastVideoProgress=performance.now(),lastVideoCallback=-Infinity,playPending=false;
 
     const checks=labels.map((n,i)=>{
       const l=document.createElement('label'),c=document.createElement('input');
@@ -245,6 +245,7 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
       gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,vt);const size=v.videoWidth+'x'+v.videoHeight;
       if(videoSize!==size){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);videoSize=size;}else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,v);uploads++;
       if(i!==current){
+        lastVideoProgress=performance.now();
         for(let j=0;j<motion.k;j++)refFlow[j]=track[i*motion.k+j]/16;
         packDisplacement(refFlow,refPacked);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,tr);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,motion.gw,motion.gh,gl.RGBA,gl.UNSIGNED_BYTE,refPacked);
         decode(i);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,mt);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.LUMINANCE,gl.UNSIGNED_BYTE,pixels);
@@ -255,7 +256,7 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
       ready=true;uiDirty=true;render();return true;
     }
     const hasRVFC=typeof v.requestVideoFrameCallback==='function';
-    function scheduleVideo(){if(hasRVFC)v.requestVideoFrameCallback((_,m)=>{lastMedia=m.mediaTime;update(m.mediaTime);scheduleVideo();});}
+    function scheduleVideo(){if(hasRVFC)v.requestVideoFrameCallback((_,m)=>{lastVideoCallback=performance.now();lastMedia=m.mediaTime;try{update(m.mediaTime);}catch(e){window.siteEmbed?.fail(e.message);}scheduleVideo();});}
     function flushUI(t,force=false){
       if(!force&&(!uiDirty||t-lastUI<100))return;
       lastUI=t;uiDirty=false;
@@ -266,7 +267,10 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
     }
     function tick(t,dirty){
       const dt=lastT===null?0:Math.min((t-lastT)/1000,.1);lastT=t;
-      let fresh=false;if(!hasRVFC&&!v.paused&&v.currentTime!==lastMedia){lastMedia=v.currentTime;fresh=!!update(lastMedia);}
+      let fresh=false;
+      // RVFC pode parar em vídeos ocultos ou durante mudanças de visibilidade. O relógio nativo é a contingência.
+      if(!v.paused&&(!hasRVFC||performance.now()-lastVideoCallback>100)&&v.currentTime!==lastMedia){lastMedia=v.currentTime;fresh=!!update(lastMedia);}
+      if(embedConfig.visible&&embedConfig.motion&&!document.hidden&&!v.paused&&performance.now()-lastVideoProgress>8000){window.siteEmbed?.fail('O vídeo-base não avançou por 8 segundos');return false;}
       const changed=engine.advance(dt);
       if(changed){const wasReady=ruptureReady(currentControls);refreshEngine();applyMotion(false);uiDirty=true;if(wasReady!==ruptureReady(currentControls))syncStateButtons();}
       const motionChanged=clocks.smoothAmps(dt);if(motionChanged)motionDirty=true;
@@ -274,11 +278,11 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
       if(changed&&!engine.active){flushUI(t,true);if(desired!==engine.state&&embedConfig.visible)requestDesired();}else flushUI(t);
       // Preserve time while active, but no perpetual RAF when paused and idle.
       const settling=clocks.amps.some((a,i)=>Math.abs(a-clocks.targetAmps[i])>=.0001);
-      const again=engine.active||settling||(!hasRVFC&&!v.paused)||uiDirty;
+      const again=engine.active||settling||(!v.paused&&embedConfig.visible)||uiDirty;
       if(!again)lastT=null;
       return again;
     }
-    const scheduler=makeScheduler({requestFrame:requestAnimationFrame.bind(window),cancelFrame:cancelAnimationFrame.bind(window),onFrame:tick});
+    const scheduler=makeScheduler({requestFrame:requestAnimationFrame.bind(window),cancelFrame:cancelAnimationFrame.bind(window),onFrame:(t,dirty)=>{try{return tick(t,dirty)}catch(e){window.siteEmbed?.fail(e.message);return false;}}});
     function setGroup(i,r,a,updateUI=true){clocks.set(i,r,a);uiDirty=true;scheduler.wake();if(!updateUI)return;const g=GROUPS[i];$(g+'-rate').value=clocks.targetRates[i];$(g+'-amp').value=clocks.targetAmps[i];$(g+'-rate-out').textContent=clocks.targetRates[i].toFixed(2).replace('.',',')+'×';$(g+'-amp-out').textContent=clocks.targetAmps[i].toFixed(2).replace('.',',')+'×';}
 
     GROUPS.forEach((g,i)=>{const r=$(g+'-rate'),a=$(g+'-amp');r.oninput=a.oninput=()=>setGroup(i,+r.value,+a.value);});
@@ -307,12 +311,16 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
     $('refined-shadow').onchange=render;
     status.textContent=`${labels.length-1} regiões · ${frames.toLocaleString('pt-BR')} quadros · fase 10 pronta para teste`;
     syncStateButtons();syncMixUI();setPreset('normal');scheduleVideo();scheduler.invalidate();
+    function resizeEmbedded(){const d=Math.min(2,devicePixelRatio||1),w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),desiredWidth=Math.min(w,h*9/16)*d;const key=desiredWidth<=720?'light':desiredWidth<=1080?'balanced':'full';const [width,height]=qualitySize(key);if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;render();}}
+    if(window.siteEmbed){resizeEmbedded();window.addEventListener('resize',resizeEmbedded);}
+    function resumeEmbedded(){if(!embedConfig.visible||!embedConfig.motion||document.hidden||!v.paused||playPending)return;lastVideoProgress=performance.now();playPending=true;v.play().catch(e=>{if(e.name!=='AbortError'&&embedConfig.visible)window.siteEmbed?.fail('Reprodução modular: '+e.message);}).finally(()=>{playPending=false;});scheduler.wake();}
+    if(window.siteEmbed){v.addEventListener('pause',()=>{if(embedConfig.visible&&embedConfig.motion&&!document.hidden)setTimeout(resumeEmbedded,200);});document.addEventListener('visibilitychange',()=>{if(document.hidden)v.pause();else resumeEmbedded();});}
     window.modularBody={configure(config){
       const before=embedConfig;embedConfig={...embedConfig,...config}; desired=embedConfig.target;
       const first=!configured||!window.fearnessBodyDrawn;configured=true;
       if(first||embedConfig.mobile||!embedConfig.motion){if(first||engine.active||engine.state!==desired){engine.manual(stableControls(desired));refreshEngine();applyMotion(false);motionDirty=true;render();}}
       else if(desired!==before.target||(!engine.active&&engine.state!==desired)){requestDesired();}
-      if(embedConfig.visible&&embedConfig.motion&&!document.hidden){v.play().catch(()=>{});}else v.pause();
+      if(embedConfig.visible&&embedConfig.motion&&!document.hidden){resumeEmbedded();scheduler.wake();}else v.pause();
       if(!embedConfig.visible) v.pause();
       window.siteEmbed?.update();
     },snapshot:()=>shared.snapshot(),stats:()=>({draws,uploads})};
