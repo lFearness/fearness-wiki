@@ -1,0 +1,494 @@
+
+> fearness-site@0.7.0-rc.4 test
+> node tools/test/visual-state.test.mjs && node --test tools/test/phase5.test.mjs tools/test/internal-rupture.test.mjs tools/test/experience.test.mjs tools/test/elements.test.mjs tools/test/stage-surface.test.mjs tools/test/response-time.test.mjs tools/test/integrity-fase6.test.mjs tools/test/controller-recovery.test.mjs tools/test/silhouette.test.mjs tools/test/rupture-fidelity.test.mjs tools/test/rodada2-integration.test.mjs tools/test/rodada3-seam.test.mjs tools/test/rodada3-overload.test.mjs tools/test/playback-health.test.mjs tools/test/modular-site.test.mjs tools/test/site15-recovery.test.mjs tools/test/site15-refinements.test.mjs
+
+36 combinações × 3 abas, 36 seleções mobile, 56 rotas e inversões validadas.
+Transições internas preservadas; ritmo localizado e sobreposições espelhadas validados.
+Emendas: fases, janela de entrada, duração e entrega espelhada validadas.
+TAP version 13
+# Subtest: falha breve de GPU não reinicia o progresso apresentado
+ok 1 - falha breve de GPU não reinicia o progresso apresentado
+  ---
+  duration_ms: 25.13112
+  type: 'test'
+  ...
+# Subtest: quadros ausentes não fazem a transformação saltar ou retornar ao início
+ok 2 - quadros ausentes não fazem a transformação saltar ou retornar ao início
+  ---
+  duration_ms: 2.751077
+  type: 'test'
+  ...
+# Subtest: falha persistente depois da entrada na Rupture retém a superfície e entrega o destino sem clipe de segurança
+ok 3 - falha persistente depois da entrada na Rupture retém a superfície e entrega o destino sem clipe de segurança
+  ---
+  duration_ms: 1.740384
+  type: 'test'
+  ...
+# Subtest: recuperação respeita reversão explícita, inclusive depois de falha
+ok 4 - recuperação respeita reversão explícita, inclusive depois de falha
+  ---
+  duration_ms: 1.170269
+  type: 'test'
+  ...
+# Subtest: mídia indisponível durante a recuperação conserva o último quadro em vez de voltar à origem
+ok 5 - mídia indisponível durante a recuperação conserva o último quadro em vez de voltar à origem
+  ---
+  duration_ms: 1.160485
+  type: 'test'
+  ...
+# Subtest: falha antes de qualquer progresso ainda permite a alternativa de segurança
+ok 6 - falha antes de qualquer progresso ainda permite a alternativa de segurança
+  ---
+  duration_ms: 0.834555
+  type: 'test'
+  ...
+# Subtest: falha de play depois da entrega não desfaz a transformação concluída
+ok 7 - falha de play depois da entrega não desfaz a transformação concluída
+  ---
+  duration_ms: 2.061375
+  type: 'test'
+  ...
+# Subtest: fila prioriza a recuperação mesmo quando a intenção retorna ao estado lógico inicial
+ok 8 - fila prioriza a recuperação mesmo quando a intenção retorna ao estado lógico inicial
+  ---
+  duration_ms: 0.673599
+  type: 'test'
+  ...
+# Subtest: latência da Sobrecarga mede a entrada por elementos separada do intermediário
+ok 9 - latência da Sobrecarga mede a entrada por elementos separada do intermediário
+  ---
+  duration_ms: 2.048445
+  type: 'test'
+  ...
+# Subtest: rotas por elementos e intermediários preservam destino e passagem pela Reserva
+ok 10 - rotas por elementos e intermediários preservam destino e passagem pela Reserva
+  ---
+  duration_ms: 4.050668
+  type: 'test'
+  ...
+# Subtest: rastreamento de sombra e olhos cobre os 2712 quadros, incluindo Reserva sem selo
+ok 11 - rastreamento de sombra e olhos cobre os 2712 quadros, incluindo Reserva sem selo
+  ---
+  duration_ms: 212.988797
+  type: 'test'
+  ...
+# Subtest: Rupture: 1273 quadros de pose, 460 rastros regionais e mapas de ida/volta
+ok 12 - Rupture: 1273 quadros de pose, 460 rastros regionais e mapas de ida/volta
+  ---
+  duration_ms: 17.858044
+  type: 'test'
+  ...
+# Subtest: progresso reversível em todos os pontos e livre redirecionamento
+ok 13 - progresso reversível em todos os pontos e livre redirecionamento
+  ---
+  duration_ms: 8.034958
+  type: 'test'
+  ...
+# Subtest: controlador por elementos: ida, volta e reversão em execução com PTS simulado
+ok 14 - controlador por elementos: ida, volta e reversão em execução com PTS simulado
+  ---
+  duration_ms: 60.098188
+  type: 'test'
+  ...
+# Subtest: todos os quadros iniciais têm emendas válidas, nos dois sentidos e nos pontos de troca corretos
+ok 15 - todos os quadros iniciais têm emendas válidas, nos dois sentidos e nos pontos de troca corretos
+  ---
+  duration_ms: 15.579902
+  type: 'test'
+  ...
+# Subtest: malhas: limites fixos, triângulos sem inversão, extremos exatos e reversão espacial
+ok 16 - malhas: limites fixos, triângulos sem inversão, extremos exatos e reversão espacial
+  ---
+  duration_ms: 1921.773684
+  type: 'test'
+  ...
+# Subtest: rastreio dos globos usa a mesma malha da pele e volta ao ponto original
+ok 17 - rastreio dos globos usa a mesma malha da pele e volta ao ponto original
+  ---
+  duration_ms: 167.681684
+  type: 'test'
+  ...
+# Subtest: preferências inválidas são descartadas e perfis respeitam escolhas manuais
+ok 18 - preferências inválidas são descartadas e perfis respeitam escolhas manuais
+  ---
+  duration_ms: 1.564629
+  type: 'test'
+  ...
+# Subtest: variantes mantêm duração, FPS e número de frames e economizam bytes
+ok 19 - variantes mantêm duração, FPS e número de frames e economizam bytes
+  ---
+  duration_ms: 3.190965
+  type: 'test'
+  ...
+# Subtest: busca sem acentos, ordenação por título e palavras múltiplas
+ok 20 - busca sem acentos, ordenação por título e palavras múltiplas
+  ---
+  duration_ms: 0.641703
+  type: 'test'
+  ...
+# Subtest: cache individual não invalida uma mídia que não mudou
+ok 21 - cache individual não invalida uma mídia que não mudou
+  ---
+  duration_ms: 20.728281
+  type: 'test'
+  ...
+# Subtest: a seleção de abas preserva o estado corporal e as condições de ativação
+ok 22 - a seleção de abas preserva o estado corporal e as condições de ativação
+  ---
+  duration_ms: 0.218728
+  type: 'test'
+  ...
+# Subtest: pacote de mídia pós-V9: 42 vídeos, 12 imagens e 21 elementos íntegros
+ok 23 - pacote de mídia pós-V9: 42 vídeos, 12 imagens e 21 elementos íntegros
+  ---
+  duration_ms: 440.007006
+  type: 'test'
+  ...
+# Subtest: manifesto de loops coincide com os oito rastreamentos e as fontes do palco
+ok 24 - manifesto de loops coincide com os oito rastreamentos e as fontes do palco
+  ---
+  duration_ms: 1.767225
+  type: 'test'
+  ...
+# Subtest: dimensões de repouso concordam nos manifestos desktop e mobile
+ok 25 - dimensões de repouso concordam nos manifestos desktop e mobile
+  ---
+  duration_ms: 0.758806
+  type: 'test'
+  ...
+# Subtest: quatro rotas internas usam a mídia inteira na faixa correta e geometria nativa
+ok 26 - quatro rotas internas usam a mídia inteira na faixa correta e geometria nativa
+  ---
+  duration_ms: 9.626614
+  type: 'test'
+  ...
+# Subtest: entrada acompanha a fase do loop sem saltar mais de três quadros; saída tem fase medida
+ok 27 - entrada acompanha a fase do loop sem saltar mais de três quadros; saída tem fase medida
+  ---
+  duration_ms: 3.309919
+  type: 'test'
+  ...
+# Subtest: redirecionamentos internos não pulam para fora da faixa válida
+ok 28 - redirecionamentos internos não pulam para fora da faixa válida
+  ---
+  duration_ms: 3.61056
+  type: 'test'
+  ...
+# Subtest: controlador mantém a intenção mais recente, incluindo reversão durante entrada e clipe
+ok 29 - controlador mantém a intenção mais recente, incluindo reversão durante entrada e clipe
+  ---
+  duration_ms: 47.183222
+  type: 'test'
+  ...
+# Subtest: 8 x 8 estados: autoridade do site, destino intermediário da Rupture Sobrecarga e estados faciais
+ok 30 - 8 x 8 estados: autoridade do site, destino intermediário da Rupture Sobrecarga e estados faciais
+  ---
+  duration_ms: 14.672936
+  type: 'test'
+  ...
+# Subtest: mobile troca direta sem percurso e conserva correspondência facial
+ok 31 - mobile troca direta sem percurso e conserva correspondência facial
+  ---
+  duration_ms: 0.593454
+  type: 'test'
+  ...
+# Subtest: rolagem desktop: preserva painel que já cabe, aproxima os longos e respeita o limite superior
+ok 32 - rolagem desktop: preserva painel que já cabe, aproxima os longos e respeita o limite superior
+  ---
+  duration_ms: 0.245077
+  type: 'test'
+  ...
+# Subtest: arquivos de execução modular, CSS mobile e entrada condicional presentes
+ok 33 - arquivos de execução modular, CSS mobile e entrada condicional presentes
+  ---
+  duration_ms: 1.762259
+  type: 'test'
+  ...
+# Subtest: prioridades desktop
+ok 34 - prioridades desktop
+  ---
+  duration_ms: 1.88277
+  type: 'test'
+  ...
+# Subtest: prioridades mobile
+ok 35 - prioridades mobile
+  ---
+  duration_ms: 0.193573
+  type: 'test'
+  ...
+# Subtest: revisão depende dos bytes e do worker
+ok 36 - revisão depende dos bytes e do worker
+  ---
+  duration_ms: 2.9344
+  type: 'test'
+  ...
+# Subtest: proteção sem alterar atributos ou texto
+ok 37 - proteção sem alterar atributos ou texto
+  ---
+  duration_ms: 0.596985
+  type: 'test'
+  ...
+# Subtest: chave única, escopo de GitHub Pages e exclusão do HTML
+ok 38 - chave única, escopo de GitHub Pages e exclusão do HTML
+  ---
+  duration_ms: 0.37938
+  type: 'test'
+  ...
+# Subtest: respostas Range: 206 normal, sufixo, 416 inválido
+ok 39 - respostas Range: 206 normal, sufixo, 416 inválido
+  ---
+  duration_ms: 5.985729
+  type: 'test'
+  ...
+# Subtest: geometria comum, cobertura integral e simetria espacial dos reversos
+ok 40 - geometria comum, cobertura integral e simetria espacial dos reversos
+  ---
+  duration_ms: 8.068803
+  type: 'test'
+  ...
+# Subtest: longa reprodução normal, inclusive volta do loop, nunca dispara recuperação
+ok 41 - longa reprodução normal, inclusive volta do loop, nunca dispara recuperação
+  ---
+  duration_ms: 1.923873
+  type: 'test'
+  ...
+# Subtest: decoder congelado sem pause: tenta reprodução e só depois recarrega
+ok 42 - decoder congelado sem pause: tenta reprodução e só depois recarrega
+  ---
+  duration_ms: 1.585208
+  type: 'test'
+  ...
+# Subtest: aba oculta, troca de vídeo, busca legítima e retorno não causam falso congelamento
+ok 43 - aba oculta, troca de vídeo, busca legítima e retorno não causam falso congelamento
+  ---
+  duration_ms: 0.228901
+  type: 'test'
+  ...
+# Subtest: promessa de play que nunca termina não bloqueia para sempre
+ok 44 - promessa de play que nunca termina não bloqueia para sempre
+  ---
+  duration_ms: 13.743637
+  type: 'test'
+  ...
+# Subtest: controlador tenta novamente a entrega pendente após esgotar tentativas rápidas
+ok 45 - controlador tenta novamente a entrega pendente após esgotar tentativas rápidas
+  ---
+  duration_ms: 0.726032
+  type: 'test'
+  ...
+# Subtest: controlador recupera vídeo congelado sem mudar estado nem buscar o início
+ok 46 - controlador recupera vídeo congelado sem mudar estado nem buscar o início
+  ---
+  duration_ms: 2.004648
+  type: 'test'
+  ...
+# Subtest: preparação limitada aos vizinhos, sem decodificadores duplicados
+ok 47 - preparação limitada aos vizinhos, sem decodificadores duplicados
+  ---
+  duration_ms: 3.181735
+  type: 'test'
+  ...
+# Subtest: pedido novo não espera o carregamento obsoleto e não cancela a mídia compartilhada
+ok 48 - pedido novo não espera o carregamento obsoleto e não cancela a mídia compartilhada
+  ---
+  duration_ms: 1.498562
+  type: 'test'
+  ...
+# Subtest: controlador reaproveita a preparação, preserva os vizinhos e libera os demais
+ok 49 - controlador reaproveita a preparação, preserva os vizinhos e libera os demais
+  ---
+  duration_ms: 3.962144
+  type: 'test'
+  ...
+# Subtest: o caminho frio dos dinamismos não aguarda o download integral
+ok 50 - o caminho frio dos dinamismos não aguarda o download integral
+  ---
+  duration_ms: 0.303647
+  type: 'test'
+  ...
+# Subtest: pré-carga acompanha a rota pedida e inclui o corpo auxiliar da Rupture
+ok 51 - pré-carga acompanha a rota pedida e inclui o corpo auxiliar da Rupture
+  ---
+  duration_ms: 2.348884
+  type: 'test'
+  ...
+# Subtest: busca de quadro compartilhada e substituída: evento antigo não entrega quadro incorreto
+ok 52 - busca de quadro compartilhada e substituída: evento antigo não entrega quadro incorreto
+  ---
+  duration_ms: 1.034579
+  type: 'test'
+  ...
+# Subtest: preparação dos efeitos solicitados compartilha uma única operação e permite nova tentativa
+ok 53 - preparação dos efeitos solicitados compartilha uma única operação e permite nova tentativa
+  ---
+  duration_ms: 1.096107
+  type: 'test'
+  ...
+# Subtest: durante a sobreposição intermediária prepara somente um próximo vídeo sem tocar ou buscar
+ok 54 - durante a sobreposição intermediária prepara somente um próximo vídeo sem tocar ou buscar
+  ---
+  duration_ms: 8.822753
+  type: 'test'
+  ...
+# Subtest: Sobrecarga convencional: destino especulativo precede o intermediário, sem exceder orçamento
+ok 55 - Sobrecarga convencional: destino especulativo precede o intermediário, sem exceder orçamento
+  ---
+  duration_ms: 2.562032
+  type: 'test'
+  ...
+# Subtest: integração das rotas: 56 pedidos, intermediários e caminhos inversos válidos
+ok 56 - integração das rotas: 56 pedidos, intermediários e caminhos inversos válidos
+  ---
+  duration_ms: 4.089343
+  type: 'test'
+  ...
+# Subtest: enquadramento de repouso e extremos da composição usam a mesma geometria nativa em todos os quadros
+ok 57 - enquadramento de repouso e extremos da composição usam a mesma geometria nativa em todos os quadros
+  ---
+  duration_ms: 10.107248
+  type: 'test'
+  ...
+# Subtest: mapas separados de Sobrecarga preservam exatamente a geometria aprovada
+ok 58 - mapas separados de Sobrecarga preservam exatamente a geometria aprovada
+  ---
+  duration_ms: 574.629174
+  type: 'test'
+  ...
+# Subtest: carga real da Sobrecarga solicita somente a família e a geometria necessárias
+ok 59 - carga real da Sobrecarga solicita somente a família e a geometria necessárias
+  ---
+  duration_ms: 2187.074716
+  type: 'test'
+  ...
+# Subtest: Rupture: malha de emenda com máscara completa, todos os pares mapeados, limites e extremos exatos
+ok 60 - Rupture: malha de emenda com máscara completa, todos os pares mapeados, limites e extremos exatos
+  ---
+  duration_ms: 692.122798
+  type: 'test'
+  ...
+# Subtest: campo composto inclui a máscara nos 460 quadros e confere com a versão revisada
+ok 61 - campo composto inclui a máscara nos 460 quadros e confere com a versão revisada
+  ---
+  duration_ms: 684.482907
+  type: 'test'
+  ...
+# Subtest: mídias aprovadas e campos da terceira rodada correspondem aos hashes acumulados
+ok 62 - mídias aprovadas e campos da terceira rodada correspondem aos hashes acumulados
+  ---
+  duration_ms: 550.709028
+  type: 'test'
+  ...
+# Subtest: cronologia aprovada: selos antes das marcas, máscara completa antes da revelação facial, globos extintos antes da emenda
+ok 63 - cronologia aprovada: selos antes das marcas, máscara completa antes da revelação facial, globos extintos antes da emenda
+  ---
+  duration_ms: 1.761463
+  type: 'test'
+  ...
+# Subtest: fronte de marcas começa fora da textura e termina sem degrau; reverso reusa a mesma função
+ok 64 - fronte de marcas começa fora da textura e termina sem degrau; reverso reusa a mesma função
+  ---
+  duration_ms: 77.319557
+  type: 'test'
+  ...
+# Subtest: pintor real: proteção usa olhos rastreados, máscara precede globos, emenda sem mudança residual nos extremos
+ok 65 - pintor real: proteção usa olhos rastreados, máscara precede globos, emenda sem mudança residual nos extremos
+  ---
+  duration_ms: 6.120856
+  type: 'test'
+  ...
+# Subtest: campos assinados: integridade e correspondência com os 2955 quadros
+ok 66 - campos assinados: integridade e correspondência com os 2955 quadros
+  ---
+  duration_ms: 318.120091
+  type: 'test'
+  ...
+# Subtest: campos não aceitam quadros de outro ciclo ou índices inválidos
+ok 67 - campos não aceitam quadros de outro ciclo ou índices inválidos
+  ---
+  duration_ms: 6.3421
+  type: 'test'
+  ...
+# Subtest: descompressão e reutilização da mesma promessa de pré-carregamento
+ok 68 - descompressão e reutilização da mesma promessa de pré-carregamento
+  ---
+  duration_ms: 121.598587
+  type: 'test'
+  ...
+# Subtest: estados Rupture sincronizados preservam a geometria e os extremos
+ok 69 - estados Rupture sincronizados preservam a geometria e os extremos
+  ---
+  duration_ms: 0.657236
+  type: 'test'
+  ...
+# Subtest: preferência antiga de movimento não desativa demonstrações novas; redução do SO preserva efeitos funcionais
+ok 70 - preferência antiga de movimento não desativa demonstrações novas; redução do SO preserva efeitos funcionais
+  ---
+  duration_ms: 6.989064
+  type: 'test'
+  ...
+# Subtest: rolagem proporcional: painel curto avança só o necessário e longo conserva cabeçalho
+ok 71 - rolagem proporcional: painel curto avança só o necessário e longo conserva cabeçalho
+  ---
+  duration_ms: 0.369064
+  type: 'test'
+  ...
+# Subtest: splash nunca depende do quadro WebGL; visita rápida não exibe e lenta exibe
+ok 72 - splash nunca depende do quadro WebGL; visita rápida não exibe e lenta exibe
+  ---
+  duration_ms: 2.737386
+  type: 'test'
+  ...
+# Subtest: recuperação dos quadros e abertura de todos os grupos estão conectadas aos controladores
+ok 73 - recuperação dos quadros e abertura de todos os grupos estão conectadas aos controladores
+  ---
+  duration_ms: 1.450078
+  type: 'test'
+  ...
+# Subtest: reserva autônoma: relógio 40% mais rápido em 30/60/120/144 Hz
+ok 74 - reserva autônoma: relógio 40% mais rápido em 30/60/120/144 Hz
+  ---
+  duration_ms: 1.210937
+  type: 'test'
+  ...
+# Subtest: cartões sem mínimo global e mesmo enquadramento de imagem e vídeo
+ok 75 - cartões sem mínimo global e mesmo enquadramento de imagem e vídeo
+  ---
+  duration_ms: 0.99885
+  type: 'test'
+  ...
+# Subtest: uma única superfície visível, resolução estável e propriedade atômica
+ok 76 - uma única superfície visível, resolução estável e propriedade atômica
+  ---
+  duration_ms: 2.107822
+  type: 'test'
+  ...
+# Subtest: troca real entre renderizador convencional e pintor: mantém quadro até decodificação
+ok 77 - troca real entre renderizador convencional e pintor: mantém quadro até decodificação
+  ---
+  duration_ms: 1.878491
+  type: 'test'
+  ...
+# Subtest: mistura convencional espera todas as camadas e usa o mesmo retângulo 9:16
+ok 78 - mistura convencional espera todas as camadas e usa o mesmo retângulo 9:16
+  ---
+  duration_ms: 0.670498
+  type: 'test'
+  ...
+# Subtest: renderizador recupera callback de vídeo perdido sem trocar o quadro por fundo branco
+ok 79 - renderizador recupera callback de vídeo perdido sem trocar o quadro por fundo branco
+  ---
+  duration_ms: 0.539807
+  type: 'test'
+  ...
+1..79
+# tests 79
+# suites 0
+# pass 79
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3885.989635
+
+82 caminhos estáticos de mídia encontrados.
+24 clipes: dimensões, duração, FPS e contagem de frames verificadas.

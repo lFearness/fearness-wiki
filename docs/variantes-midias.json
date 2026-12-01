@@ -410,8 +410,8 @@
       "duration": "1.383333",
       "nb_frames": "83"
     },
-    "originalBytes": 1430468,
-    "optimizedBytes": 465792
+    "originalBytes": 872753,
+    "optimizedBytes": 191664
   },
   "olhos-normal-sobrecarga.mp4": {
     "source": {
@@ -428,8 +428,8 @@
       "duration": "1.500000",
       "nb_frames": "90"
     },
-    "originalBytes": 1759912,
-    "optimizedBytes": 533145
+    "originalBytes": 1069509,
+    "optimizedBytes": 232946
   },
   "olhos-reserva-normal.mp4": {
     "source": {
@@ -446,8 +446,8 @@
       "duration": "1.383333",
       "nb_frames": "83"
     },
-    "originalBytes": 1641683,
-    "optimizedBytes": 466200
+    "originalBytes": 892343,
+    "optimizedBytes": 194903
   },
   "olhos-reserva-sobrecarga.mp4": {
     "source": {
@@ -464,8 +464,8 @@
       "duration": "1.383333",
       "nb_frames": "83"
     },
-    "originalBytes": 1217266,
-    "optimizedBytes": 362352
+    "originalBytes": 626798,
+    "optimizedBytes": 119101
   },
   "olhos-sobrecarga-normal.mp4": {
     "source": {
@@ -482,8 +482,8 @@
       "duration": "1.500000",
       "nb_frames": "90"
     },
-    "originalBytes": 1957278,
-    "optimizedBytes": 528046
+    "originalBytes": 1084753,
+    "optimizedBytes": 232606
   },
   "olhos-sobrecarga-reserva.mp4": {
     "source": {
@@ -500,8 +500,8 @@
       "duration": "1.383333",
       "nb_frames": "83"
     },
-    "originalBytes": 1325994,
-    "optimizedBytes": 363883
+    "originalBytes": 634364,
+    "optimizedBytes": 119797
   },
   "rupture-normal-estado-sobrecarga.mp4": {
     "source": {
@@ -590,8 +590,8 @@
       "duration": "1.500000",
       "nb_frames": "90"
     },
-    "originalBytes": 937351,
-    "optimizedBytes": 399489
+    "originalBytes": 536234,
+    "optimizedBytes": 197129
   },
   "selo-direto-rupture.mp4": {
     "source": {
@@ -608,8 +608,8 @@
       "duration": "1.500000",
       "nb_frames": "90"
     },
-    "originalBytes": 827905,
-    "optimizedBytes": 389810
+    "originalBytes": 531829,
+    "optimizedBytes": 197204
   },
   "selo-rupture-inverso.mp4": {
     "source": {
@@ -626,8 +626,8 @@
       "duration": "1.200000",
       "nb_frames": "72"
     },
-    "originalBytes": 524048,
-    "optimizedBytes": 224493
+    "originalBytes": 296432,
+    "optimizedBytes": 92076
   },
   "selo-rupture.mp4": {
     "source": {
@@ -644,8 +644,8 @@
       "duration": "1.200000",
       "nb_frames": "72"
     },
-    "originalBytes": 504094,
-    "optimizedBytes": 227654
+    "originalBytes": 298405,
+    "optimizedBytes": 95232
   },
   "selo-sem-selo-inverso.mp4": {
     "source": {
@@ -662,8 +662,8 @@
       "duration": "1.200000",
       "nb_frames": "72"
     },
-    "originalBytes": 745657,
-    "optimizedBytes": 312289
+    "originalBytes": 451906,
+    "optimizedBytes": 162059
   },
   "selo-sem-selo.mp4": {
     "source": {
@@ -680,8 +680,8 @@
       "duration": "1.200000",
       "nb_frames": "72"
     },
-    "originalBytes": 685895,
-    "optimizedBytes": 309339
+    "originalBytes": 430345,
+    "optimizedBytes": 158732
   },
   "zoom-rosto-frente.mp4": {
     "source": {

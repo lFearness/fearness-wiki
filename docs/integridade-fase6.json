@@ -73,16 +73,16 @@
       "sha256": "f7c158a4fdebddb04090644537a08ca23f333f58e38dc8d701d7e2f0963856d7"
     },
     "public/assets/img/olhos-normal.webp": {
-      "bytes": 340660,
-      "sha256": "e9d0652fdfca03777e2f374f1ac03cadeed3b4a7fcb182e4dfbff296c66ce216"
+      "bytes": 329456,
+      "sha256": "579b6b238b6468b939364c9890443d6512ef2e67e1a91ba1d8d0cd84b446eaf8"
     },
     "public/assets/img/olhos-reserva.webp": {
-      "bytes": 385308,
-      "sha256": "4037249a64b9dd3c7a55cd7cfc23c9ce2e97dfb3fbfd76debb480286ea750e23"
+      "bytes": 377416,
+      "sha256": "9c6e97c5b82e978f6c9a88c2d0adf27eb2638f2f860c64118016b2989d9f781e"
     },
     "public/assets/img/olhos-sobrecarga.webp": {
-      "bytes": 375620,
-      "sha256": "55564e9d470a937b2dad5ac31065aede4350d1ca696e308843540c9a34e3a35f"
+      "bytes": 359922,
+      "sha256": "ffad4311fbed43ee6090d752ef0922f3e07a1f79d9d5850f1923d88eaf44888c"
     },
     "public/assets/img/poster-corpo-rupture-estado-reserva.webp": {
       "bytes": 914650,
@@ -97,16 +97,16 @@
       "sha256": "6d2d04419417046e8b3983d96c8810d9b4cad96e0e84aeccbf297384c14a72b3"
     },
     "public/assets/img/selo-removido.webp": {
-      "bytes": 162714,
-      "sha256": "9dc9054e3cccd1b7846c9dc779b6d738087a2e5dffc01dd6057357d2c7a21cab"
+      "bytes": 157280,
+      "sha256": "caf533ee88fa741cdd2c6dff3979f2bd55b54d037353884a9c030d236695fb77"
     },
     "public/assets/img/selo-rupture.webp": {
-      "bytes": 104406,
-      "sha256": "3773c23927e6ad1c70603511c1bc1ce8b4ec1621b82cb66942bbe66cbd89267c"
+      "bytes": 114436,
+      "sha256": "c26249247afb8869f7579f7199ddde2980c6dfe728172b08fdd96dbc13f3fb2a"
     },
     "public/assets/img/selo.webp": {
-      "bytes": 123654,
-      "sha256": "6c65939fe0d27417a3946ec539e2e6e37c6d8bea48ba0eed46e714c264a18306"
+      "bytes": 117290,
+      "sha256": "e048b8dc0c8e27e4867f0a613982138e6fdd5ef98e07a57b6d5b9332100a8596"
     },
     "public/assets/video/corpo-rupture-estado-reserva.mp4": {
       "bytes": 4296856,
@@ -157,52 +157,52 @@
       "sha256": "760c9fd8702b7ef284023ee3ddf4823e9c4b96b1fdaea7ad15a05b984e1265d5"
     },
     "public/assets/video/leve/olhos-normal-reserva.mp4": {
-      "bytes": 465792,
-      "sha256": "6c1075409b6c96e3f9e40f1d9504cd2b383908481653d04495e8ad0dc25c9969"
+      "bytes": 191664,
+      "sha256": "f719577f64fe5fc7ef8006813f747cfeda555509db86cc1f270522c0102a1ba5"
     },
     "public/assets/video/leve/olhos-normal-sobrecarga.mp4": {
-      "bytes": 533145,
-      "sha256": "a2f30e2f9c151507765cde711518d47853ccb0daa53afa34c2ebefa47ac4f475"
+      "bytes": 232946,
+      "sha256": "dd0f9f18c10c9d746d465a9df5a1549582e63bdf4cb113e616a05e54cd48125d"
     },
     "public/assets/video/leve/olhos-reserva-normal.mp4": {
-      "bytes": 466200,
-      "sha256": "3693f8b6d929432ab1526b13c5d0bec7418bbc26ce373e150500a4b6f1cb6589"
+      "bytes": 194903,
+      "sha256": "90719f4c7d4430bf0ee05280d4ba82afe807ab8656bfecee726f4eef38892c35"
     },
     "public/assets/video/leve/olhos-reserva-sobrecarga.mp4": {
-      "bytes": 362352,
-      "sha256": "76fa3d34b0b936a666b0aa9054bd9fe7a11cfb205776a6e94da9362ccd3e85a3"
+      "bytes": 119101,
+      "sha256": "6f86f3c75f6130bce63adb4e12207aa06e5d56afc9913b646ec41254ddf8af7f"
     },
     "public/assets/video/leve/olhos-sobrecarga-normal.mp4": {
-      "bytes": 528046,
-      "sha256": "fcb3f100f3bc2ab9f22f612d03c2e07797eec3558c0bfa5991cdacb45d87923e"
+      "bytes": 232606,
+      "sha256": "bd8c5274baf4ac532df05b22ff952a392fde83b58139c78869e6b2e2f71c5efa"
     },
     "public/assets/video/leve/olhos-sobrecarga-reserva.mp4": {
-      "bytes": 363883,
-      "sha256": "1d63edfb9a24c155a5d23dde0fae5e09f8d9fcc85857ae817ea7d72df01db33a"
+      "bytes": 119797,
+      "sha256": "5024df72414f54d2931238a651e05639f0fe45206c9b2e2244d76c54f704673f"
     },
     "public/assets/video/leve/selo-direto-rupture-inverso.mp4": {
-      "bytes": 399489,
-      "sha256": "a36e0fc310da8d2b649dbbc885fe967985fff67c17b3276a700a045832e20b55"
+      "bytes": 197129,
+      "sha256": "de685b9e858e0d423bc0af34205d7220c7f7bb994a08e9dfc548fbed20097448"
     },
     "public/assets/video/leve/selo-direto-rupture.mp4": {
-      "bytes": 389810,
-      "sha256": "20bd7ab1c723807c69f00140cfdaedf4a9e20b595a74bb8ca4c25672c63f4c8e"
+      "bytes": 197204,
+      "sha256": "995b3dbf9d2d6e84397eb064214e7961595a5a827e9c9819a97b182e96ca594d"
     },
     "public/assets/video/leve/selo-rupture-inverso.mp4": {
-      "bytes": 224493,
-      "sha256": "d735001324c2244b4c91cc0d96dfb4559256054c48dc6da3c75a453f75c5fc01"
+      "bytes": 92076,
+      "sha256": "55527d19b5aacdae4ed6a78dd9e704025ca0b48054c2d25b86415ea8e6fc568d"
     },
     "public/assets/video/leve/selo-rupture.mp4": {
-      "bytes": 227654,
-      "sha256": "a7b4bc332b52adc246babc487a89cab28daa8d97d05e33ed301e64f7a86ba074"
+      "bytes": 95232,
+      "sha256": "d2d7943f1e0b685d092246a124476b8cb531e7b6c2470c61c552155e99c78384"
     },
     "public/assets/video/leve/selo-sem-selo-inverso.mp4": {
-      "bytes": 312289,
-      "sha256": "697cf4524f3ac214d8a5a8c7293be92a459ac94cd194031b5e0dc2cd69ba536d"
+      "bytes": 162059,
+      "sha256": "7cc17c77e8718855642571168d232f8a870edc94b5ade7561d4e51076547ec02"
     },
     "public/assets/video/leve/selo-sem-selo.mp4": {
-      "bytes": 309339,
-      "sha256": "9c885f050bb99e41f3193412f77789e48eb4e584a83ac9772dd69d068dd28d2b"
+      "bytes": 158732,
+      "sha256": "d02f066f2ea166cd3a4d4ca2de8f8784dfc669b3cdb65175890092afeb8fba8b"
     },
     "public/assets/video/mascara-normal-reserva.mp4": {
       "bytes": 1999064,
@@ -229,52 +229,52 @@
       "sha256": "908fca65239b42968cd7d9e30eaaca39dfcf89840720f6dca455788c960dc940"
     },
     "public/assets/video/olhos-normal-reserva.mp4": {
-      "bytes": 1430468,
-      "sha256": "b942fa2de2d7d866f4c65037ff426c8e0bb02267707f2ee7d7d999a1950538a5"
+      "bytes": 872753,
+      "sha256": "895b17aa4868663fbf899cac5a2e7b06000dc92b77a69d4e1dbbcbd97fc6face"
     },
     "public/assets/video/olhos-normal-sobrecarga.mp4": {
-      "bytes": 1759912,
-      "sha256": "87ede434ffc7bfe613d3fc39df2d91cd80e42baa2d1005e8ac8e22fa9ccaa1fc"
+      "bytes": 1069509,
+      "sha256": "4ef3cb601ab34896c96bc3c9ca83f64b4c57e4fb2bae3375cf70197b5e977abf"
     },
     "public/assets/video/olhos-reserva-normal.mp4": {
-      "bytes": 1641683,
-      "sha256": "155e17f5896c14303aa61efb7826b4131e7eefe1d0abcfc7e24579622e0ac669"
+      "bytes": 892343,
+      "sha256": "3a9fe749a1acb1c4c7ba2330585e97ebff8cac216cba7c47b3b1b1d08673cc20"
     },
     "public/assets/video/olhos-reserva-sobrecarga.mp4": {
-      "bytes": 1217266,
-      "sha256": "3bdee37cd1b299a5c1b23a34ab528c54799515ad3e447aa773673a02248d2f6e"
+      "bytes": 626798,
+      "sha256": "22adfdf9b8c1efa64670025e850f366d9ca645c3936b646321b280dae90f8d96"
     },
     "public/assets/video/olhos-sobrecarga-normal.mp4": {
-      "bytes": 1957278,
-      "sha256": "c72a2062aa402ae291c5223a7b90987ca548cb833a133c6ddd03bb035cce91ad"
+      "bytes": 1084753,
+      "sha256": "3baafc455e781e1b952dee83c5ec1d2afdb968b70b5d704648980d3b08dd7748"
     },
     "public/assets/video/olhos-sobrecarga-reserva.mp4": {
-      "bytes": 1325994,
-      "sha256": "8f7d17d32e4457c5f4a8499512bc2fdf7e2bbb838ade0a289523234557af6aea"
+      "bytes": 634364,
+      "sha256": "7692c3687dd731b9a1092017a3665f6272bbd0403ba233d78188033b929ebe30"
     },
     "public/assets/video/selo-direto-rupture-inverso.mp4": {
-      "bytes": 937351,
-      "sha256": "93dbbd9f31c1249856ad022e3e36f4d8453e3c4503022d17dc001ab98025bc5b"
+      "bytes": 536234,
+      "sha256": "e093d60cac76d3bf1f0a0c25d84b7128ec90afb7db7960c9fdfaf012d2454822"
     },
     "public/assets/video/selo-direto-rupture.mp4": {
-      "bytes": 827905,
-      "sha256": "af80bb6889dc0e4970e6cc91a854ecdfd3da723e3339af1f807f746cd1a6e37e"
+      "bytes": 531829,
+      "sha256": "c5308ca89e3ffe7f277b3f86bdb23d7180e74ee59134b967f792e29b21e341a5"
     },
     "public/assets/video/selo-rupture-inverso.mp4": {
-      "bytes": 524048,
-      "sha256": "7c355d4b9e233319cf26ed18fe4c1274efc74fe9f5655daf3040cf085b9d42ed"
+      "bytes": 296432,
+      "sha256": "a7eac4e46edd88933a65825d9c2971fa4c0ed5ec0176108c14604dbb15ef9575"
     },
     "public/assets/video/selo-rupture.mp4": {
-      "bytes": 504094,
-      "sha256": "501ea1090e8ff4c8a06764cab8fd1dea27d094cf5fcb5103a42582c57054ac42"
+      "bytes": 298405,
+      "sha256": "3bd6cce9cd6e5c90022188a1bbaf58d3669bac783c373d3acafefb5edd3b1caf"
     },
     "public/assets/video/selo-sem-selo-inverso.mp4": {
-      "bytes": 745657,
-      "sha256": "95b18eb4db7875ce06145970e0fdc3af6c098cafacdf65bcdc3080d5418b53cb"
+      "bytes": 451906,
+      "sha256": "7897ce91cfff423ce490efcbe45f4ecf8e9adb17cd857c47651150a521b550db"
     },
     "public/assets/video/selo-sem-selo.mp4": {
-      "bytes": 685895,
-      "sha256": "e58dbab56ef194a45567f7b64f9b8d882cca289f2d24a9c4864420d29e2db892"
+      "bytes": 430345,
+      "sha256": "32e0c0b3122bef38214844f3c3452950d9ddca10262775d466583bef2d90896a"
     },
     "public/assets/elements/eyes.json": {
       "bytes": 111758,
@@ -360,5 +360,6 @@
       "bytes": 7961861,
       "sha256": "07da97af22c74d89105c301697db2c6cc96f2b368888d77378451749c0a72551"
     }
-  }
+  },
+  "revisedFor": "15.2: olhos convencionais e selos; demais hashes preservados"
 }
