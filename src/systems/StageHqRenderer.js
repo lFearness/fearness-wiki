@@ -8,11 +8,11 @@ const identity=f=>f.sx===1&&f.sy===1&&f.dx===0&&f.dy===0;
 // good frame across seeks, errors, ownership changes and layout changes.
 export function createStageHqRenderer(frame,videos,surface){
  if(!surface?.available){const update=v=>applyNativeFraming(v,Number(v.dataset.k));const handlers=videos.map(v=>{const fn=()=>update(v);for(const e of ['timeupdate','seeked','loadeddata'])v.addEventListener(e,fn);fn();return [v,fn]});return ()=>handlers.forEach(([v,fn])=>['timeupdate','seeked','loadeddata'].forEach(e=>v.removeEventListener(e,fn)))}
- let raf=0,dead=false,buffer=null,ctx=null,frameTimes=new WeakMap();const pending=new Map(),listeners=new AbortController();
+ let raf=0,rafAt=0,dead=false,buffer=null,ctx=null,frameTimes=new WeakMap();const pending=new Map(),armedAt=new WeakMap(),listeners=new AbortController();
  const visible=()=>videos.filter(v=>v.classList.contains('is-visible')&&Number(v.style.opacity)>0).sort((a,b)=>Number(a.style.zIndex)-Number(b.style.zIndex));
- function wake(){if(!raf&&!dead&&!document.hidden)raf=requestAnimationFrame(render)}
+ function wake(){if(!raf&&!dead&&!document.hidden){rafAt=performance.now();raf=requestAnimationFrame(render)}}
  function cancel(){for(const [v,h] of pending)v.cancelVideoFrameCallback?.(h);pending.clear()}
- function arm(v){if(pending.has(v)||!v.requestVideoFrameCallback||v.paused||v.ended)return;pending.set(v,v.requestVideoFrameCallback((_,meta)=>{pending.delete(v);frameTimes.set(v,meta.mediaTime);wake()}))}
+ function arm(v){if(pending.has(v)||!v.requestVideoFrameCallback||v.paused||v.ended)return;armedAt.set(v,performance.now());const h=v.requestVideoFrameCallback((_,meta)=>{if(pending.get(v)!==h)return;pending.delete(v);frameTimes.set(v,meta.mediaTime);wake()});pending.set(v,h)}
  function render(){raf=0;if(dead||document.hidden)return;if(surface.owner!=='base'){cancel();return}
   let layers=visible();if(!layers.length)return;
   // Opaque top layer completely occludes older layers; do not wait for a cleared source.
@@ -38,7 +38,11 @@ export function createStageHqRenderer(frame,videos,surface){
  const unsub=surface.onRelease(()=>{frameTimes=new WeakMap();wake()});
  const mo=new MutationObserver(wake);
  for(const v of videos){mo.observe(v,{attributes:true,attributeFilter:['class','style']});for(const e of ['loadeddata','playing','seeked','pause','ended'])v.addEventListener(e,()=>{if(e==='seeked'||e==='loadeddata')frameTimes.delete(v);wake()},{signal:listeners.signal})}
- const vis=()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;cancel()}else{frameTimes=new WeakMap();wake()}};
+ const vis=()=>{cancelAnimationFrame(raf);raf=0;cancel();frameTimes=new WeakMap();if(!document.hidden)wake()};
+ // A lost video-frame callback is not evidence that the media stopped. Rearm
+ // only stale callbacks, copy the latest decoded frame, never reload the video.
+ const watchdog=setInterval(()=>{if(dead||document.hidden||surface.owner!=='base')return;let stale=false;for(const v of visible()){if(v.paused||v.ended)continue;if(!pending.has(v)||performance.now()-(armedAt.get(v)??0)>1500){if(pending.has(v))v.cancelVideoFrameCallback?.(pending.get(v));pending.delete(v);frameTimes.delete(v);stale=true;}}if(stale){if(raf&&performance.now()-rafAt>1500){cancelAnimationFrame(raf);raf=0;}wake()}},1000);
+ globalThis.window?.addEventListener('pageshow',vis,{signal:listeners.signal});document.addEventListener('resume',vis,{signal:listeners.signal});
  document.addEventListener(SETTINGS_EVENT,wake,{signal:listeners.signal});document.addEventListener('visibilitychange',vis,{signal:listeners.signal});wake();
- return()=>{dead=true;cancelAnimationFrame(raf);cancel();unsub();mo.disconnect();listeners.abort();if(buffer){buffer.width=1;buffer.height=1;}};
+ return()=>{dead=true;clearInterval(watchdog);cancelAnimationFrame(raf);cancel();unsub();mo.disconnect();listeners.abort();if(buffer){buffer.width=1;buffer.height=1;}};
 }

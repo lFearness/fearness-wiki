@@ -1,3 +1,4 @@
+import {playbackHealth,boundedPlay} from './playbackHealth.js';
 import {SETTINGS_EVENT} from './preferences.js';
 // Controlador de transições interrompíveis (olhos, máscara e selo).
 // "Estado solicitado" (desired) e "quadro visível" são independentes: as setas e
@@ -36,10 +37,10 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
   const paths = Object.fromEntries(KEYS.map((k, i) => [k, [...urls, ...combinedUrls[family]][i]]));
   let desired = initial, settled = initial, current = null, cover = null, revision = 0, quick = false;
   let requestAt=null;let releaseTimer = 0, warmTimer = 0, stopNotice = null, preparingKey = null;
-  const pool = new Map();
+  const pool = new Map(),health=playbackHealth();let dead=false,healthPending=false;
   frame.style.position = 'relative'; im.style.transition = 'none';
 
-  const valid = t => t === revision && d.isActive(root);
+  const valid = t => !dead && t === revision && d.isActive(root);
   const displayNotice = () => { if (!stopNotice) stopNotice = loader.waitNotice(noticeRoot, 'Preparando transição…'); };
   const clearNotice = () => { if (stopNotice) { stopNotice(); stopNotice = null; } };
   const prime = n => { if (im.getAttribute('src') !== images[n]) { im.loading = 'eager'; im.src = images[n]; } };
@@ -94,7 +95,7 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
   function resume(record, fast = false) {
     if (current !== record) return;
     record.v.playbackRate = normalRate(record.k) * (fast ? 1.8 : 1); record.v.defaultPlaybackRate = record.v.playbackRate;
-    record.v.play().catch(() => { if (current === record && d.isActive(root)) fallback(revision); });
+    boundedPlay(record.v).catch(() => { if (current === record && d.isActive(root)) fallback(revision); });
   }
 
   // Decide, para o pedido novo, o clipe e o quadro equivalentes ao ponto em que o atual está.
@@ -148,7 +149,7 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
     loader.decodedImage(images[+k[1]]).catch(() => {});
     const reverse = k[1] + k[0]; if (d.fullWarm() || loader.hasClip(paths[reverse])) prepare(reverse).catch(() => {});
     v.playbackRate = normalRate(k) * (fast ? 1.8 : 1); v.defaultPlaybackRate = v.playbackRate;
-    try { await v.play(); } catch (e) { if (valid(t) && current === record) throw e; }
+    try { await boundedPlay(v); } catch (e) { if (valid(t) && current === record) throw e; }
     if (!valid(t)) return;
     if (v.ended && current === record) ended(record); else scheduleWarm();
   }
@@ -232,10 +233,17 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
   const onVis = () => { if (document.hidden) deactivate(); else if (d.isActive(root)) scheduleWarm(); };
   let previousMotion=d.motion();const onPrefs=()=>{const m=d.motion();if(!m&&previousMotion)deactivate();else if(m&&!previousMotion)refresh();previousMotion=m;};document.addEventListener(SETTINGS_EVENT,onPrefs);document.addEventListener('visibilitychange', onVis);prime(initial);scheduleWarm();
 
+  const watch=setInterval(()=>{
+    if(dead||healthPending)return;
+    const record=current,action=health.check(record?.v,performance.now(),!!record&&d.isActive(root)&&d.motion());
+    if(!action)return;if(record.v.ended){ended(record);return;}
+    if(action==='reload'){fallback(revision);return;}
+    healthPending=true;record.v.pause();boundedPlay(record.v).catch(()=>{}).finally(()=>{healthPending=false;});
+  },1000);
   return {
     request, refresh,
     get target() { return desired; },
     get settled() { return settled; },
-    destroy() { ++revision; clearTimeout(warmTimer); clearTimeout(releaseTimer); document.removeEventListener('visibilitychange', onVis);document.removeEventListener(SETTINGS_EVENT,onPrefs); for (const [k, r] of pool) { pool.delete(k); loader.clearVideo(r.v); r.v.remove(); } }
+    destroy() { dead=true;clearInterval(watch);++revision; clearTimeout(warmTimer); clearTimeout(releaseTimer); document.removeEventListener('visibilitychange', onVis);document.removeEventListener(SETTINGS_EVENT,onPrefs); for (const [k, r] of pool) { pool.delete(k); loader.clearVideo(r.v); r.v.remove(); } }
   };
 }

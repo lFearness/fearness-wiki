@@ -10,7 +10,7 @@ export function createStageSurface(frame){
  let owner='base',dead=false,draws=0;const listeners=new Set();
  if(ctx)frame.append(canvas);
  function present(source,producer='base'){
-  if(dead||!ctx||(producer==='base'&&owner!=='base'))return false;
+  if(dead||!ctx||ctx.isContextLost?.()||(producer==='base'&&owner!=='base'))return false;
   // copy replaces the complete opaque frame, with no clear or resize between owners.
   ctx.save();try{ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='copy';ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(source,0,0,STAGE_WIDTH,STAGE_HEIGHT);}finally{ctx.restore()}
   owner=producer;canvas.classList.add('painted');canvas.dataset.frames=String(++draws);canvas.dataset.producer=owner;return true;

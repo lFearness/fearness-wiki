@@ -27,15 +27,15 @@ export class ElementTransitions {
    if(this.dead||ctl.destroyed||document.hidden||seq!==ctl.seq||v.seeking||v.readyState<2)return false;
    if(!this.surface.present(v,'elements'))return false;
    this.finish(ctl,keys,k);return true;
-  }catch(e){if(!this.dead&&!ctl.destroyed&&!document.hidden)console.warn('Recuperação de transformação pendente:',e);return false;}
+  }catch(e){if(!this.dead&&!ctl.destroyed&&!document.hidden){if(v.error)ctl.clearSource?.(v);console.warn('Recuperação de transformação pendente:',e);}return false;}
  }
  supported(ctl){return !this.dead&&this.surface?.available&&new URLSearchParams(globalThis.location?.search||'').get('transicoes')!=='legado'&&!!ctl.v[ctl.current]?.requestVideoFrameCallback&&typeof HTMLCanvasElement!=='undefined';}
- warm(current=0,canPrepare=()=>true,prepareGraphics=true){if(this.dead||globalThis.navigator?.connection?.saveData)return;const jobs=current===1?[()=>this.primePair(3,1),()=>this.primePair(5,2),()=>this.primePair(5,1)]:[2,6,7].includes(current)?[()=>this.primePair(6,7),()=>this.primePair(5,2)]:[()=>this.primePair(3,1),()=>this.primePair(5,1),()=>this.primePair(5,2)];
-  if(this.warmed)return;this.warmed=true;this.warmTimer=setTimeout(async()=>{for(const job of jobs){if(this.dead||document.hidden||!canPrepare())break;try{await job()}catch(_){}}if(prepareGraphics&&!this.dead&&!document.hidden&&canPrepare()){try{this.painter??=this.createPainter();this.painter.prepareRupture();}catch(_){}}this.warmed=false;},120);}
+ warm(current=0,canPrepare=()=>true,prepareGraphics=true){if(this.dead||globalThis.navigator?.connection?.saveData)return;const jobs=current===1?[()=>this.primePair(3,1),()=>this.primePair(5,1),()=>this.primePair(5,2)]:[2,6,7].includes(current)?[()=>this.primePair(6,7),()=>this.primePair(5,2)]:[()=>this.primePair(current===4||current===5?5:3,1),()=>this.primePair(5,2)];
+  if(this.warmed)return;this.warmed=true;this.warmTimer=setTimeout(async()=>{if(prepareGraphics&&!this.dead&&!document.hidden&&canPrepare()){try{this.painter??=this.createPainter();this.painter.prepareRupture();}catch(_){}}for(const job of jobs){if(this.dead||document.hidden||!canPrepare())break;try{await job()}catch(_){}}this.warmed=false;},120);}
  // Pair-specific warm-up shares its in-flight promise with run(). Other
  // effects are not awaited before the exact requested family is ready.
  primePair(a,b){const key=`${a}-${b}`;if(this.dead)return Promise.reject(Error('Palco encerrado'));
-  if(!this.preparedPairs.has(key)){const task=Promise.resolve().then(()=>shadowPairs.has(key)?this.loadShadow(a,b):this.loadRupture()).catch(e=>{if(this.preparedPairs.get(key)===task)this.preparedPairs.delete(key);throw e});this.preparedPairs.set(key,task);task.catch(()=>{});}
+  if(!this.preparedPairs.has(key)){const task=waitLimit(Promise.resolve().then(()=>shadowPairs.has(key)?this.loadShadow(a,b):this.loadRupture()),15000).catch(e=>{if(this.preparedPairs.get(key)===task)this.preparedPairs.delete(key);throw e});this.preparedPairs.set(key,task);task.catch(()=>{});}
   return this.preparedPairs.get(key);
  }
  async run(ctl,from,to,seq){
@@ -44,9 +44,11 @@ export class ElementTransitions {
   let data,success=false,committed=false,progress=from===a?0:1,latest=null,lastGood=null;const original=from,other=keys.filter(k=>k!==original);
   const clean=(keep)=>{for(const k of keys){const x=v[k];x.playbackRate=1;x.style.opacity=k===keep?'1':'0';x.style.zIndex=k===keep?'1':'0';x.classList.toggle('is-visible',k===keep);x.autoplay=k===keep;if(k!==keep){if(ctl.releaseMedia)ctl.releaseMedia(k);else clearVideo(x)}}this.painter?.hide();};
   const aborted=()=>this.dead||ctl.destroyed||document.hidden;
+  const timing={from,to,seq,prepareMs:null,graphicsMs:null,seekMs:0,seeks:0,firstFrameMs:null,outcome:'cancelled'},startedAt=performance.now();
+  const report=()=>{try{ctl.onElementTiming?.({...timing,totalMs:performance.now()-startedAt});}catch(_){}};
   try{
    const preparation=waitLimit(Promise.all([this.primePair(a,b),...keys.map(k=>ctl.ready(v[k],ctl.urls[k]))]),10000);
-   [data]=await (ctl.waitIntent?ctl.waitIntent(preparation,seq):preparation);
+   [data]=await (ctl.waitIntent?ctl.waitIntent(preparation,seq):preparation);timing.prepareMs=performance.now()-startedAt;
    if(aborted()||seq!==ctl.seq)return false;
    // Only the exact full-resolution 60-fps loop may be used with its tracking data.
    for(const k of keys){if(v[k].videoWidth!==1440||v[k].videoHeight!==2560||Math.abs(v[k].duration*60-counts[k])>1)throw Error('Loop não corresponde ao rastreamento: '+k);}
@@ -54,15 +56,19 @@ export class ElementTransitions {
    // Source remains playing while incoming loops seek. Predict decode latency, then correct once if needed.
    let startPlan;const key=`${original}:${other.join('-')}`;let lead=this.seekLead.get(key)??1;
    // Prepare the graphics before the final timed seek, not after it.
-   this.painter??=this.createPainter();this.painter.prepareRupture();
+   const graphicsAt=performance.now();if(this.painter?.mesh?.gl?.isContextLost?.()){this.painter.destroy();this.painter=null;}this.painter??=this.createPainter();this.painter.prepareRupture();timing.graphicsMs=performance.now()-graphicsAt;
    for(let attempt=0;attempt<2;attempt++){
     const start=frameIndex(v[original].currentTime,counts[original]),prediction=lead;const started=performance.now();
     const plan=startPlan=planLoopFrames(a,b,original,start+prediction,maps);
     const seeks=Promise.all(other.map(k=>{v[k].pause();return ctl.seek(v[k],(plan[k]+.12)/60)}));
-    await (ctl.waitIntent?ctl.waitIntent(seeks,seq):seeks);
+    await (ctl.waitIntent?ctl.waitIntent(seeks,seq):seeks);timing.seeks++;timing.seekMs+=performance.now()-started;
     if(aborted()||seq!==ctl.seq)return false;
     lead=Math.max(0,Math.min(21,Math.round((performance.now()-started)*.06)));this.seekLead.set(key,lead);
-    const now=frameIndex(v[original].currentTime,counts[original]);if(Math.abs(frameDelta(now,start+prediction,counts[original]))<=4||lead===0)break;
+    const now=frameIndex(v[original].currentTime,counts[original]);
+    // Compare the decoded destination with the map for the actual source phase.
+    // Near a plateau in the map a second expensive seek would be redundant.
+    if(shadow&&b===1){const actual=planLoopFrames(a,b,original,now,maps);if(other.every(k=>Math.abs(frameDelta(frameIndex(v[k].currentTime,counts[k]),actual[k],counts[k]))<=2)){startPlan=actual;break;}}
+    if(Math.abs(frameDelta(now,start+prediction,counts[original]))<=4||lead===0)break;
    }
    if(aborted()||seq!==ctl.seq)return false;
    this.painter.begin();
@@ -92,7 +98,7 @@ export class ElementTransitions {
        else this.painter.rupture(data,v,latest,a,next);
        if(this.surface.owner!=='elements')throw Error('Quadro não apresentado');
        p=progress=next;lastGood={...latest};paintErrors=0;
-       if(p!==(original===a?0:1)){committed=true;ctl.noteTransitionFrame?.();}
+       if(p!==(original===a?0:1)){committed=true;if(timing.firstFrameMs===null)timing.firstFrameMs=performance.now()-startedAt;ctl.noteTransitionFrame?.();}
        watch();
        if((p===0&&dir<0)||(p===1&&dir>0)){end(p===0?a:b);return;}
       }catch(e){
@@ -108,17 +114,17 @@ export class ElementTransitions {
     Promise.all(keys.map(k=>ctl.play(v[k]))).catch(e=>end(null,e));
    });
    if(result==null||aborted())throw Error("Entrega interrompida");
-   success=true;this.finish(ctl,keys,result);return true;
+   timing.outcome="complete";success=true;this.finish(ctl,keys,result);return true;
    }catch(e){
    if(committed&&!this.dead&&!ctl.destroyed){
     // Never release to the original loop or restart a legacy clip after progress.
     // Retain ownership and try to deliver the requested endpoint on recovery.
-    this.recovery={a,b,keys,progress,latest:{...lastGood}};for(const k of keys){v[k].pause();v[k].playbackRate=1;}
+    timing.outcome="recovery";this.recovery={a,b,keys,progress,latest:{...lastGood}};for(const k of keys){v[k].pause();v[k].playbackRate=1;}
     if(!document.hidden)console.warn('Transformação preservada; recuperação sem reinício:',e);
     return true;
    }
-   if(!aborted()&&seq===ctl.seq)console.warn('Preparação da composição falhou antes do progresso:',e);return false;
-  }finally{this.running=null;if(!success&&!this.recovery&&!this.dead&&!ctl.destroyed){clean(original);if(!document.hidden)ctl.play(v[original]).catch(()=>{});}else if(this.dead||ctl.destroyed)this.painter?.hide();}
+   if(!aborted()&&seq===ctl.seq)timing.outcome='fallback';if(!aborted()&&seq===ctl.seq)console.warn('Preparação da composição falhou antes do progresso:',e);return false;
+  }finally{report();this.running=null;if(!success&&!this.recovery&&!this.dead&&!ctl.destroyed){clean(original);if(!document.hidden)ctl.play(v[original]).catch(()=>{});}else if(this.dead||ctl.destroyed)this.painter?.hide();}
  }
  destroy(){this.dead=true;clearTimeout(this.warmTimer);this.running?.cancel();this.painter?.destroy();this.preparedPairs.clear();}
 }

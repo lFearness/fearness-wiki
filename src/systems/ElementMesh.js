@@ -31,14 +31,34 @@ if(hasShape>0.5&&f>0.001&&f<0.999){
  solid=mix(solid,mix(A,B,owner),conflict);
  float sd=mix(da,db,f);float coverage=smoothstep(-.8,.8,sd);
  vec3 single=mix(vec3(1.),solid,coverage);
- // Mask horns are added procedurally above y=165 in the Rupture composition.
+ // Mode 2 now supplies the complete composed silhouette, including horns.
  // Retain original fine details when two estimated contours already agree.
- float region=mode>1.5?smoothstep(.172,.205,pos.y):1.;
+ float region=1.;
  float disagreement=smoothstep(1.,4.,abs(da-db));
  float boundary=1.-smoothstep(5.,12.,abs(sd));
  float split=smoothstep(0.,2.,max(da,db))*(1.-smoothstep(-2.,0.,min(da,db)));
  float envelope=smoothstep(0.,.08,f)*(1.-smoothstep(.92,1.,f));
  color=mix(color,single,region*envelope*max(max(disagreement*boundary,split),conflict));
+}
+// Final Rupture seam: keep one set of high-frequency strokes. The slow
+// color transition may blend illumination, but never two sets of linework.
+if(mode>1.5 && f>0.001 && f<0.999){
+ vec2 px=vec2(2.5/540.,2.5/960.);
+ vec3 lowA=(texture2D(texA,a+vec2(px.x,0.)).rgb+texture2D(texA,a-vec2(px.x,0.)).rgb+texture2D(texA,a+vec2(0.,px.y)).rgb+texture2D(texA,a-vec2(0.,px.y)).rgb+2.*A)/6.;
+ vec3 lowB=(texture2D(texB,b+vec2(px.x,0.)).rgb+texture2D(texB,b-vec2(px.x,0.)).rgb+texture2D(texB,b+vec2(0.,px.y)).rgb+texture2D(texB,b-vec2(0.,px.y)).rgb+2.*B)/6.;
+ float phase=.44+.16*pos.y+.04*abs(pos.x-.5);
+ float owner=smoothstep(phase-.035,phase+.035,f);
+ vec3 detail=clamp(mix(lowA,lowB,f)+mix(A-lowA,B-lowB,owner),0.,1.);
+ // Use a coherent aligned head; the seam field includes the procedural mask.
+ // Switch the aligned head as one region, rather than blending two horns.
+ float head=(1.-smoothstep(.158,.215,pos.y))*smoothstep(.25,.33,pos.x)*(1.-smoothstep(.67,.75,pos.x));
+ float headOwner=smoothstep(.42,.48,f);
+ detail=mix(detail,mix(A,B,headOwner),head);
+ float da=(texture2D(shapeA,a).r*255.-128.)*.25,db=(texture2D(shapeB,b).r*255.-128.)*.25;
+ float interior=smoothstep(1.,5.,min(da,db));
+ float envelope=smoothstep(0.,.08,f)*(1.-smoothstep(.92,1.,f));
+ // Retain the single contour computed above outside the interior.
+ color=mix(color,detail,envelope*interior);
 }
 gl_FragColor=vec4(color,1.);}`;
 export function meshVertices(grid,da,db,geometry){const [xs,ys]=grid,cols=xs.length;const points=[];for(let j=0;j<ys.length;j++)for(let i=0;i<cols;i++){const k=j*cols+i;const x=i===cols-1?540:xs[i],y=j===ys.length-1?960:ys[j];const a=[(x+da[k][0])/540,(y+da[k][1])/960],b=[(x+db[k][0])/540,(y+db[k][1])/960];points.push([a[0]*(1-geometry)+b[0]*geometry,a[1]*(1-geometry)+b[1]*geometry,...a,...b]);}const data=[];for(let j=0;j<ys.length-1;j++)for(let i=0;i<cols-1;i++){const k=j*cols+i;for(const n of [k,k+1,k+cols,k+1,k+cols+1,k+cols])data.push(...points[n]);}return data;}

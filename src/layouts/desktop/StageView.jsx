@@ -25,7 +25,7 @@ function StageViewImpl({ controllerRef }) {
     const urls = bodyUrls;
     const surface=createStageSurface(frameRef.current);
     const elements=new ElementTransitions(frameRef.current,surface);
-    const ctl = new StageController(videos, urls, { elements, warmBudget:()=>!warmAllowed()?0:fullWarmAllowed()?3:1, motion: motionAllowed, initial:target, onBusy: b => figRef.current?.toggleAttribute('aria-busy', b),onLatency:ms=>{if(figRef.current)figRef.current.dataset.transitionLatencyMs=String(Math.round(ms))},onCurrent:n=>{setPresented(n);zoomRef.current?.setTarget(n);if(figRef.current)figRef.current.dataset.presented=n} });
+    const ctl = new StageController(videos, urls, { elements, warmBudget:()=>!warmAllowed()?0:fullWarmAllowed()?3:1, motion: motionAllowed, initial:target, onBusy: b => figRef.current?.toggleAttribute('aria-busy', b),onLatency:ms=>{if(figRef.current)figRef.current.dataset.transitionLatencyMs=String(Math.round(ms))},onElementTiming:timing=>{if(figRef.current)figRef.current.dataset.elementTiming=JSON.stringify(timing)},onCurrent:n=>{setPresented(n);zoomRef.current?.setTarget(n);if(figRef.current)figRef.current.dataset.presented=n} });
     controllerRef.current = ctl;
     const stopHq = createStageHqRenderer(frameRef.current, videos,surface);
     zoomRef.current = installStageZoom({badge:badgeRef.current,frame:frameRef.current,figure:figRef.current,controller:ctl,motion:motionAllowed});

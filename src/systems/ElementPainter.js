@@ -1,17 +1,23 @@
+import {mediaTimeout} from './MediaLoader.js';
 import {ruptureEffects,markReveal,socketReference,RUPTURE_FRAMES,SEAM_START} from './ruptureEffects.js';
 import {fieldFrame,loadSilhouettes,identityGrid,identityOffsets} from './ElementSilhouette.js';
 import {ElementMesh,meshPoint} from './ElementMesh.js';
 import {stageBuffer,STAGE_WIDTH,STAGE_HEIGHT,STAGE_LOGICAL_WIDTH as W,STAGE_LOGICAL_HEIGHT as H,STAGE_SCALE as S} from './StageSurface.js';
 const clamp=x=>Math.max(0,Math.min(1,x));export const smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 const base='assets/elements/';
-const get=async n=>{const r=await fetch(base+n,{cache:'no-cache'});if(!r.ok)throw Error('Dados de transição indisponíveis: '+n);return r.json()};
-const img=async n=>{const i=new Image();i.src=base+n;await i.decode();return i};
-let rupturePromise,sharedShadow,geometryPromise;const shadowMasks=new Map();
+const get=async n=>{const ac=new AbortController();try{return await mediaTimeout((async()=>{const r=await fetch(base+n,{cache:'no-cache',signal:ac.signal});if(!r.ok)throw Error('Dados de transição indisponíveis: '+n);return r.json()})(),12000)}finally{ac.abort()}};
+const img=async n=>{const i=new Image();i.src=base+n;await mediaTimeout(i.decode(),12000);return i};
+let rupturePromise,geometryPromise;const shadowMasks=new Map(),shadowMeshes=new Map(),shadowAtlases=new Map();
+let eyesPromise,mapsPromise;
+const eyeData=()=>eyesPromise??=(get('eyes.json').catch(e=>{eyesPromise=null;throw e}));
+const mapData=()=>mapsPromise??=(get('maps.json').catch(e=>{mapsPromise=null;throw e}));
+const shared=(cache,k,task)=>{if(!cache.has(k))cache.set(k,task().catch(e=>{cache.delete(k);throw e}));return cache.get(k);};
+const shadowGeometry=async(a,b)=>{if(a===6&&b===7)return null;const [A,B]=await Promise.all([a,b].map(k=>shared(shadowMeshes,k,()=>get(`shadow-mesh-${k}.json`))));return {grid:A.grid,mesh:{[a]:A.mesh,[b]:B.mesh}};};
 const memo=(kind,task)=>rupturePromise??=(task().catch(e=>{rupturePromise=null;throw e}));
 const geometry=()=>geometryPromise??=(get('rupture-tracks.json').catch(e=>{geometryPromise=null;throw e}));
 const getMask=k=>{if(!shadowMasks.has(k))shadowMasks.set(k,get('m'+k+'.json').catch(e=>{shadowMasks.delete(k);throw e}));return shadowMasks.get(k)};
-export const loadShadow=async(a,b)=>{const shared=sharedShadow??=(Promise.all([get('eyes.json'),get('maps.json'),img('flames-normal.png'),img('flames-rupture.png')]).catch(e=>{sharedShadow=null;throw e}));const [[eyes,maps,normal,rupture],ma,mb,track,fields]=await Promise.all([shared,getMask(a),getMask(b),geometry(),loadSilhouettes([a,b])]);return {eyes,maps,normal,rupture,track,fields,masks:{[a]:ma,[b]:mb}}};
-export const loadRupture=()=>memo('rupture',async()=>{const [track,meta,eyes,support,fields,...images]=await Promise.all([geometry(),get('rupture-elements.json'),get('eyes.json'),get('mark-support.json'),loadSilhouettes([1,5,2]),...['left','right','chest','neck'].map(n=>img('mark-'+n+'.webp')),...[0,1,2,3,4].map(n=>img('mask-'+n+'.webp'))]);return {track,meta,eyes,support,fields,marks:images.slice(0,4),atlas:images.slice(4)}});
+export const loadShadow=async(a,b)=>{const family=a===6?'rupture':'normal';const [eyes,maps,atlas,ma,mb,track,fields]=await Promise.all([eyeData(),mapData(),shared(shadowAtlases,family,()=>img(`flames-${family}.png`)),getMask(a),getMask(b),shadowGeometry(a,b),loadSilhouettes([a,b])]);return {eyes,maps,[family]:atlas,track,fields,masks:{[a]:ma,[b]:mb}}};
+export const loadRupture=()=>memo('rupture',async()=>{const [track,meta,eyes,support,fields,...images]=await Promise.all([geometry(),get('rupture-elements.json'),eyeData(),get('mark-support.json'),loadSilhouettes([1,5,2,'5-rupture']),...['left','right','chest','neck'].map(n=>img('mark-'+n+'.webp')),...[0,1,2,3,4].map(n=>img('mask-'+n+'.webp'))]);return {track,meta,eyes,support,fields,marks:images.slice(0,4),atlas:images.slice(4)}});
 
 function reset(ctx){ctx.setTransform(S,0,0,S,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high'}
 function draw(ctx,v){ctx.drawImage(v,0,0,W,H)}
@@ -47,7 +53,7 @@ export class ElementPainter {
  constructor(surface){this.surface=surface;this.canvas=stageBuffer();this.ctx=this.canvas.getContext('2d',{alpha:false});this.work=stageBuffer();this.wc=this.work.getContext('2d',{alpha:false});if(!this.ctx||!this.wc)throw Error('Canvas indisponível');this.other=null;this.oc=null;this.mesh=null;}
  prepareRupture(){this.mesh??=new ElementMesh();if(!this.other){this.other=stageBuffer();this.oc=this.other.getContext('2d',{alpha:false});if(!this.oc)throw Error('Canvas indisponível');}}
  begin(){for(const c of [this.canvas,this.work,this.other,this.mesh?.canvas])if(c&&(c.width!==STAGE_WIDTH||c.height!==STAGE_HEIGHT)){c.width=STAGE_WIDTH;c.height=STAGE_HEIGHT;}}
- show(){this.surface.present(this.canvas,'elements');}
+ show(){if(!this.surface.present(this.canvas,'elements'))throw Error('Superfície de apresentação indisponível');}
  hide(){this.surface.release('elements');/* The shared visible surface is never resized or cleared here. */}
  shadow(d,vs,fs,a,b,p){
   const ctx=this.ctx;reset(ctx);
@@ -80,7 +86,7 @@ export class ElementPainter {
    draw(ctx,m);bone(ctx,d,f,fx);globes(ctx,d,fs,fx);
   }else{
    bone(work,d,f,fx);
-   if(fx.seam>0){const a=fx.seam,m=this.mesh.mix(this.work,vs[2],grid,mesh[5][f],mesh[2][r],a,a,2,t,fields(d,fs,5,2));draw(ctx,m)}else draw(ctx,this.work);
+   if(fx.seam>0){const a=fx.seam,m=this.mesh.mix(this.work,vs[2],grid,mesh[5][f],d.track.seamMesh[2][r],a,a,2,t,[fieldFrame(d.fields['5-rupture'],5,f),fieldFrame(d.fields[2],2,r)]);draw(ctx,m)}else draw(ctx,this.work);
   }this.show();}
  destroy(){this.hide();this.mesh?.destroy();this.canvas.width=1;this.canvas.height=1;this.work.width=1;this.work.height=1;if(this.other){this.other.width=1;this.other.height=1;}}
 }

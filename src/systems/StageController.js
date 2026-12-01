@@ -7,6 +7,7 @@
 import frameMap from './data/stageFrameMap.json';
 import { LOOP_COUNT,route,reverseEdge,reverseTime,shouldReverse,redirectEdge,clipRate,entryBlend,exitBlend,seamInfo,seamEntry,seamExitPhase,internalInfo,internalExitPhase } from './stageRoutes.js';
 import {clearVideo} from './MediaLoader.js';
+import {playbackHealth,boundedPlay} from './playbackHealth.js';
 import {intentWarmKeys,intentWait,firstElementHop} from './stageWarm.js';
 import {resolveMedia} from './mediaPolicy.js';
 import overlayMap from './data/bodyOverlayMap.json';
@@ -34,13 +35,15 @@ export class StageController {
     this.elements=hooks.elements||null;this.elementsFailed=false;
     this.target = hooks.initial ?? 0; this.current = this.target; this.seq = 0; this.working = false; this.failed = false;
     this.playing = new WeakMap(); this.loading=new WeakMap(); this.seeking=new WeakMap(); this.intent=new AbortController();
-    this.warmBudget=hooks.warmBudget||(()=>0);this.warmTimer=0;this.warmJob=null;this.warmRetry=new Map();this.requestAt=null;this.onLatency=hooks.onLatency||(()=>{});
-    this.recoveryTimer=0;this.recoveryRetries=0;this.watch = 0; this.destroyed = false; this.overlayLead = new Map();
+    this.warmBudget=hooks.warmBudget||(()=>0);this.warmTimer=0;this.warmJob=null;this.warmRetry=new Map();this.requestAt=null;this.onLatency=hooks.onLatency||(()=>{});this.onElementTiming=hooks.onElementTiming||(()=>{});
+    this.health=playbackHealth();this.healthJob=null;this.lastRecoveryPoll=0;this.recoveryTimer=0;this.recoveryRetries=0;this.watch = 0; this.destroyed = false; this.overlayLead = new Map();
     this._onVis = () => {
       if (document.hidden) { this.seq++;this.intent.abort();this.intent=new AbortController();clearTimeout(this.warmTimer);this.v.forEach(v => v.pause());if(!this.working)this.pruneWarm(); }
-      else {this.resume();this.scheduleWarm();}
+      else {this.health.reset();this.recoveryRetries=0;this.resume();this.scheduleWarm();}
     };
     document.addEventListener('visibilitychange', this._onVis);
+    this._onWake=()=>{if(!document.hidden){this.health.reset();this.recoveryRetries=0;this.resume();this.scheduleWarm();}};
+    globalThis.window?.addEventListener('pageshow',this._onWake);globalThis.window?.addEventListener('online',this._onWake);document.addEventListener('resume',this._onWake);
     this._configure();
   }
 
@@ -126,7 +129,7 @@ export class StageController {
     if (!v.paused && !this.playing.has(v)) return Promise.resolve();
     if (this.playing.has(v)) return this.playing.get(v);
     try {
-      const p = Promise.resolve(v.play()).finally(() => this.playing.delete(v));
+      const p = boundedPlay(v).finally(() => {if(this.playing.get(v)===p)this.playing.delete(v);});
       this.playing.set(v, p); return p;
     } catch (e) { return Promise.reject(e); }
   }
@@ -232,18 +235,25 @@ export class StageController {
   }
 
   wait(k, at, seq) {
-    return new Promise(res => {
+    return new Promise((res,rej) => {
+      let last=this.v[k].currentTime,changed=performance.now(),raf=0,timer=0,done=false;
+      const end=error=>{if(done)return;done=true;globalThis.cancelAnimationFrame?.(raf);clearTimeout(timer);error?rej(error):res();};
       const tick = () => {
-        const v = this.v[k];this.updateClipRate(v,this.edge);
-        if (seq !== this.seq || document.hidden || v.ended || v.currentTime >= at) res(); else requestAnimationFrame(tick);
+        if(done)return;const v = this.v[k];this.updateClipRate(v,this.edge);
+        if(seq!==this.seq||document.hidden||this.destroyed||v.ended||v.currentTime>=at){end();return;}
+        if(Math.abs(v.currentTime-last)>.005){last=v.currentTime;changed=performance.now();}
+        if(v.error||performance.now()-changed>5000){end(Error('Clipe sem progresso'));return;}
+        raf=requestAnimationFrame(tick);
       };
-      tick();
+      // A suspended requestAnimationFrame must not leave the route locked.
+      const poll=()=>{if(done)return;if(seq!==this.seq||document.hidden||this.destroyed){end();return;}if(performance.now()-changed>5000){end(Error('Clipe sem progresso'));return;}timer=setTimeout(poll,1000);};
+      timer=setTimeout(poll,1000);tick();
     });
   }
 
   // ---------- fila de trocas: não bloqueia a interação ----------
   async drive() {
-    if (this.working || document.hidden || this.destroyed) return;
+    if (this.working || this.healthJob || document.hidden || this.destroyed) return;
     this.working = true;
     try {
       while ((this.current !== this.target || this.elements?.pending) && !document.hidden && !this.destroyed) {
@@ -329,6 +339,12 @@ export class StageController {
     const pair=firstElementHop(this.current,n);
     if(!this.working&&!this.elements?.pending)this.pruneWarm();
     if(pair&&!this.destroyed&&this.warmBudget()>0&&this.motion()&&!document.hidden)this.elements?.primePair?.(...pair)?.catch(()=>{});
+    // Prepare the overload destination as soon as the full intent is known,
+    // rather than waiting for the reserve intermediary's first decoded frame.
+    if(!this.destroyed&&!document.hidden&&this.motion()&&this.warmBudget()>=2&&this.current<LOOP_COUNT){
+      const path=elementPath(this.current,n);
+      if(path.length>2&&(n===1||this.current===1)&&path.every(k=>[0,1,3,4,5].includes(k))&&this.warmList().includes(n))this.ready(this.v[n],this.urls[n]).catch(()=>{});
+    }
     this.drive();
   }
 
@@ -338,23 +354,48 @@ export class StageController {
     if (!this.working&&!this.elements?.pending) {
       v.classList.add('is-visible'); v.autoplay = v.loop;
       if (!v.hasAttribute('src')) this.onSource(v, this.urls[this.current], 'auto');
-      if (v.paused && !v.ended) this.play(v).catch(() => {});
+      if (v.paused && !v.ended && !v.error && !this.healthJob) this.play(v).catch(() => {});
     }
     this.drive();
   }
 
-  // Aquece em segundo plano os demais corpos, depois do primeiro estar tocando.
+  // The watchdog is installed before the first load, and remains active if
+  // startup fails. Never touch a decoder owned by an in-flight composition.
+  checkHealth(now=performance.now()) {
+    if(this.destroyed||document.hidden||!this.motion()){this.health.reset();return;}
+    if(this.working||this.healthJob){this.health.reset();return;}
+    if(this.elements?.pending){
+      if(now-this.lastRecoveryPoll>=5000){this.lastRecoveryPoll=now;this.recoveryRetries=0;this.drive();}return;
+    }
+    const k=this.current,v=this.v[k],action=this.health.check(v,now);
+    if(!action){if(this.current!==this.target&&now-this.lastRecoveryPoll>=5000){this.lastRecoveryPoll=now;this.failed=false;this.elementsFailed=false;this.drive();}return;}
+    const phase=Number.isFinite(v.currentTime)?v.currentTime:0;
+    const job=Promise.resolve().then(async()=>{
+      if(this.destroyed||document.hidden||this.current!==k||this.working)return;
+      if(action==='reload'){
+        this.clearSource(v);await this.ready(v,this.urls[k]);
+        if(this.destroyed||document.hidden||this.current!==k)return;
+        if(phase>0)await this.seek(v,k<LOOP_COUNT?this.loopTime(k,phase):phase);
+      }else if(v.ended&&k<LOOP_COUNT){await this.seek(v,0);}
+      else if(!v.hasAttribute('src')||v.readyState<2){await this.ready(v,this.urls[k]);}
+      if(this.destroyed||document.hidden||this.current!==k)return;
+      // A stalled but technically playing decoder needs an actual pause/play.
+      v.pause();await this.play(v);
+    });this.healthJob=job;
+    job.catch(()=>{}).finally(()=>{if(this.healthJob!==job)return;this.healthJob=null;if(!this.destroyed&&!document.hidden){if(this.current!==this.target){this.failed=false;this.elementsFailed=false;this.drive();}else this.scheduleWarm();}});
+  }
+
   async start() {
+    if(this.destroyed)return;
+    if(!this.watch)this.watch=setInterval(()=>this.checkHealth(),1000);
     try { await this.ready(this.v[this.current], this.urls[this.current]); } catch (_) { return; }
     if(this.destroyed)return;this.play(this.v[this.current]).catch(() => {});
     this.scheduleWarm(100);
-    this.watch = setInterval(() => { if (!this.working && !this.elements?.pending && this.v[this.current].paused && this.motion()) this.resume(); }, 1100);
-    // Speculation is exclusively handled by warmNext, with a bounded budget.
   }
 
   destroy() {
     this.destroyed = true; this.seq++;this.intent.abort();clearTimeout(this.recoveryTimer);clearTimeout(this.warmTimer); clearInterval(this.watch);this.elements?.destroy();
-    document.removeEventListener('visibilitychange', this._onVis);
+    document.removeEventListener('visibilitychange', this._onVis);document.removeEventListener('resume',this._onWake);globalThis.window?.removeEventListener('pageshow',this._onWake);globalThis.window?.removeEventListener('online',this._onWake);
     this.v.forEach(v=>this.clearSource(v));
   }
 }
