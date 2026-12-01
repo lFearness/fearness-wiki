@@ -37,7 +37,7 @@ export default {
    1536
   ],
   "assets/img/lado.webp": [
-   1025,
+   1024,
    1536
   ],
   "assets/img/manifestacao-sombria.webp": [
