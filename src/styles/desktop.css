@@ -368,12 +368,13 @@ button:focus-visible,.badge:focus-visible,[role="button"]:focus-visible{outline:
 .eye .fr{position:relative}
 @media(min-width:1000px){.eye .media-notice{grid-column:2;grid-row:5}}
 @media(prefers-reduced-motion:reduce){
- *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+ /* Preserva demonstrações funcionais de energia, selos, olhos e expansão. */
+ #fx,.z,.z::before,.z::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
  .z,.z:hover{transform:none!important}#fx{display:none!important}
- .bar.ov .trk,.bar.ov .fl,.bar.ov .ex{animation:none!important}
+ /* Flashes decorativos do fundo permanecem desativados. */
 }
 @media (prefers-reduced-motion:reduce) and (min-width:1000px), (prefers-reduced-motion:reduce) and (hover:hover) and (pointer:fine){
- #fx{display:block!important}
+ #fx{display:none!important}
  .cyc .ring{animation-duration:2.5s!important;animation-iteration-count:infinite!important}
  #b1.sm .fl{transition-duration:1.8s!important}
  /* Expansão funcional: mesma duração dos quadrantes em dispositivos móveis. */
@@ -698,3 +699,6 @@ section.nav-swipe-out.nav-swipe-settle,section.nav-swipe-preview.nav-swipe-settl
 #stagefig .sf canvas.stage-hq{object-fit:contain;background:#fff;transform:none;filter:none;}
 /* O painel de leitura movimenta a rolagem por código, não por ancoragem automática. */
 @media(min-width:1000px){.qg.wide-reading,.desk-detail{overflow-anchor:none}}
+
+/* Evita que a ancoragem nativa concorra com o acompanhamento quadro a quadro. */
+html.quadrant-follow,html.quadrant-follow body,html.quadrant-follow #content{overflow-anchor:none!important;scroll-behavior:auto!important}
