@@ -1,7 +1,7 @@
 /* Fearness — cache de mídia. O Vite injeta a revisão dos arquivos no build. Revisão interna Rupture: invalida os caches anteriores. */
 'use strict';
 const REVISION='__FEARNESS_ASSET_REVISION__';
-const CACHE='fearness-media-individual-v4';
+const CACHE='fearness-media-individual-v5';
 const MANIFEST=/*__ASSET_MANIFEST__*/{};
 const MAX_BYTES=128*1024*1024;
 const MAX_AGE=12*60*60*1000;
@@ -11,6 +11,7 @@ function mediaKey(input){
  const u=new URL(input);
  if(u.origin!==SCOPE.origin)return null;
  const modular=u.pathname.startsWith(SCOPE.pathname+'modular-v15/')&&Object.hasOwn(MANIFEST,u.pathname.slice(SCOPE.pathname.length));
+ if(modular&&/\.(?:html|mjs|js)$/i.test(u.pathname))return null;
  if(!modular&&(!u.pathname.startsWith(SCOPE.pathname+'assets/')||!(/\.(webp|mp4)$/i.test(u.pathname)||u.pathname.startsWith(SCOPE.pathname+'assets/elements/')&&/\.(png|json|bin)$/i.test(u.pathname))))return null;
  // As variantes ?v= antigas referem-se ao mesmo arquivo físico no build.
  u.search='';u.hash='';const entry=MANIFEST[u.pathname.slice(SCOPE.pathname.length)];if(entry)u.searchParams.set('__fr',entry.hash);return u.href;
@@ -46,4 +47,4 @@ async function serve(event,key){
   return r;
  }catch(err){if(cached){if(!range)return cached;const p=await cachedRange(cached,range);if(p)return p}throw err}
 }
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const key=mediaKey(e.request.url);if(key)e.respondWith(serve(e,key))});
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new URL(e.request.url);if(u.origin===SCOPE.origin&&u.pathname.startsWith(SCOPE.pathname+'modular-v15/')&&/\.(?:html|mjs|js)$/i.test(u.pathname)){e.respondWith(fetch(e.request,{cache:'no-store'}));return;}const key=mediaKey(e.request.url);if(key)e.respondWith(serve(e,key))});
