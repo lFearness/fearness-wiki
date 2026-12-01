@@ -87,39 +87,39 @@ export const quadrants = {
  ],
  "q0b": [
   [
-   "Roupa base",
-   "Camisa e calça pretas, sem casaco nem cinto.",
-   "A base do visual de Fearness: camisa preta de gola em V e calça preta larga, com botas. É o que ele veste por baixo do casaco; o casaco e o cinto entram por cima dela.",
+   "Vestimenta base",
+   "Camisa, calça e botas pretas.",
+   "Camisa de gola em V, calça larga e botas, usadas sob o sobretudo e o cinto.",
    "assets/img/roupa-base.webp"
   ],
   [
    "Sobretudo",
    "Longo, preto, com bordas brancas.",
-   "Sobretudo longo preto com faixas brancas verticais e barra pontiaguda, ombreiras hexagonais com borda branca e uma gola de pelo branco que cobre ombros e nuca.",
+   "Faixas brancas verticais, barra pontiaguda, ombreiras hexagonais e gola de pelagem branca sobre os ombros e a nuca.",
    "assets/img/casaco-gola.webp"
   ],
   [
    "Acessório de obsidiana",
    "Acessório na região do peitoral.",
-   "Ornamentos negros com borda prateada, em forma de dragão com um olho branco, presos na região do peitoral, junto à gola de pelo.",
+   "Ornamentos negros em forma de dragão, com bordas prateadas e um olho branco, junto à gola.",
    "assets/img/acessorio-obsidiana.webp"
   ],
   [
    "Selos",
    "Faixas negras nos antebraços.",
-   "As faixas negras dos antebraços atuam como selos que restringem o acesso à Forsaken Rupture e, consequentemente, à sua capacidade adicional de armazenamento energético. Na transformação, os braços apresentam marcas negras e brilhantes.",
+   "Faixas negras que restringem a Forsaken Rupture e sua capacidade adicional de armazenamento. Na transformação, os braços apresentam marcas negras brilhantes.",
    "assets/img/selos-antebraco.webp?v=seal4"
   ],
   [
    "Cinto",
    "Largo e preto.",
-   "Um cinto largo e preto na cintura, que separa o casaco da calça. As faixas brancas do casaco descem dos dois lados dele.",
+   "Separa o sobretudo da calça, entre as faixas brancas que descem pelas laterais.",
    "assets/img/cinto.webp"
   ],
   [
    "Botas e enfaixados",
    "Fivela e canelas enfaixadas.",
-   "Botas pretas de sola grossa com uma fivela na altura do tornozelo, e as canelas enfaixadas no mesmo padrão dos antebraços.",
+   "Solas grossas, fivelas nos tornozelos e canelas enfaixadas no padrão dos antebraços.",
    "assets/img/botas.webp"
   ]
  ],
@@ -127,19 +127,19 @@ export const quadrants = {
   [
    "Máscara óssea",
    "Crânio com grandes chifres.",
-   "Uma máscara de crânio de osso, com chifres segmentados, cobre o rosto e os olhos. A máscara esquelética reproduz características do rosto da entidade derrotada, manifestando parte de sua constituição assimilada durante o ritual. O dinamismo dos olhos da máscara acompanha as condições da reserva adicional, nos estados Normal, Reserva e Sobrecarga.",
+   "A máscara esquelética, com grandes chifres segmentados, cobre o rosto e os olhos de Fearness. Seu formato reproduz características da entidade derrotada na estrutura ritualística.<br><br>Ela é uma manifestação temporária da constituição parcialmente assimilada durante o ritual, não uma entidade consciente. Seus olhos acompanham os estados Normal, Reserva e Sobrecarga durante a transformação.",
    "assets/img/mascara-ossea.webp"
   ],
   [
    "Marcas negras",
    "Surgem por todo o corpo.",
-   "As marcas negras surgem por todo o corpo: nos braços, nos ombros, no peitoral, no abdômen, nas coxas, nas pernas e também no pescoço e no rosto. Durante a transformação, elas são manifestações da constituição da entidade parcialmente integrada a Fearness.",
+   "As marcas negras se distribuem pelos braços, ombros, peitoral, abdômen, coxas, pernas, pescoço e rosto. Assim como a máscara, são manifestações da constituição da entidade parcialmente integrada a Fearness.<br><br>Elas se manifestam durante a Forsaken Rupture e recuam quando o excedente energético que sustenta a transformação se esgota.",
    "assets/img/marcas-negras.webp"
   ],
   [
    "Manifestação sombria",
    "Características sombrias da entidade.",
-   "Durante a Forsaken Rupture, as manifestações energéticas de Forsaken incorporam características provenientes da constituição da entidade assimilada, adquirindo uma aparência sombria.",
+   "Durante a Forsaken Rupture, as manifestações energéticas de Forsaken incorporam características da constituição assimilada, adquirindo uma aparência sombria.<br><br>A alteração visual acompanha a transformação, enquanto as funções originais de Forsaken permanecem as mesmas.",
    "assets/img/manifestacao-sombria.webp"
   ]
  ],
