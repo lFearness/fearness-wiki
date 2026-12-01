@@ -1,7 +1,7 @@
 /* Fearness — cache de mídia. O Vite injeta a revisão dos arquivos no build. Revisão interna Rupture: invalida os caches anteriores. */
 'use strict';
 const REVISION='__FEARNESS_ASSET_REVISION__';
-const CACHE='fearness-media-individual-v1';
+const CACHE='fearness-media-individual-v2';
 const MANIFEST=/*__ASSET_MANIFEST__*/{};
 const MAX_BYTES=128*1024*1024;
 const MAX_AGE=12*60*60*1000;
@@ -9,13 +9,15 @@ const SCOPE=new URL(self.registration.scope);
 const MAX_ENTRIES=96;
 function mediaKey(input){
  const u=new URL(input);
- if(u.origin!==SCOPE.origin||!u.pathname.startsWith(SCOPE.pathname+'assets/')||!(/\.(webp|mp4)$/i.test(u.pathname)||u.pathname.startsWith(SCOPE.pathname+'assets/elements/')&&/\.(png|json|bin)$/i.test(u.pathname)))return null;
+ if(u.origin!==SCOPE.origin)return null;
+ const modular=u.pathname.startsWith(SCOPE.pathname+'modular-v15/')&&Object.hasOwn(MANIFEST,u.pathname.slice(SCOPE.pathname.length));
+ if(!modular&&(!u.pathname.startsWith(SCOPE.pathname+'assets/')||!(/\.(webp|mp4)$/i.test(u.pathname)||u.pathname.startsWith(SCOPE.pathname+'assets/elements/')&&/\.(png|json|bin)$/i.test(u.pathname))))return null;
  // As variantes ?v= antigas referem-se ao mesmo arquivo físico no build.
  u.search='';u.hash='';const entry=MANIFEST[u.pathname.slice(SCOPE.pathname.length)];if(entry)u.searchParams.set('__fr',entry.hash);return u.href;
 }
 self.addEventListener('install',e=>e.waitUntil(self.skipWaiting()));
 self.addEventListener('activate',e=>e.waitUntil((async()=>{
- try{for(const name of await caches.keys())if((name.startsWith('fearness-essential-')||name.startsWith('fearness-react-media-'))&&name!==CACHE)await caches.delete(name)}catch(_){}try{const c=await caches.open(CACHE);for(const req of await c.keys()){const u=new URL(req.url);if(mediaKey(u.href)!==u.href)await c.delete(req)}}catch(_){}await self.clients.claim();
+ try{for(const name of await caches.keys())if((name.startsWith('fearness-essential-')||name.startsWith('fearness-react-media-')||name.startsWith('fearness-media-individual-'))&&name!==CACHE)await caches.delete(name)}catch(_){}try{const c=await caches.open(CACHE);for(const req of await c.keys()){const u=new URL(req.url);if(mediaKey(u.href)!==u.href)await c.delete(req)}}catch(_){}await self.clients.claim();
 })()));
 function fresh(r){const d=Date.parse(r.headers.get('date')||'');return Number.isFinite(d)&&Date.now()-d<MAX_AGE}
 async function cachedRange(r,range){
@@ -40,7 +42,7 @@ async function serve(event,key){
  try{
   // O pedido mantém os cabeçalhos Range do navegador. Nunca transformar 206 em cache completo.
   const r=await fetch(req,{cache:'no-cache'});
-  if(cache&&r.status===200&&!r.headers.has('Content-Range')&&r.type!=='opaque'&&/^(image\/|video\/|application\/(?:octet-stream|json))/i.test(r.headers.get('content-type')||''))event.waitUntil(store(cache,key,r.clone()));
+  if(cache&&r.status===200&&!r.headers.has('Content-Range')&&r.type!=='opaque'&&(/^(image\/|video\/|application\/(?:octet-stream|json))/i.test(r.headers.get('content-type')||'')||new URL(req.url).pathname.startsWith(SCOPE.pathname+'modular-v15/')&&Object.hasOwn(MANIFEST,new URL(req.url).pathname.slice(SCOPE.pathname.length))))event.waitUntil(store(cache,key,r.clone()));
   return r;
  }catch(err){if(cached){if(!range)return cached;const p=await cachedRange(cached,range);if(p)return p}throw err}
 }
