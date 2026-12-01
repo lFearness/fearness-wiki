@@ -45,13 +45,13 @@ uniform vec2 grid,size;vec2 field(sampler2D s,vec2 q){vec4 d=texture2D(s,(clamp(
  function tex(i,name,w,h){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);for(const n of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,n,gl.LINEAR);for(const n of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,n,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.uniform1i(uniform(name),i);return t;}
  const vt=tex(0,'source',1,1),bt=tex(1,'baseField',gw,gh),dt=tex(2,'deltaField',gw,gh);const mt=tex(3,'microMask',1440,1440);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,microImage);if(gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)<7||gl.getParameter(gl.MAX_TEXTURE_SIZE)<3456)throw Error('GPU não comporta os atlas faciais');for(const [i,n,img] of [[4,'appearanceAtlas',appearance],[5,'eyesAtlas',eyes],[6,'flamesAtlas',flames]]){tex(i,n,1,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);}if(flames instanceof HTMLCanvasElement){flames.width=1;flames.height=1;}const stateU=uniform('visualState'),flameU=uniform('flamePhase');let flamePhase=0;const mu=uniform('microMotion');let frame=-1,dirty=false,ready=false,lastT=0,textureReady=false,profile='normal',gain=1,eyeGain=1,browGain=1;
 
- let enabled=false,raf=null,uploadedFrame=-1,draws=0,uploads=0,needsSeek=true,seenRevision=-1,renderedState='',waiting=false,loaded=false,rvfc=null,decodedTime=null;
+ let enabled=false,raf=null,uploadedFrame=-1,draws=0,uploads=0,needsSeek=true,seenRevision=-1,renderedState='',waiting=false,loaded=false,rvfc=null,decodedTime=null,decodedAt=-Infinity;
  function report(type,message=''){parent.dispatchEvent(new CustomEvent('fearness-face-event',{detail:{type,message,draws,uploads,state:renderedState}}));}
  function hideOutput(){waiting=true;cv.style.visibility='hidden';report('waiting');}
  const wrap=(x,n)=>((x%n)+n)%n;
  const distance=(a,b,n)=>wrap(a-b+n/2,n)-n/2;
  function schedule(){if(enabled&&raf===null)raf=requestAnimationFrame(tick);}
- function watch(){if(enabled&&rvfc===null&&v.requestVideoFrameCallback)rvfc=v.requestVideoFrameCallback((_,data)=>{rvfc=null;decodedTime=data.mediaTime;schedule();watch();});}
+ function watch(){if(enabled&&rvfc===null&&v.requestVideoFrameCallback)rvfc=v.requestVideoFrameCallback((_,data)=>{rvfc=null;decodedTime=data.mediaTime;decodedAt=performance.now();schedule();watch();});}
  function stop(){enabled=false;if(raf!==null){cancelAnimationFrame(raf);raf=null;}if(rvfc!==null){v.cancelVideoFrameCallback?.(rvfc);rvfc=null;}v.pause();needsSeek=true;decodedTime=null;hideOutput();report('hidden');}
  function start(){if(enabled)return;enabled=true;needsSeek=true;hideOutput();watch();schedule();}
  function upload(f){if(v.readyState<2||v.seeking)return false;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,vt);if(!textureReady){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);textureReady=true;}else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,v);uploadedFrame=f;uploads++;return true;}
@@ -60,7 +60,7 @@ uniform vec2 grid,size;vec2 field(sampler2D s,vec2 q){vec4 d=texture2D(s,(clamp(
   const pos=v.currentTime*m.fps,drift=Math.abs(distance(pos,s.frame,m.frames));
   if(needsSeek||drift>12){needsSeek=false;hideOutput();v.pause();decodedTime=null;v.currentTime=(Math.min(m.frames-1,Math.floor(s.frame))+.001)/m.fps;schedule();return;}
   if(s.playing&&v.paused&&!playPending){playPending=true;v.play().catch(e=>{if(enabled&&e.name!=='AbortError')report('error',e.message);}).finally(()=>{playPending=false;});}else if(!s.playing&&!v.paused)v.pause();
-  const f=Math.min(m.frames-1,Math.max(0,Math.round((decodedTime??v.currentTime)*m.fps)));
+  const f=Math.min(m.frames-1,Math.max(0,Math.round(((decodedTime!==null&&performance.now()-decodedAt<100)?decodedTime:v.currentTime)*m.fps)));
   if(f!==uploadedFrame||!textureReady){if(!upload(f)){schedule();return;}}
   const gain=microGainForProfile(s.face), offset=distance(f,s.frame,m.frames), phase=wrap(s.phase+offset*s.rate,m.frames);
   const motionKey=[f,s.face,phase,s.amp,s.flame].join(':');
