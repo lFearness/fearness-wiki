@@ -47,7 +47,7 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
     let currentStateName=engine.state,currentControls=engine.controls,transition=null;
     function refreshEngine(){currentStateName=engine.state;currentControls=engine.controls;transition=engine.route;shared.state(currentStateName,engine.active,currentControls);}
     let lastMedia=-1,current=-1,ready=false,drag=false,lastT=null,flamePhase=0;
-    let paletteDirty=true,videoSize="",motionDirty=true,lastUI=-Infinity,draws=0,uploads=0,uiDirty=true,lastVideoProgress=performance.now(),lastVideoCallback=-Infinity,playPending=false;
+    let paletteDirty=true,videoSize="",motionDirty=true,lastUI=-Infinity,draws=0,uploads=0,uiDirty=true,lastVideoProgress=performance.now(),lastVideoCallback=-Infinity,playPending=false,stallAttempts=0;
 
     const checks=labels.map((n,i)=>{
       const l=document.createElement('label'),c=document.createElement('input');
@@ -245,7 +245,7 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
       gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,vt);const size=v.videoWidth+'x'+v.videoHeight;
       if(videoSize!==size){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);videoSize=size;}else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,v);uploads++;
       if(i!==current){
-        lastVideoProgress=performance.now();
+        lastVideoProgress=performance.now();stallAttempts=0;
         for(let j=0;j<motion.k;j++)refFlow[j]=track[i*motion.k+j]/16;
         packDisplacement(refFlow,refPacked);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,tr);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,motion.gw,motion.gh,gl.RGBA,gl.UNSIGNED_BYTE,refPacked);
         decode(i);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,mt);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.LUMINANCE,gl.UNSIGNED_BYTE,pixels);
@@ -270,7 +270,7 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
       let fresh=false;
       // RVFC pode parar em vídeos ocultos ou durante mudanças de visibilidade. O relógio nativo é a contingência.
       if(!v.paused&&(!hasRVFC||performance.now()-lastVideoCallback>100)&&v.currentTime!==lastMedia){lastMedia=v.currentTime;fresh=!!update(lastMedia);}
-      if(embedConfig.visible&&embedConfig.motion&&!document.hidden&&!v.paused&&performance.now()-lastVideoProgress>8000){window.siteEmbed?.fail('O vídeo-base não avançou por 8 segundos');return false;}
+      if(embedConfig.visible&&embedConfig.motion&&!document.hidden&&!v.paused&&performance.now()-lastVideoProgress>8000){if(stallAttempts++<2){lastVideoProgress=performance.now();v.pause();resumeEmbedded();}else{window.siteEmbed?.fail('O vídeo-base não avançou após tentativas de recuperação');return false;}}
       const changed=engine.advance(dt);
       if(changed){const wasReady=ruptureReady(currentControls);refreshEngine();applyMotion(false);uiDirty=true;if(wasReady!==ruptureReady(currentControls))syncStateButtons();}
       const motionChanged=clocks.smoothAmps(dt);if(motionChanged)motionDirty=true;

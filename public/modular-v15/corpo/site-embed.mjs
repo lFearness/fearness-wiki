@@ -1,11 +1,11 @@
 import {allowPrewarm,createPrewarm} from '../desempenho-conjunto.mjs';
 const $=id=>document.getElementById(id),box=$('site-face'),face=$('site-face-view'),canvas=$('out');
-let config={target:'normal',visible:false,motion:true,mobile:false,face:'hidden'},loaded=false,ready=false,shown=false,firstDraw=false,failed=false,lastDrawState='',lastReport='',faceFailed=false,faceTimer=0;
+let config={target:'normal',visible:false,motion:true,mobile:false,face:'hidden'},loaded=false,ready=false,shown=false,firstDraw=false,failed=false,lastDrawState='',lastReport='',faceFailed=false,faceTimer=0,faceRetries=0;
 const send=(type,data={})=>parent.dispatchEvent(new CustomEvent('fearness:modular',{detail:{source:window,type,...data}}));
 const renderer=()=>face.contentWindow?.faceRenderer;
-function load(){if(loaded)return;loaded=true;face.src='../rosto/integrado.html?v=15.1';}
+function load(){if(loaded)return;loaded=true;face.src='../rosto/integrado.html?v=15.5&attempt='+faceRetries;}
 const warm=createPrewarm({idle:cb=>typeof requestIdleCallback==='function'?requestIdleCallback(cb):setTimeout(cb,900),cancel:id=>typeof cancelIdleCallback==='function'?cancelIdleCallback(id):clearTimeout(id),canRun:()=>config.visible&&!config.mobile&&allowPrewarm({saveData:navigator.connection?.saveData,memory:navigator.deviceMemory,hidden:document.hidden,enabled:true})&&!window.fearnessSync?.snapshot().active,load});
-function faceError(message){if(faceFailed)return;faceFailed=true;clearTimeout(faceTimer);faceTimer=0;shown=false;renderer()?.stop();box.hidden=true;send('face-error',{message});}
+function faceError(message){if(faceFailed)return;faceFailed=true;clearTimeout(faceTimer);faceTimer=0;shown=false;renderer()?.stop();box.hidden=true;if(faceRetries<2){faceRetries++;ready=false;loaded=false;lastDrawState='';faceFailed=false;face.src='about:blank';setTimeout(()=>{if(config.visible&&config.face!=='hidden'){load();update();}},500*faceRetries);}else send('face-error',{message});}
 function update(){const s=window.fearnessSync?.snapshot();if(!s||failed)return;
  const key=s.body+'|'+s.active;if(key!==lastReport){lastReport=key;send('state',{name:s.body,busy:s.active});}
  const wanted=firstDraw&&config.visible&&config.face!=='hidden'&&!s.active&&!document.hidden&&!faceFailed;
