@@ -1,0 +1,321 @@
+import {routeTarget} from '../site-state.mjs';
+import {createSync} from '../sincronizacao.mjs';
+import {makeScheduler,qualitySize} from './desempenho-fase10.mjs';
+import {makeEngine,motionProfile,same} from './motor-fase9.mjs';
+import {GROUPS,PRESETS,makeModel,makeClocks,packDisplacement} from './modulacao.mjs';
+import {STABLE_STATES,stateNames,stableControls,presetForState,deriveStateMix,deriveRuptureParts,nearestStableStateName,buildTransition,cloneControls,ruptureReady} from './coreografia-fase8.mjs';
+'use strict';
+
+const smooth=t=>t*t*(3-2*t);
+const lerp=(a,b,t)=>a+(b-a)*t;
+const PROPS=['seal','iris','over','mask','marks','rupReserve','rupOver'];
+const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]||0,t)]));
+
+(async()=>{
+  const $=id=>document.getElementById(id);
+  const v=$('source'),canvas=$('out'),status=$('status');
+  try{
+    const fetchOk=async p=>{const r=await fetch(p);if(!r.ok)throw Error('Arquivo indisponível: '+p);return r;};
+    const bytes=async p=>{let a=new Uint8Array(await (await fetchOk(p)).arrayBuffer());if(a[0]===31&&a[1]===139)a=new Uint8Array(await new Response(new Blob([a]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());return a.buffer;};
+    const image=src=>new Promise((resolve,reject)=>{const im=new Image();im.onload=()=>resolve(im);im.onerror=()=>reject(Error('Elemento ausente: '+src));im.src=src;});
+
+    const json=p=>fetchOk(p).then(r=>r.json());
+    const [meta,rb,ob,cb,motionMeta,bb,rr,tb,armImage,irisImage,overImage,overMeta,rupMeta,shadowMeta]=await Promise.all([
+      json('dados/manifesto.json'),bytes('dados/rotulos-rle.u16.gz'),bytes('dados/offsets.u32'),bytes('dados/centros.json.gz'),
+      json('dados/modulacao.json'),bytes('dados/modulacao-respiracao.f32'),bytes('dados/modulacao-residuos.f32.gz'),bytes('dados/malha-corporal.i16.gz'),
+      image('elementos/bracos-sem-selo.png'),image('elementos/rupture-atlas.png'),image('elementos/sobrecarga-atlas.png'),
+      json('dados/sobrecarga.json'),json('dados/rupture.json'),json('dados/sombra-fase10.json')
+    ]);
+    const {maskWidth:w,maskHeight:h,frames,fps,labels,colorsRGB}=meta;
+    const runs=new Uint16Array(rb),offsets=new Uint32Array(ob),centers=JSON.parse(new TextDecoder().decode(cb));
+    if(offsets.length!==frames+1||offsets[frames]!==runs.length||centers.length!==frames)throw Error('Dados incompletos');
+    const motion=makeModel(motionMeta,new Float32Array(bb),new Float32Array(rr)),clocks=makeClocks(frames,fps);
+    const shift=new Float32Array(motion.k),packed=new Uint8Array(motion.k*2);
+    const track=new Int16Array(tb);if(track.length!==frames*motion.k)throw Error('Malha incompleta');
+    const refFlow=new Float32Array(motion.k),refPacked=new Uint8Array(motion.k*2);
+    if(shadowMeta.resolution.join(',')!=='1440,2560'||shadowMeta.atlasSize.join(',')!==overMeta.size.join(','))throw Error('Máscara de sombra incompatível');
+    const reserveFX=rupMeta.reserveFlames;
+    if(!reserveFX||reserveFX.frames!==overMeta.frames||reserveFX.fps!==overMeta.fps)throw Error('Dados das chamas da Rupture incompatíveis');
+    if(irisImage.width!==2880||irisImage.height!==2560)throw Error('Atlas da Rupture incompatível');
+    if(overImage.width!==overMeta.size[0]||overImage.height!==overMeta.size[1])throw Error('Atlas incompatível');
+
+    // UI state
+    const engine=makeEngine();
+    let embedConfig={target:"normal",visible:false,motion:true,mobile:false,face:"hidden"},desired="normal",configured=false;
+    const shared=window.fearnessSync=createSync();
+    window.dispatchEvent(new Event("fearness-sync-ready"));
+    let currentStateName=engine.state,currentControls=engine.controls,transition=null;
+    function refreshEngine(){currentStateName=engine.state;currentControls=engine.controls;transition=engine.route;shared.state(currentStateName,engine.active,currentControls);}
+    let lastMedia=-1,current=-1,ready=false,drag=false,lastT=null,flamePhase=0;
+    let paletteDirty=true,videoSize="",motionDirty=true,lastUI=-Infinity,draws=0,uploads=0,uiDirty=true;
+
+    const checks=labels.map((n,i)=>{
+      const l=document.createElement('label'),c=document.createElement('input');
+      c.type='checkbox';c.checked=true;
+      const sw=document.createElement('span');
+      sw.style.cssText=`width:11px;height:11px;background:rgb(${colorsRGB[i].join(',')});border-radius:3px`;
+      l.append(c,sw,document.createTextNode(n.replaceAll('-',' ')));
+      $('layers').append(l);
+      const op=document.createElement('option');op.value=i;op.textContent=n.replaceAll('-',' ');$('pick').append(op);
+      return c;
+    });
+    $('pick').value=15;
+
+    function formatState(name){return (STABLE_STATES[name]||STABLE_STATES.normal).label;}
+    function syncStateButtons(){
+      document.querySelectorAll('[data-state]').forEach(el=>{el.setAttribute('aria-pressed',String(el.dataset.state===currentStateName&&!transition&&same(currentControls,stableControls(currentStateName))));if(el.dataset.state==='rupture-sobrecarga'){el.disabled=!ruptureReady(currentControls);el.title=el.disabled?'Ative a Rupture primeiro':'';}});
+      $('current-state').textContent=transition?`Em transformação → ${formatState(transition.target)}`:same(currentControls,stableControls(currentStateName))?formatState(currentStateName):'Composição intermediária';
+    }
+    function syncMixUI(){
+      $('seal-mix').value=currentControls.seal.toFixed(3);
+      $('iris-mix').value=currentControls.iris.toFixed(3);
+      $('over-mix').value=currentControls.over.toFixed(3);
+      $('rupture-mask-mix').value=currentControls.mask.toFixed(3);
+      $('rupture-marks-mix').value=currentControls.marks.toFixed(3);
+      $('rupture-reserve-mix').value=currentControls.rupReserve.toFixed(3);
+      $('rupture-over-mix').value=currentControls.rupOver.toFixed(3);
+      $('cancel-transition').disabled=!transition;
+      const route=transition?`${transition.reverse?'Reversão · ':''}${transition.label} · etapa ${transition.index+1}/${transition.count} · ${Math.round(transition.progress*100)}%`:'Sem transição automática';
+      $('transition-info').textContent=route;
+    }
+    function stateSummary(){
+      const mix=deriveStateMix(currentControls),parts=deriveRuptureParts(currentControls);
+      return `Selos: ${Math.round(mix[0]*100)}% · Reserva: ${Math.round(mix[1]*100)}% · Sobrecarga: ${Math.round(mix[2]*100)}% · Máscara: ${Math.round(parts[0]*100)}% · Marcas: ${Math.round(parts[1]*100)}% · Rupture Reserva: ${Math.round(parts[2]*100)}% · Rupture Sobrecarga: ${Math.round(parts[3]*100)}%`;
+    }
+    function setPreset(name){(PRESETS[name]||PRESETS.normal).forEach(([r,a],i)=>setGroup(i,r,a));}
+    function applyMotion(updateUI=true){motionProfile(currentControls).forEach(([r,a],i)=>setGroup(i,r,a,updateUI));}
+    function cancelTransition(){engine.cancel();refreshEngine();syncStateButtons();syncMixUI();render();}
+    function requestDesired(){
+      // O estado React é a autoridade: se a máscara ainda não está formada, a
+      // rota desktop para Rupture Sobrecarga obrigatoriamente passa por Rupture.
+      const intermediate=routeTarget(desired,ruptureReady(engine.controls));
+      startTransition(intermediate);
+    }
+    function startTransition(targetName){
+      const result=engine.request(targetName);if(result.blocked)return;
+      refreshEngine();applyMotion();syncStateButtons();syncMixUI();if(ready)render();
+    }
+
+    // WebGL setup
+    const gl=canvas.getContext('webgl',{premultipliedAlpha:false,alpha:false});
+    if(!gl)throw Error('WebGL indisponível');
+    const shader=(type,src)=>{const o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o;};
+    const p=gl.createProgram();
+    gl.attachShader(p,shader(gl.VERTEX_SHADER,`attribute vec2 pos;varying vec2 uv;void main(){gl_Position=vec4(pos,0.,1.);uv=vec2((pos.x+1.)*.5,(1.-pos.y)*.5);}`));
+    gl.attachShader(p,shader(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 uv;
+      uniform sampler2D video,mask,palette,displacement,tracking,armPatch,irisPatch,overloadAtlas;
+      uniform float highlight,flameFrame,reserveMaskOffset,refinedShadow;
+      uniform vec2 grid,analysis,atlasSize,reserveFlameScale;
+      uniform vec4 stateMix,globeCenters,reserveTargetCenters,reserveDonorCenters,ruptureParts;
+      uniform vec3 flameColorGrade,reserveCore;
+      float shadowAt(vec2 px,vec2 rp){
+        if(refinedShadow<.5)return texture2D(overloadAtlas,(vec2(3456.,0.)+rp+.5)/atlasSize).r;
+        if(px.x>=570.&&px.x<830.&&px.y>=235.&&px.y<675.)return texture2D(overloadAtlas,(px-vec2(570.,235.)+vec2(3458.,962.))/atlasSize).r;
+        if(px.x>=195.&&px.x<425.&&px.y>=1310.&&px.y<1570.)return texture2D(overloadAtlas,(px-vec2(195.,1310.)+vec2(3458.,1406.))/atlasSize).r;
+        if(px.x>=980.&&px.x<1210.&&px.y>=1310.&&px.y<1570.)return texture2D(overloadAtlas,(px-vec2(980.,1310.)+vec2(3458.,1670.))/atlasSize).r;
+        return 0.;
+      }
+      float regionAt(vec2 s){return floor(texture2D(mask,s).r*255.+.5);}
+      vec3 flameAt(vec2 q,float j){vec2 tile=vec2(mod(j,12.),floor(j/12.))*vec2(288.,144.);return texture2D(overloadAtlas,(tile+clamp(q,vec2(.5),vec2(287.5,143.5)))/atlasSize).rgb;}
+      vec3 reserveFlame(vec2 px){bool left=px.x<697.;vec2 center=left?reserveTargetCenters.xy:reserveTargetCenters.zw;vec2 donor=left?reserveDonorCenters.xy:reserveDonorCenters.zw;
+        vec2 q=(px-center)/reserveFlameScale+donor;
+        if(q.y<.5||q.y>143.5||(left?(q.x<.5||q.x>140.):(q.x<148.||q.x>287.5)))return vec3(0.);
+        float j=floor(flameFrame);vec3 f=mix(flameAt(q,j),flameAt(q,mod(j+1.,180.)),fract(flameFrame));
+        float lum=max(max(f.r,f.g),f.b);float violet=max(f.b-max(f.r,f.g),0.);float neutral=min(min(f.r,f.g),f.b);
+        float intensity=pow(clamp((lum-.035)/.965,0.,1.),.88)*max(smoothstep(.015,.12,violet),smoothstep(.18,.60,neutral));
+        return reserveCore*intensity;
+      }
+      float ruptureMaskReveal(vec2 px,float progress){
+        vec2 e1=vec2(635.,317.),e2=vec2(758.,317.);
+        float d=min(distance(px,e1),distance(px,e2));
+        if(progress<=0.)return 0.;if(progress>=1.)return 1.;
+        float radius=mix(4.,327.,progress);
+        return 1.-smoothstep(radius-18.,radius+18.,d);
+      }
+      float ruptureMarkReveal(vec2 px,float progress){
+        if(progress<=0.)return 0.;if(progress>=1.)return 1.;
+        // Actual nontransparent marks in reference atlas: hands/forearms y912–1521,
+        // chest y510–639, neck y383–509. A feathered travelling front, not a full-layer fade.
+        float order=px.y>850.?mix(.04,.56,clamp((1521.-px.y)/609.,0.,1.)):
+          (px.y>=510.?mix(.60,.77,clamp((639.-px.y)/129.,0.,1.)):
+           mix(.79,.95,clamp((509.-px.y)/126.,0.,1.)));
+        return smoothstep(order-.035,order+.035,progress);
+      }
+      float morphProgress(float p){return smoothstep(.34,.88,p);}
+      float globeWeight(float p){return smoothstep(.08,.31,p)*(1.-smoothstep(.52,.98,p));}
+      float eyeWeight(float p){return smoothstep(.30,.91,p);}
+      vec3 globeMorph(vec2 px,vec2 a,vec2 b,float p,vec2 startSize,vec2 endSize){
+        float m=morphProgress(p);vec2 size=mix(startSize,endSize,m);
+        vec2 l=(px-a)/size,r=(px-b)/size;
+        float d=min(dot(l,l),dot(r,r));
+        return (vec3(.38,.06,1.)*exp(-d*.85)+vec3(.93,.91,1.)*exp(-d*4.))*globeWeight(p);
+      }
+      void main(){
+        vec4 d=texture2D(displacement,(uv*(grid-1.)+.5)/grid)*255.;
+        vec2 off=(vec2(d.r*256.+d.g,d.b*256.+d.a)-32768.)/256.;
+        vec2 sampleUV=clamp(uv+off/(analysis-1.),0.,1.);
+        vec3 c=texture2D(video,sampleUV).rgb;
+        bool effects=any(greaterThan(stateMix,vec4(0.)))||any(greaterThan(ruptureParts,vec4(0.)));
+        if(effects){
+        vec4 f=texture2D(tracking,(sampleUV*(grid-1.)+.5)/grid)*255.;
+        vec2 back=(vec2(f.r*256.+f.g,f.b*256.+f.a)-32768.)/256.;
+        vec2 refUV=clamp(sampleUV+back/(analysis-1.),0.,1.);
+        vec2 px=refUV*vec2(1440.,2560.);
+        float rup=max(max(ruptureParts.x,ruptureParts.y),max(ruptureParts.z,ruptureParts.w));
+        if(stateMix.x>0.){vec4 arm=texture2D(armPatch,refUV);c=mix(c,arm.rgb,arm.a*stateMix.x);}
+        if(stateMix.y>0.&&rup<1.&&px.y<400.){vec4 eye=texture2D(irisPatch,(px+vec2(1440.,1800.))/vec2(2880.,2560.));c=mix(c,eye.rgb,eye.a*stateMix.y*(1.-rup));}
+        if(ruptureParts.y>0.){vec4 mark=texture2D(irisPatch,px/vec2(2880.,2560.));float markMix=ruptureMarkReveal(px,ruptureParts.y);c=mix(c,mark.rgb,mark.a*markMix);}
+        if(stateMix.z>0.){
+          float p=stateMix.z;vec2 rp=refUV*(analysis-1.);float shade=smoothstep(0.,.55,p);
+          float matte=shadowAt(px,rp);
+          bool skinArea=(rp.x>222.&&rp.x<301.&&rp.y>96.&&rp.y<245.)||(rp.x>80.&&rp.x<150.&&rp.y>500.&&rp.y<580.)||(rp.x>375.&&rp.x<445.&&rp.y>500.&&rp.y<580.);
+          float warm=skinArea?smoothstep(2./255.,10./255.,c.r-c.g)*smoothstep(6./255.,21./255.,c.r-c.b):0.;
+          float skin=max(matte,warm);c=mix(c,c*.035,skin*shade);
+          float flames=eyeWeight(p);
+          vec3 glow=globeMorph(rp,globeCenters.xy,globeCenters.zw,p,vec2(10.,8.),vec2(13.,3.2));
+          vec2 fq=(rp-vec2(260.61,117.345))*(8./3.)/mix(.65,1.,flames)+vec2(144.,96.);
+          if(fq.x>=0.&&fq.x<288.&&fq.y>=0.&&fq.y<144.){float j=floor(flameFrame);vec3 ff=mix(flameAt(fq,j),flameAt(fq,mod(j+1.,180.)),fract(flameFrame));float chroma=max(ff.b-ff.g,0.);ff=clamp(ff+chroma*vec3(-flameColorGrade.x,-flameColorGrade.y,flameColorGrade.z*(1.-ff.b)),0.,1.);glow=1.-(1.-clamp(glow,0.,1.))*(1.-ff*flames);}
+          c=1.-(1.-c)*(1.-clamp(glow*(1.-rup),0.,1.));
+        }
+        if(rup>0.&&px.y<500.){
+          vec4 bone=texture2D(irisPatch,(px+vec2(1440.,0.))/vec2(2880.,2560.));
+          float boneMix=ruptureParts.x*ruptureMaskReveal(px,ruptureParts.x);
+          c=mix(c,bone.rgb,bone.a*boneMix);
+          if(px.x>=575.&&px.x<820.&&px.y>=245.&&px.y<365.){
+            vec4 reserve=texture2D(irisPatch,(px+vec2(1440.,755.))/vec2(2880.,2560.));
+            vec4 over=texture2D(irisPatch,(px+vec2(1440.,1155.))/vec2(2880.,2560.));
+            float reserveMix=ruptureParts.z*(1.-ruptureParts.w);
+            c=mix(c,reserve.rgb,reserve.a*reserveMix);
+            if(reserveMix>0.){float socket=texture2D(irisPatch,(px+vec2(1440.,reserveMaskOffset))/vec2(2880.,2560.)).a;if(socket>0.)c=mix(c,reserveFlame(px),socket*reserveMix);}
+            float op=ruptureParts.w;
+            c=mix(c,over.rgb,over.a*eyeWeight(op));
+          }
+          if(ruptureParts.w>0.){
+            // Same globe-to-eye morph in mask reference coordinates, centred on its sockets.
+            vec3 rg=globeMorph(px,reserveTargetCenters.xy,reserveTargetCenters.zw,ruptureParts.w,vec2(26.,21.),vec2(34.,8.5));
+            c=1.-(1.-c)*(1.-clamp(rg,0.,1.));
+          }
+        }
+        }
+        float region=regionAt(sampleUV);
+        vec4 entry=texture2D(palette,vec2((region+.5)/20.,.5));
+        if(highlight>.5&&region>.5)c=mix(c,entry.rgb,.40);
+        gl_FragColor=vec4(mix(vec3(.92),c,entry.a),1.);
+      }`));
+    gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));gl.useProgram(p);
+
+    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(p,'pos');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    function tex(unit,fmt,ww,hh,filter){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);for(const n of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,n,filter);for(const n of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,n,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,fmt,ww,hh,0,fmt,gl.UNSIGNED_BYTE,null);return t;}
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
+    const vt=tex(0,gl.RGBA,1,1,gl.LINEAR),mt=tex(1,gl.LUMINANCE,w,h,gl.NEAREST),pt=tex(2,gl.RGBA,labels.length,1,gl.NEAREST),dtTex=tex(3,gl.RGBA,motion.gw,motion.gh,gl.LINEAR),tr=tex(4,gl.RGBA,motion.gw,motion.gh,gl.LINEAR),at=tex(5,gl.RGBA,1,1,gl.LINEAR),et=tex(6,gl.RGBA,1,1,gl.LINEAR),ot=tex(7,gl.RGBA,1,1,gl.LINEAR);
+    if(gl.getParameter(gl.MAX_TEXTURE_SIZE)<Math.max(...overMeta.size))throw Error('GPU não comporta o atlas de Sobrecarga');
+    for(const [unit,t,img] of [[5,at,armImage],[6,et,irisImage],[7,ot,overImage]]){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);}
+
+    const u=n=>gl.getUniformLocation(p,n);
+    gl.uniform1i(u('video'),0);gl.uniform1i(u('mask'),1);gl.uniform1i(u('palette'),2);gl.uniform1i(u('displacement'),3);gl.uniform1i(u('tracking'),4);gl.uniform1i(u('armPatch'),5);gl.uniform1i(u('irisPatch'),6);gl.uniform1i(u('overloadAtlas'),7);
+    gl.uniform2f(u('grid'),motion.gw,motion.gh);gl.uniform2f(u('analysis'),w,h);gl.uniform2f(u('atlasSize'),...overMeta.size);
+    gl.uniform4f(u('globeCenters'),...overMeta.globeCenters.flat());gl.uniform3f(u('flameColorGrade'),...overMeta.flameColorGrade);
+    gl.uniform1f(u('reserveMaskOffset'),reserveFX.maskOffset);gl.uniform4f(u('reserveTargetCenters'),...reserveFX.targetCenters.flat());gl.uniform4f(u('reserveDonorCenters'),...reserveFX.donorCenters.flat());gl.uniform2f(u('reserveFlameScale'),...reserveFX.scale);gl.uniform3f(u('reserveCore'),...reserveFX.coreRGB.map(x=>x/255));
+    const hi=u('highlight'),sm=u('stateMix'),ff=u('flameFrame'),rpU=u('ruptureParts'),shadowU=u('refinedShadow');
+    const pixels=new Uint8Array(w*h),palette=new Uint8Array(labels.length*4);
+
+    function info(){if(current<0)return;const [x,y,n]=centers[current][+$('pick').value];$('trackinfo').textContent=`Centro na fonte: ${x.toFixed(1)}, ${y.toFixed(1)} · ${n} pixels da máscara`;}
+    function render(){uiDirty=true;scheduler.invalidate();}
+    function draw(){
+      if(!ready)return;
+      if(motionDirty){motionDirty=false;
+      motion.delta(current,clocks.phases,clocks.amps,shift);packDisplacement(shift,packed);
+      gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,dtTex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,motion.gw,motion.gh,gl.RGBA,gl.UNSIGNED_BYTE,packed);
+      }
+      if(paletteDirty){paletteDirty=false;colorsRGB.forEach((c,i)=>palette.set([...c,checks[i].checked?255:0],i*4));
+      gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,pt);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,labels.length,1,gl.RGBA,gl.UNSIGNED_BYTE,palette);
+      }
+      gl.viewport(0,0,canvas.width,canvas.height);gl.uniform1f(shadowU,$('refined-shadow').checked?1:0);gl.uniform1f(hi,$('overlay').checked?1:0);
+      const mix=deriveStateMix(currentControls),parts=deriveRuptureParts(currentControls);
+      gl.uniform4f(sm,...mix);gl.uniform4f(rpU,...parts);gl.uniform1f(ff,flamePhase);
+      gl.drawArrays(gl.TRIANGLE_STRIP,0,4);draws++;
+      if(draws===1){window.fearnessBodyDrawn=true;window.dispatchEvent(new Event("fearness-body-first-draw"));} if(window.siteEmbed)window.siteEmbed.drawn();
+    }
+    function decode(i){let row=0,prev=0;for(let j=offsets[i];j<offsets[i+1];j++){const v=runs[j],end=v&1023,k=v>>>10;if(end<=prev||end>w||k>=labels.length||row>=h)throw Error('Mapa inválido, quadro '+i);pixels.fill(k,row*w+prev,row*w+end);prev=end;if(end===w){row++;prev=0;}}if(row!==h||prev!==0)throw Error('Mapa incompleto');}
+    function update(time,force=false){
+      if(v.readyState<2||v.seeking&&!force)return;
+      const i=Math.min(frames-1,Math.max(0,Math.round(time*fps)));
+      if(i===current&&ready&&!force)return;
+      gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,vt);const size=v.videoWidth+'x'+v.videoHeight;
+      if(videoSize!==size){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);videoSize=size;}else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,v);uploads++;
+      if(i!==current){
+        for(let j=0;j<motion.k;j++)refFlow[j]=track[i*motion.k+j]/16;
+        packDisplacement(refFlow,refPacked);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,tr);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,motion.gw,motion.gh,gl.RGBA,gl.UNSIGNED_BYTE,refPacked);
+        decode(i);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,mt);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.LUMINANCE,gl.UNSIGNED_BYTE,pixels);
+        if(current>=0){const d=(i-current+frames)%frames;if(d<frames/2)flamePhase=(flamePhase+d)%overMeta.frames;}
+        current=i;clocks.advance(i);motionDirty=true;
+        shared.media(i,frames,fps,flamePhase);
+      }
+      ready=true;uiDirty=true;render();return true;
+    }
+    const hasRVFC=typeof v.requestVideoFrameCallback==='function';
+    function scheduleVideo(){if(hasRVFC)v.requestVideoFrameCallback((_,m)=>{lastMedia=m.mediaTime;update(m.mediaTime);scheduleVideo();});}
+    function flushUI(t,force=false){
+      if(!force&&(!uiDirty||t-lastUI<100))return;
+      lastUI=t;uiDirty=false;
+      syncStateButtons();syncMixUI();$('state-info').textContent=stateSummary();
+      GROUPS.forEach((g,i)=>{const rate=clocks.targetRates[i],amp=clocks.targetAmps[i];$(g+'-rate').value=rate;$(g+'-amp').value=amp;$(g+'-rate-out').textContent=rate.toFixed(2).replace('.',',')+'×';$(g+'-amp-out').textContent=amp.toFixed(2).replace('.',',')+'×';$(g+'-phase').textContent=`${(clocks.phases[i]/fps).toFixed(2)} s`;});
+      if(current>=0){if(!drag)$('seek').value=current;$('frame').textContent=`${current} / ${frames-1}`;info();}
+      $('performance-info').textContent=`${canvas.width} × ${canvas.height} · ${draws} composições · ${uploads} quadros enviados à GPU`;
+    }
+    function tick(t,dirty){
+      const dt=lastT===null?0:Math.min((t-lastT)/1000,.1);lastT=t;
+      let fresh=false;if(!hasRVFC&&!v.paused&&v.currentTime!==lastMedia){lastMedia=v.currentTime;fresh=!!update(lastMedia);}
+      const changed=engine.advance(dt);
+      if(changed){const wasReady=ruptureReady(currentControls);refreshEngine();applyMotion(false);uiDirty=true;if(wasReady!==ruptureReady(currentControls))syncStateButtons();}
+      const motionChanged=clocks.smoothAmps(dt);if(motionChanged)motionDirty=true;
+      if(dirty||fresh||changed||motionChanged)draw();
+      if(changed&&!engine.active){flushUI(t,true);if(desired!==engine.state&&embedConfig.visible)requestDesired();}else flushUI(t);
+      // Preserve time while active, but no perpetual RAF when paused and idle.
+      const settling=clocks.amps.some((a,i)=>Math.abs(a-clocks.targetAmps[i])>=.0001);
+      const again=engine.active||settling||(!hasRVFC&&!v.paused)||uiDirty;
+      if(!again)lastT=null;
+      return again;
+    }
+    const scheduler=makeScheduler({requestFrame:requestAnimationFrame.bind(window),cancelFrame:cancelAnimationFrame.bind(window),onFrame:tick});
+    function setGroup(i,r,a,updateUI=true){clocks.set(i,r,a);uiDirty=true;scheduler.wake();if(!updateUI)return;const g=GROUPS[i];$(g+'-rate').value=clocks.targetRates[i];$(g+'-amp').value=clocks.targetAmps[i];$(g+'-rate-out').textContent=clocks.targetRates[i].toFixed(2).replace('.',',')+'×';$(g+'-amp-out').textContent=clocks.targetAmps[i].toFixed(2).replace('.',',')+'×';}
+
+    GROUPS.forEach((g,i)=>{const r=$(g+'-rate'),a=$(g+'-amp');r.oninput=a.oninput=()=>setGroup(i,+r.value,+a.value);});
+    document.querySelectorAll('[data-preset]').forEach(b=>b.onclick=()=>PRESETS[b.dataset.preset].forEach(([r,a],i)=>setGroup(i,r,a)));
+    $('sync').onclick=()=>{if(current>=0){clocks.sync(current);shared.syncMotion();motionDirty=true;render();}};
+    document.querySelectorAll('[data-state]').forEach(b=>{b.disabled=false;b.onclick=()=>startTransition(b.dataset.state);});
+
+    const manual=()=>{engine.manual(currentControls);refreshEngine();applyMotion();syncStateButtons();syncMixUI();if(ready)render();};
+    const bindSlider=(id,key)=>{$(id).disabled=false;$(id).oninput=()=>{currentControls[key]=+$(id).value;manual();};};
+    bindSlider('seal-mix','seal');bindSlider('iris-mix','iris');bindSlider('over-mix','over');bindSlider('rupture-mask-mix','mask');bindSlider('rupture-marks-mix','marks');bindSlider('rupture-reserve-mix','rupReserve');bindSlider('rupture-over-mix','rupOver');
+
+    $('cancel-transition').onclick=()=>cancelTransition();
+    const refreshPalette=()=>{paletteDirty=true;render();};
+    checks.forEach(c=>c.onchange=refreshPalette);$('overlay').onchange=render;$('pick').onchange=info;
+    $('all').onclick=()=>{checks.forEach(c=>c.checked=true);refreshPalette();};
+    $('body').onclick=()=>{checks.forEach((c,i)=>c.checked=i>0);refreshPalette();};
+    $('isolated').onclick=()=>{checks.forEach((c,i)=>c.checked=i===+$('pick').value);refreshPalette();};
+    $('play').onclick=async()=>{if(v.paused){try{await v.play();}catch(e){status.textContent=e.message;}}else v.pause();};
+    v.addEventListener('play',()=>{$('play').textContent='Pausar';shared.play(true);scheduler.wake();});v.addEventListener('pause',()=>{$('play').textContent='Reproduzir';shared.play(false);scheduler.wake();});
+    $('reset').onclick=()=>{clocks.sync(0);shared.seek(0,fps,flamePhase);motionDirty=true;v.currentTime=0;if(current===0)render();};
+    $('seek').max=frames-1;$('seek').oninput=e=>{drag=true;clocks.sync(+e.target.value);shared.seek(+e.target.value,fps,flamePhase);motionDirty=true;v.currentTime=+e.target.value/fps;};$('seek').onchange=()=>{drag=false;};
+    v.addEventListener('seeked',()=>update(v.currentTime,true));v.addEventListener('loadeddata',()=>update(v.currentTime,true));
+    if(v.readyState>=2)update(v.currentTime,true);
+    ['play','reset','all','isolated','seek','cancel-transition'].forEach(id=>$(id).disabled=(id==='cancel-transition'));
+    $('render-quality').onchange=()=>{const [width,height]=qualitySize($('render-quality').value);canvas.width=width;canvas.height=height;uiDirty=true;render();};
+    $('refined-shadow').onchange=render;
+    status.textContent=`${labels.length-1} regiões · ${frames.toLocaleString('pt-BR')} quadros · fase 10 pronta para teste`;
+    syncStateButtons();syncMixUI();setPreset('normal');scheduleVideo();scheduler.invalidate();
+    window.modularBody={configure(config){
+      const before=embedConfig;embedConfig={...embedConfig,...config}; desired=embedConfig.target;
+      const first=!configured||!window.fearnessBodyDrawn;configured=true;
+      if(first||embedConfig.mobile||!embedConfig.motion){if(first||engine.active||engine.state!==desired){engine.manual(stableControls(desired));refreshEngine();applyMotion(false);motionDirty=true;render();}}
+      else if(desired!==before.target||(!engine.active&&engine.state!==desired)){requestDesired();}
+      if(embedConfig.visible&&embedConfig.motion&&!document.hidden){v.play().catch(()=>{});}else v.pause();
+      if(!embedConfig.visible) v.pause();
+      window.siteEmbed?.update();
+    },snapshot:()=>shared.snapshot(),stats:()=>({draws,uploads})};
+    window.dispatchEvent(new Event('site-body-api-ready'));
+  }catch(e){status.textContent='Não foi possível iniciar: '+e.message;console.error(e);window.siteEmbed?.fail(e.message);}
+})();

@@ -1,0 +1,20 @@
+{
+  "frames": 1196,
+  "grid": [
+    31,
+    55
+  ],
+  "analysis": [
+    540,
+    960
+  ],
+  "torsoPoints": 114,
+  "explainedVariance": 0.9886228442192078,
+  "signalMin": -1.4085839986801147,
+  "signalMax": 1.88974130153656,
+  "bodyFieldMaxAbs": 3.36641263961792,
+  "residualMaxAbs": 1.6066027879714966,
+  "encoding": "float32 little-endian: respiration N scalars then GW*GH*2; residuals group-major hair, fur; each N*GH*GW*2",
+  "model": "measured backward optical flow approximation; common torso PCA + local residuals; no new oscillator",
+  "sourceLoopFrames": 1196
+}

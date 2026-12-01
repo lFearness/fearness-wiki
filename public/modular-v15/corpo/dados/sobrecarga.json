@@ -1,0 +1,68 @@
+{
+  "frames": 180,
+  "fps": 60,
+  "tile": [
+    288,
+    144
+  ],
+  "columns": 12,
+  "size": [
+    3996,
+    2160
+  ],
+  "shadowOrigin": [
+    3456,
+    0
+  ],
+  "shadowSize": [
+    540,
+    960
+  ],
+  "eyeAnchor": [
+    260.61,
+    117.345
+  ],
+  "eyeCenter": [
+    144.0,
+    96
+  ],
+  "sourceStart": 229,
+  "sourceFrames": 570,
+  "seamBlendFrames": 8,
+  "globeCenters": [
+    [
+      243.0,
+      118.125
+    ],
+    [
+      277.875,
+      118.125
+    ]
+  ],
+  "irisReference1440": [
+    [
+      648,
+      315
+    ],
+    [
+      741,
+      315
+    ]
+  ],
+  "previousGlobeCenters": [
+    [
+      239.46,
+      117.33
+    ],
+    [
+      281.76,
+      117.36
+    ]
+  ],
+  "flameColorGrade": [
+    0.22,
+    0.6,
+    0.18
+  ],
+  "flameAlignment": "original"
+}

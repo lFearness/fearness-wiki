@@ -1,0 +1,193 @@
+{
+  "size": [
+    2880,
+    2560
+  ],
+  "eyeBox": [
+    575,
+    245,
+    820,
+    365
+  ],
+  "eyeOffsets": [
+    755,
+    1155
+  ],
+  "irisOffset": 1800,
+  "donorAlignment": [
+    0,
+    14
+  ],
+  "sourceFrames": 1196,
+  "notes": "Rupture eye textures follow the shared mesh. Reserva has animated flame pixels from the existing Sobrecarga atlas, recolored and confined by inward-feathered socket mattes.",
+  "reserveSocketRevision": "Interior preto completo, sem ossos internos; borda violeta original preservada.",
+  "reserveFlames": {
+    "frames": 180,
+    "fps": 60,
+    "maskOffset": 1355,
+    "maskBox": [
+      575,
+      245,
+      820,
+      365
+    ],
+    "socketPolygons": [
+      [
+        [
+          29,
+          68
+        ],
+        [
+          35,
+          59
+        ],
+        [
+          44,
+          54
+        ],
+        [
+          55,
+          51
+        ],
+        [
+          65,
+          51
+        ],
+        [
+          75,
+          55
+        ],
+        [
+          83,
+          64
+        ],
+        [
+          90,
+          75
+        ],
+        [
+          85,
+          82
+        ],
+        [
+          76,
+          88
+        ],
+        [
+          65,
+          92
+        ],
+        [
+          55,
+          93
+        ],
+        [
+          44,
+          90
+        ],
+        [
+          35,
+          85
+        ],
+        [
+          28,
+          79
+        ]
+      ],
+      [
+        [
+          150,
+          74
+        ],
+        [
+          156,
+          64
+        ],
+        [
+          164,
+          56
+        ],
+        [
+          175,
+          52
+        ],
+        [
+          188,
+          51
+        ],
+        [
+          199,
+          53
+        ],
+        [
+          209,
+          60
+        ],
+        [
+          216,
+          69
+        ],
+        [
+          217,
+          78
+        ],
+        [
+          209,
+          85
+        ],
+        [
+          198,
+          91
+        ],
+        [
+          185,
+          94
+        ],
+        [
+          174,
+          92
+        ],
+        [
+          163,
+          88
+        ],
+        [
+          154,
+          82
+        ]
+      ]
+    ],
+    "targetCenters": [
+      [
+        635,
+        317
+      ],
+      [
+        758,
+        317
+      ]
+    ],
+    "donorCenters": [
+      [
+        67,
+        81
+      ],
+      [
+        220,
+        81
+      ]
+    ],
+    "scale": [
+      0.44,
+      0.37
+    ],
+    "coreRGB": [
+      83,
+      5,
+      166
+    ],
+    "source": "elementos/sobrecarga-atlas.png",
+    "feather": "2 px inward, 1 px guard",
+    "mode": "interior replacement; purple rim preserved; no additive glow outside the matte"
+  }
+}

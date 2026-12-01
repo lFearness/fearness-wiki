@@ -1,0 +1,49 @@
+{
+  "resolution": [
+    1440,
+    2560
+  ],
+  "source": "midia/normal.mp4, first frame",
+  "nativeWeight": 0.65,
+  "legacyWeight": 0.35,
+  "boxes": [
+    [
+      570,
+      235,
+      830,
+      675
+    ],
+    [
+      195,
+      1310,
+      425,
+      1570
+    ],
+    [
+      980,
+      1310,
+      1210,
+      1570
+    ]
+  ],
+  "origins": [
+    [
+      3458,
+      962
+    ],
+    [
+      3458,
+      1406
+    ],
+    [
+      3458,
+      1670
+    ]
+  ],
+  "atlasSize": [
+    3996,
+    2160
+  ],
+  "meanAbsoluteDifferenceOnSupport": 0.016022084280848503,
+  "legacyRegionsPreserved": true
+}

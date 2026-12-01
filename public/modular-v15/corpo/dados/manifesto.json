@@ -1,0 +1,190 @@
+{
+  "source": "midia/normal.mp4 (Normal original com selos)",
+  "width": 1440,
+  "height": 2560,
+  "fps": 60,
+  "frames": 1196,
+  "maskWidth": 540,
+  "maskHeight": 960,
+  "labels": [
+    "fundo",
+    "sobretudo",
+    "calca",
+    "bota-esquerda",
+    "bota-direita",
+    "cinto",
+    "camisa",
+    "manga-esquerda",
+    "manga-direita",
+    "pelagem-esquerda",
+    "pelagem-direita",
+    "braco-esquerdo",
+    "braco-direito",
+    "pescoco-peitoral",
+    "rosto",
+    "cabelo",
+    "olho-esquerdo",
+    "olho-direito",
+    "selo-esquerdo",
+    "selo-direito"
+  ],
+  "colorsRGB": [
+    [
+      245,
+      245,
+      245
+    ],
+    [
+      75,
+      175,
+      85
+    ],
+    [
+      75,
+      130,
+      180
+    ],
+    [
+      75,
+      155,
+      195
+    ],
+    [
+      200,
+      140,
+      80
+    ],
+    [
+      220,
+      110,
+      65
+    ],
+    [
+      200,
+      85,
+      165
+    ],
+    [
+      190,
+      100,
+      120
+    ],
+    [
+      185,
+      145,
+      70
+    ],
+    [
+      150,
+      185,
+      65
+    ],
+    [
+      90,
+      155,
+      190
+    ],
+    [
+      245,
+      150,
+      75
+    ],
+    [
+      245,
+      175,
+      100
+    ],
+    [
+      220,
+      205,
+      120
+    ],
+    [
+      220,
+      155,
+      105
+    ],
+    [
+      180,
+      80,
+      185
+    ],
+    [
+      110,
+      100,
+      230
+    ],
+    [
+      100,
+      90,
+      220
+    ],
+    [
+      175,
+      100,
+      60
+    ],
+    [
+      205,
+      85,
+      90
+    ]
+  ],
+  "encoding": "row RLE uint16 LE: endpoint exclusive low 10 bits, label high 6; row ends at W",
+  "offsets": "offsets.u32 (word offsets, N+1)",
+  "keyframeStep": 6,
+  "flowGrid": [
+    31,
+    55
+  ],
+  "flowUnits": "backward current to first frame, 540x960 pixels *16, int16 LE, row major x,y",
+  "centers": "per frame, per label [cx,cy,pixel count]",
+  "totalRunWords": 10801259,
+  "reconstructionSampleFrames": 21,
+  "maxDifferentPixelsInSample": 0,
+  "minArea": [
+    194817,
+    128235,
+    49022,
+    13589,
+    13440,
+    4717,
+    12238,
+    7318,
+    6960,
+    11374,
+    11443,
+    1022,
+    1021,
+    3904,
+    2195,
+    14659,
+    205,
+    208,
+    12512,
+    12533
+  ],
+  "maxArea": [
+    209332,
+    134161,
+    55275,
+    14774,
+    14873,
+    5124,
+    12857,
+    7572,
+    7190,
+    11692,
+    11688,
+    1103,
+    1109,
+    4096,
+    2333,
+    15094,
+    237,
+    235,
+    13509,
+    13436
+  ],
+  "note": "Provisional masks, interpolation; 19 foreground regions + background. Exact partition does not measure segmentation accuracy."
+}
