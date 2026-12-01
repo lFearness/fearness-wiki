@@ -720,12 +720,11 @@ html.quadrant-follow,html.quadrant-follow body,html.quadrant-follow #content{ove
 .g2.selo>figure .fr>img,.g2.selo>figure .fr>.seal-clip { width:100%;height:100%;aspect-ratio:660/720;object-fit:contain;object-position:50% 50%; }
 
 
-/* Fase 15.3 — detalhes visuais independentes; imagem em foco, sem painel transversal. */
-#q0b.visual-quadrants,#q3b.visual-quadrants { align-items:start; }
-#q0b.visual-quadrants>.q,#q3b.visual-quadrants>.q {
+/* Fase 15.6 — somente vestimenta: detalhes independentes, imagem em foco. */
+#q0b.visual-quadrants { align-items:start; }
+#q0b.visual-quadrants>.q {
   display:block; min-width:0; grid-column:auto; align-self:start; overflow-wrap:break-word;
 }
-#q3b.visual-quadrants>.q:last-of-type:nth-of-type(odd) { grid-column:auto; }
 .visual-quadrants>.q>.d, .visual-quadrants>.q.open>.d {
   display:grid; grid-template-rows:0fr; max-height:none; width:100%; min-width:0;
   margin:0; padding:0; border:0; overflow:hidden;
@@ -740,7 +739,10 @@ html.quadrant-follow,html.quadrant-follow body,html.quadrant-follow #content{ove
   object-fit:contain; aspect-ratio:auto; margin:0; box-sizing:border-box;
 }
 @media(min-width:1000px){
- #q0b.visual-quadrants,#q3b.visual-quadrants{grid-template-columns:repeat(2,minmax(0,1fr));}
+ #q0b.visual-quadrants{grid-template-columns:repeat(2,minmax(0,1fr));}
  .visual-quadrants>.q.open{transform:none;}
 }
-@media(min-width:1560px){#q0b.visual-quadrants,#q3b.visual-quadrants{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(min-width:1560px){#q0b.visual-quadrants{grid-template-columns:repeat(3,minmax(0,1fr));}}
+
+/* O limite estável da reserva expandida permanece visível sobre o preenchimento. */
+#b3 .trk > .mk { inset:0 auto 0 0; width:3px; z-index:2; pointer-events:none; transition:none; }
