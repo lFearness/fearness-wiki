@@ -42,3 +42,12 @@ test('mistura convencional espera todas as camadas e usa o mesmo retângulo 9:16
  b.seeking=false;surface.present({},'elements');surface.release('elements');h.flush();const buffer=surface.canvas.last;assert.notEqual(buffer,a);assert.equal(buffer.width,1440);assert.equal(buffer.height,2560);assert.equal(buffer.calls.length,2);assert.deepEqual(buffer.calls.map(x=>x.args.slice(-4)),[[0,0,1440,2560],[0,0,1440,2560]]);assert.equal(h.frame.children.length,1);
  stop();surface.destroy();
  }finally{h.restore()}});
+
+
+test('renderizador recupera callback de vídeo perdido sem trocar o quadro por fundo branco',()=>{const h=harness();const si=globalThis.setInterval,ci=globalThis.clearInterval,perf=globalThis.performance;let tick,now=0,stop;try{
+ globalThis.setInterval=fn=>{tick=fn;return 99};globalThis.clearInterval=()=>{};Object.defineProperty(globalThis,'performance',{configurable:true,value:{now:()=>now}});
+ const surface=createStageSurface(h.frame),v=video();v.paused=false;let callbacks=0,cancels=0;v.requestVideoFrameCallback=()=>++callbacks;v.cancelVideoFrameCallback=()=>cancels++;
+ stop=createStageHqRenderer(h.frame,[v],surface);h.flush();assert.equal(callbacks,1);assert.equal(surface.canvas.last,v);
+ now=1000;tick();h.flush();assert.equal(callbacks,1);
+ now=2000;v.currentTime=2;tick();h.flush();assert.equal(callbacks,2);assert.equal(cancels,1);assert.equal(surface.canvas.dataset.frames,'2');assert.equal(surface.canvas.last,v);assert.equal(surface.canvas.width,1440);
+ }finally{stop?.();globalThis.setInterval=si;globalThis.clearInterval=ci;Object.defineProperty(globalThis,'performance',{configurable:true,value:perf});h.restore();}});

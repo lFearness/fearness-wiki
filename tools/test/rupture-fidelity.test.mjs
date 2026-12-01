@@ -28,6 +28,7 @@ test('pintor real: proteção usa olhos rastreados, máscara precede globos, eme
  // The painter reads the real fields by frame. Substitute correctly sized arrays;
  // geometry, timing and draw order are exercised, not WebGL pixels.
  const counts={1:570,5:460,2:243};for(const k of [1,5,2])d.fields[k]=new Uint8Array(counts[k]*135*240);
+ d.fields['5-rupture']=d.fields[5];
  const vs={1:{tag:'overload'},5:{tag:'reserve'},2:{tag:'rupture'}},frames={1:123,5:221,2:112};
  for(const t of [0,29,43,68,73,74,81,89]){log.length=0;modeCalls=[];painter.rupture(d,vs,frames,1,t/RUPTURE_FRAMES);
  if(t===0||t===89){assert.equal(log.filter(x=>x[0]==='draw').at(-1)[1],t===0?'overload':'rupture');assert.equal(modeCalls.length,0);}

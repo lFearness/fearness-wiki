@@ -22,7 +22,7 @@ test('controlador reaproveita a preparação, preserva os vizinhos e libera os d
  const prev=globalThis.document;globalThis.document=new EventTarget();document.hidden=false;let c;
  try{const v=Array.from({length:20},(_,k)=>new Video(k));c=new StageController(v,v.map(x=>String(x.k)),{warmBudget:()=>3});v[0].src='0';v[0].decoded();v[0].paused=false;
  const warming=c.warmNext(),first=c.ready(v[3],'3'),second=c.ready(v[3],'3');assert.equal(first,second);assert.equal(v[3].loads,1);v[3].decoded();await warming;await first;clearTimeout(c.warmTimer);
- const warm2=c.warmNext();v[4].decoded();await warm2;clearTimeout(c.warmTimer);assert.deepEqual(v.filter(x=>x.hasAttribute('src')).map(x=>x.k),[0,3,4]);assert.deepEqual(v.filter(x=>!x.paused).map(x=>x.k),[0]);
+ const warm2=c.warmNext();v[1].decoded();await warm2;clearTimeout(c.warmTimer);const warm3=c.warmNext();v[4].decoded();await warm3;clearTimeout(c.warmTimer);assert.deepEqual(v.filter(x=>x.hasAttribute('src')).map(x=>x.k),[0,1,3,4]);assert.deepEqual(v.filter(x=>!x.paused).map(x=>x.k),[0]);
  c.current=3;v[0].classList.toggle('is-visible',false);v[3].classList.toggle('is-visible',true);c.pruneWarm();assert(v[0].hasAttribute('src'));assert(!v[4].hasAttribute('src'));
  const loading=c.ready(v[7],'7');c.clearSource(v[7]);await assert.rejects(loading,/liberada/);const fresh=c.ready(v[7],'7');v[7].decoded();await fresh;assert.equal(v[7].loads,2);
  document.hidden=true;c.pruneWarm();assert.deepEqual(v.filter(x=>x.hasAttribute('src')).map(x=>x.k),[3]);
@@ -62,3 +62,5 @@ test('durante a sobreposição intermediária prepara somente um próximo vídeo
  c.primeFollowing(0,3);assert.equal(v[5].loads,1);assert.equal(v[2].loads,0);c.primeFollowing(0,3);assert.equal(v[5].loads,1);assert(v[5].paused);v[5].decoded();await new Promise(r=>setImmediate(r));assert.equal(c.warmJob,null);
  }finally{c?.destroy();globalThis.document=old}
 });
+
+test('Sobrecarga convencional: destino especulativo precede o intermediário, sem exceder orçamento',()=>{const doc=globalThis.document;globalThis.document={hidden:false};try{for(const [from,to,hop] of [[0,1,3],[4,1,5],[1,0,3],[1,4,5]])for(const budget of [0,1,3]){const calls=[];const c={current:from,target:from,seq:0,intent:new AbortController(),motion:()=>true,warmBudget:()=>budget,v:Array.from({length:8},(_,k)=>({k})),urls:Array.from({length:8},(_,k)=>String(k)),working:false,pruneWarm(){},warmList(){return intentWarmKeys(this.current,this.target,budget)},ready(v){calls.push(v.k);return Promise.resolve()},drive(){calls.push('drive')}};StageController.prototype.setTarget.call(c,to);assert.deepEqual(calls,budget>=2?[to,'drive']:['drive']);if(budget>=2)assert.deepEqual(c.warmList().slice(0,2),[hop,to]);}assert.deepEqual(warmKeys(0),[3,1,4]);assert.deepEqual(warmKeys(4),[5,1,0]);}finally{globalThis.document=doc}});
