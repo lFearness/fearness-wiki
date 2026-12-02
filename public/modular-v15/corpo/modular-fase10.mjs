@@ -222,8 +222,11 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
 
     function info(){if(current<0)return;const [x,y,n]=centers[current][+$('pick').value];$('trackinfo').textContent=`Centro na fonte: ${x.toFixed(1)}, ${y.toFixed(1)} · ${n} pixels da máscara`;}
     function render(){uiDirty=true;scheduler.invalidate();}
+    let pendingRaster=null;
     function draw(){
       if(!ready)return;
+      // Change the framebuffer only immediately before drawing, never in a separate paint.
+      if(pendingRaster){const [width,height]=pendingRaster;pendingRaster=null;if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}}
       if(motionDirty){motionDirty=false;
       motion.delta(current,clocks.phases,clocks.amps,shift);packDisplacement(shift,packed);
       gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,dtTex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,motion.gw,motion.gh,gl.RGBA,gl.UNSIGNED_BYTE,packed);
@@ -312,13 +315,14 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
     $('refined-shadow').onchange=render;
     status.textContent=`${labels.length-1} regiões · ${frames.toLocaleString('pt-BR')} quadros · fase 10 pronta para teste`;
     syncStateButtons();syncMixUI();setPreset('normal');scheduleVideo();scheduler.invalidate();
-    function resizeEmbedded(){const d=Math.min(2,devicePixelRatio||1),w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),desiredWidth=Math.min(w,h*9/16)*d;const key=desiredWidth<=720?'light':desiredWidth<=1080?'balanced':'full';const [width,height]=qualitySize(key);if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;render();}}
+    function resizeEmbedded(){const d=Math.min(2,devicePixelRatio||1),w=canvas.clientWidth,h=canvas.clientHeight;if(w<2||h<2)return;const desiredWidth=Math.min(w,h*9/16)*d,zoom=embedConfig.face!=='hidden';const key=desiredWidth<=720?'light':desiredWidth<=1080?'balanced':'full';let [width,height]=qualitySize(key);if(zoom&&desiredWidth<=540){width=540;height=960;}else if(zoom&&width>720&&desiredWidth<=1080){width=720;height=1280;}if(canvas.width!==width||canvas.height!==height||pendingRaster){pendingRaster=[width,height];render();}}
     if(window.siteEmbed){resizeEmbedded();window.addEventListener('resize',resizeEmbedded);}
     function resumeEmbedded(){if(!embedConfig.visible||!embedConfig.motion||document.hidden||!v.paused||playPending)return;lastVideoProgress=performance.now();playPending=true;v.play().catch(e=>{if(e.name!=='AbortError'&&embedConfig.visible)window.siteEmbed?.fail('Reprodução modular: '+e.message);}).finally(()=>{playPending=false;});scheduler.wake();}
     if(window.siteEmbed){v.addEventListener('pause',()=>{if(embedConfig.visible&&embedConfig.motion&&!document.hidden)setTimeout(resumeEmbedded,200);});document.addEventListener('visibilitychange',()=>{if(document.hidden)v.pause();else resumeEmbedded();});}
     window.modularBody={configure(config){
       const before=embedConfig;embedConfig={...embedConfig,...config}; desired=embedConfig.target;
       const first=!configured||!window.fearnessBodyDrawn;configured=true;
+      if(before.face!==embedConfig.face||before.visible!==embedConfig.visible)resizeEmbedded();
       if(first||embedConfig.mobile||!embedConfig.motion){if(first||engine.active||engine.state!==desired){engine.manual(stableControls(desired));refreshEngine();applyMotion(false);motionDirty=true;render();}}
       else if(desired!==before.target||(!engine.active&&engine.state!==desired)){requestDesired();}
       if(embedConfig.visible&&embedConfig.motion&&!document.hidden){resumeEmbedded();scheduler.wake();}else v.pause();
