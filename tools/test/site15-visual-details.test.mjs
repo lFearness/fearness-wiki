@@ -16,3 +16,8 @@ test('somente vestimenta tem abertura independente; transformação recupera pai
 test('expansão de altura sem limite e largura constante em ambos os layouts',()=>{
  for(const layout of ['desktop','mobile']){const css=read('src/styles/'+layout+'.css');assert.match(css,/grid-template-rows:0fr; max-height:none/);assert.match(css,/\.visual-quadrants>\.q\.open>\.d \{ grid-template-rows:1fr/);assert.match(css,/width:100%; max-width:none; height:auto; max-height:none/);assert.match(css,/grid-column:auto; align-self:start/);}
 });
+test('contrato CSS/JS: detalhes inline fechados não reservam altura; transição usa altura medida',()=>{
+ const js=read('src/systems/QuadrantGroup.js');
+ assert.match(js,/class="quadrant-inline-clip"/);assert.match(js,/function animateInline\(b, opening\)/);assert.match(js,/opening \? d\.scrollHeight : 0/);assert.match(js,/d\.style\.height = `\$\{target\}px`/);
+ for(const layout of ['desktop','mobile']){const css=read('src/styles/'+layout+'.css');assert.match(css,/\.qg > \.q:not\(\.open\) > \.d:not\(\[data-height-animating\]\) \{ height:0!important; \}/);assert.match(css,/transition:height var\(--quadrant-duration\) var\(--quadrant-ease\)/);assert.match(css,/--quadrant-duration:550ms/);}
+});
