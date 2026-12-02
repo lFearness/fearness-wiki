@@ -661,9 +661,9 @@ html[data-layout=mobile] .modular-frame > .modular-face-fallback.full{left:8%;ri
 /* Fase 15.20 — referência: painel de Anulação. Mesma evolução relativa
    da altura e da opacidade, independentemente da altura do conteúdo. */
 :root {
-  --quadrant-duration:700ms;
+  --quadrant-duration:600ms;
   --quadrant-ease:cubic-bezier(.42,0,.58,1);
-  --quadrant-fade:390ms;
+  --quadrant-fade:290ms;
   --quadrant-reveal-delay:100ms;
 }
 .qg > .q > .d, .qg > .q.open > .d {
@@ -699,3 +699,7 @@ section.nav-swipe-out.nav-swipe-settle,section.nav-swipe-preview.nav-swipe-settl
 @media(prefers-reduced-motion:reduce){section.nav-swipe-settle{transition:none!important}}
 
 html.nav-swiping section.nav-swipe-out{pointer-events:none}
+
+/* 15.28: seleção visual acompanha o deslocamento; estado lógico é confirmado no encaixe. */
+#nav[data-slide-selection] > button.on:not(.nav-slide-target){background:transparent;border-color:#2d2945;color:var(--mut)}
+#nav[data-slide-selection] > button.nav-slide-target{background:var(--pu);border-color:var(--pu);color:#fff}
