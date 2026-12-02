@@ -127,19 +127,19 @@ export const quadrants = {
   [
    "Máscara óssea",
    "Crânio com grandes chifres.",
-   "A máscara esquelética, com grandes chifres segmentados, cobre o rosto de Fearness e reproduz características do rosto da entidade derrotada na estrutura ritualística. Sua materialização é uma expressão temporária da constituição parcialmente assimilada, não a presença de outra consciência.<br><br>Os olhos da máscara acompanham as condições energéticas da transformação. Em Reserva, os orifícios escuros apresentam luminosidade roxa e efeitos flamejantes internos; na Sobrecarga, os olhos tornam-se brancos, contornados por brilho roxo, enquanto a pele visível assume uma aparência sombreada.<br><br>A máscara permanece materializada enquanto a Forsaken Rupture está ativa e desaparece quando a transformação é encerrada.",
+   "A máscara esquelética, com grandes chifres segmentados, reproduz características do rosto da entidade derrotada no ritual, manifestando parte de sua constituição assimilada.<br><br>Os orifícios da máscara permanecem escuros no estado Normal, apresentam chamas roxas internas em Reserva e tornam-se brancos com brilho roxo na Sobrecarga. A máscara desaparece ao término da transformação.",
    "assets/img/mascara-ossea.webp"
   ],
   [
    "Marcas negras",
    "Surgem por todo o corpo.",
-   "As marcas negras se distribuem pelos braços, ombros, peitoral, abdômen, coxas, pernas, pescoço e rosto. Nos braços, estendem-se das mãos aos ombros; no rosto, apresentam linhas verticais que partem da região dos olhos. Assim como a máscara, são manifestações da constituição da entidade parcialmente integrada a Fearness.<br><br>As marcas não são os enfaixados utilizados como selos. Os enfaixados contêm a manifestação da constituição assimilada, enquanto as marcas surgem no corpo durante a Forsaken Rupture, quando os selos estão removidos e existe excedente energético.<br><br>Seu aparecimento não representa uma continuação do ritual: a assimilação foi interrompida na estrutura subterrânea. As marcas são temporárias e recuam com o encerramento da transformação.",
+   "As marcas negras se distribuem pelos braços, ombros, peitoral, abdômen, coxas, pernas, pescoço e rosto. Nos braços, estendem-se das mãos aos ombros; no rosto, apresentam linhas verticais que partem da região dos olhos. Assim como a máscara, são manifestações da constituição da entidade parcialmente integrada a Fearness.<br><br>No encerramento por dissipação do excedente, as marcas recuam gradualmente. Ao atingir o limite metabólico, desaparecem de imediato.",
    "assets/img/marcas-negras.webp"
   ],
   [
    "Manifestação sombria",
    "Características sombrias da entidade.",
-   "Durante a Forsaken Rupture, as manifestações energéticas de Forsaken incorporam características da constituição da entidade assimilada, adquirindo uma aparência sombria. A alteração visual também se reflete na energia dissipada durante a utilização do poder.<br><br>Essa aparência não representa um novo poder nem uma fonte de energia independente. A anulação, a absorção, a conversão e a dissipação continuam sendo as funções originais de Forsaken, submetidas às condições de estabilidade do reservatório.<br><br>O que se modifica é a capacidade de armazenamento estável enquanto a transformação é sustentada pelo excedente energético. Encerrada a Rupture, suas características visuais deixam de se manifestar.",
+   "Durante a Forsaken Rupture, as manifestações energéticas de Forsaken incorporam características da constituição da entidade assimilada, adquirindo uma aparência sombria.<br><br>Essas características permanecem enquanto o excedente energético sustenta a transformação. Com seu encerramento, as manifestações retornam à aparência convencional de Forsaken.",
    "assets/img/manifestacao-sombria.webp"
   ]
  ],
