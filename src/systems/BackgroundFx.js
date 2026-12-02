@@ -5,12 +5,15 @@ export function resolveBackgroundStage({mobile=false,tab=0,desktopStage=0,charac
  return mobile?(Number(tab)===2?ruptureStage:characterStage):desktopStage;
 }
 // Cadência em tempo real, independente da velocidade das chamas e da leitura.
-const SPAWN_MS=[0,650,500,950,650,500];
+const MOBILE_BASE_MS=[0,650,500,950,650,500];
+const DESKTOP_SPAWN_MS=[0,255,185,390,255,185];
+const DESKTOP_CAPS=[0,5,7,4,5,7];
 export function backgroundCadenceMs(profile,{mobile=false,soft=false}={}){
- return Math.round((SPAWN_MS[profile]??0)*(mobile?.82:1)*(soft?1.25:1));
+ return Math.round(((mobile?MOBILE_BASE_MS:DESKTOP_SPAWN_MS)[profile]??0)*(mobile?.82:1)*(soft?1.25:1));
 }
 // Perfis e desenho dos relâmpagos portados do legado; ciclo de vida isolado.
 export function installBackgroundFx({mobile=false}={}){
+const wide=!mobile;
 const cv=document.createElement('canvas');cv.id='fx';cv.setAttribute('aria-hidden','true');document.body.prepend(cv);const x=cv.getContext('2d');if(!x){cv.remove();return ()=>{};}
 let W,H,fxTimer=0,fxFrame=0,scrollingUntil=0,clock=0,last=0,lastDraw=0,next=0,fxTab=-1,bolts=[];
 const ac=new AbortController();const listen=(target,event,fn,options={})=>target.addEventListener(event,fn,{...options,signal:ac.signal});
@@ -42,17 +45,17 @@ let rsT=0;rs();listen(window,'resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>
 // Cada manifestação nasce na borda e termina dentro da tela. Reservar sua área,
 // incluindo ramificações e brilho, impede a sobreposição entre raios independentes.
 let side=0;
-function mk(mode,compact=false){const p=profiles[mode],scale=Math.min(Math.min(W,H)*1.14,Math.max(W,H)*.70),len=scale*rand(...p.length)*(compact?.55:1);
- const k=mobileFX&&Math.random()<.90?(side++%2)*2:Math.floor(rand(0,4));
+function mk(mode,compact=false){const p=profiles[mode],scale=Math.min(Math.min(W,H)*1.14,Math.max(W,H)*.70),len=scale*rand(...p.length)*(compact?.55:1)*(wide?1.12:1);
+ const k=wide?(Math.random()<.76?(side++%2)*2:(Math.random()<.5?1:3)):mobileFX&&Math.random()<.90?(side++%2)*2:Math.floor(rand(0,4));
  const vertical=k===0||k===2,span=vertical?H:W,depth=vertical?W:H;
- const inward=mobileFX&&vertical?rand(.15,.40):rand(.35,.85),along=Math.sqrt(1-inward*inward),sgn=Math.random()<.5?-1:1;
+ const inward=wide&&vertical?rand(.42,.88):mobileFX&&vertical?rand(.15,.40):rand(.35,.85),along=Math.sqrt(1-inward*inward),sgn=Math.random()<.5?-1:1;
  const tangent=along*sgn,room=len*along+12;if(room>span-16||len*inward>depth-12)return null;
  const u=sgn>0?rand(8,span-room):rand(room,span-8);
  const sx=vertical?(k===0?0:W):u,sy=vertical?u:(k===1?0:H);
  const dx=vertical?(k===0?inward:-inward):tangent,dy=vertical?tangent:(k===1?inward:-inward),px=-dy,py=dx;
  const fit=(xx,yy)=>[Math.max(2,Math.min(W-2,xx)),Math.max(2,Math.min(H-2,yy))];
  const pts=[[sx,sy]],br=[],count=Math.max(5,Math.min(28,Math.round(len/rand(13,24))));let drift=0;
- for(let i=1;i<=count;i++){const q=i/count,step=len/count;drift=drift*.52+rand(-1,1)*step*p.jag;const [xx,yy]=fit(sx+dx*len*q+px*drift,sy+dy*len*q+py*drift);pts.push([xx,yy]);if(i>1&&i<count-1&&br.length<3&&Math.random()<p.branch){const B=[[xx,yy]],sign=Math.random()<.5?-1:1,n=Math.floor(rand(2,5));let bx=xx,by=yy;for(let j=0;j<n;j++){const f=step*rand(.35,.65),d=step*rand(.2,.7)*sign;bx+=dx*f+px*d;by+=dy*f+py*d;B.push(fit(bx,by))}br.push(B)}}
+ for(let i=1;i<=count;i++){const q=i/count,step=len/count;drift=drift*.52+rand(-1,1)*step*p.jag;const [xx,yy]=fit(sx+dx*len*q+px*drift,sy+dy*len*q+py*drift);pts.push([xx,yy]);if(i>1&&i<count-1&&br.length<3&&Math.random()<p.branch*(wide?1.12:1)){const B=[[xx,yy]],sign=Math.random()<.5?-1:1,n=Math.floor(rand(2,5));let bx=xx,by=yy;for(let j=0;j<n;j++){const f=step*rand(.35,.65),d=step*rand(.2,.7)*sign;bx+=dx*f+px*d;by+=dy*f+py*d;B.push(fit(bx,by))}br.push(B)}}
  const all=[[pts,1],...br.map(b=>[b,.48])],points=all.flatMap(([q])=>q),pad=p.flame?34:22;
  const bounds=[Math.min(...points.map(q=>q[0]))-pad,Math.min(...points.map(q=>q[1]))-pad,Math.max(...points.map(q=>q[0]))+pad,Math.max(...points.map(q=>q[1]))+pad];
  if(bolts.some(b=>bounds[0]<b.bounds[2]&&bounds[2]>b.bounds[0]&&bounds[1]<b.bounds[3]&&bounds[3]>b.bounds[1]))return null;
@@ -113,13 +116,14 @@ function f(t){fxFrame=0;if(document.hidden||!ambientMotion()){clearFX();last=0;r
  if(lastDraw&&t-lastDraw<interval-2){fxFrame=requestAnimationFrame(f);return}lastDraw=t;
  clock+=last?Math.min(120,t-last)*(soft?.65:1):0;last=t;bolts=bolts.filter(b=>clock-b.t0<b.life);
  measureReading(t);reading+=(readingTarget-reading)*.12;
- const max=soft||effect==='low'?1:effect==='normal'?Math.min(2,p.max):mobileFX?Math.min(3,p.max):p.max;
+ const limit=wide?DESKTOP_CAPS[mode]:p.max;
+ const max=soft||effect==='low'?1:effect==='normal'?Math.min(2,limit):wide?limit:mobileFX?Math.min(3,limit):limit;
  // Se não houver nenhum elemento, não aguardar outro intervalo sorteado.
  // Com a tela ocupada, o prazo fica vencido até existir espaço; jamais forçar colisão.
  if((!bolts.length||t>=next)&&bolts.length<max){
   let bolt=null;for(let attempt=0;attempt<18&&!bolt;attempt++)bolt=mk(mode);
   // Em uma tela estreita/vazia, tentar uma trajetória menor sem alterar o estilo.
-  if(!bolt&&!bolts.length)for(let attempt=0;attempt<12&&!bolt;attempt++)bolt=mk(mode,true);
+  if(!bolt&&(!bolts.length||wide))for(let attempt=0;attempt<12&&!bolt;attempt++)bolt=mk(mode,true);
   if(bolt){bolts.push(bolt);next=t+backgroundCadenceMs(mode,{mobile,soft})}
   else if(bolts.length)next=t+80; // Reavaliar espaço, sem sortear uma nova espera.
  }
