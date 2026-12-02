@@ -125,7 +125,7 @@ function qClose(b, restoreScroll = false) {
     rec.timer = setTimeout(() => { if (widePanels.get(g) === rec) wideRestore(rec); }, 590);
     b.dispatchEvent(new Event('q:closed')); return;
   }
-  const was = b.classList.contains('open'); qCloseInline(b); if (was) {if(restoreScroll&&env.isDesktop())followQuadrant(b,{opening:false,record:scrollRecords.get(b),detail:b.querySelector('.d'),motion:env.motion()});b.dispatchEvent(new Event('q:closed'));}
+  const was = b.classList.contains('open'); qCloseInline(b); if (was) {if(restoreScroll)followQuadrant(b,{opening:false,record:scrollRecords.get(b),detail:b.querySelector('.d'),motion:env.motion(),mobile:!env.isDesktop()});b.dispatchEvent(new Event('q:closed'));}
 }
 
 // Recalcula painéis abertos quando a janela muda (equivale ao wideRefresh do legado).
@@ -134,6 +134,20 @@ export function refreshWidePanels() {
     if (!env.isDesktop()) { const open = rec.b.classList.contains('open'); wideRestore(rec); rec.d.inert = false; if (open) qOpenInline(rec.b); }
     else widePlace(rec);
   }
+}
+
+// Mobile: texto, imagens estáticas e espaços da área aberta são alvos de fechamento.
+// Controles, links, seleção de texto e cliques cancelados continuam reservados ao usuário.
+const mobileDetailControls = 'a,button:not(.q),input,select,textarea,label,summary,video[controls],audio[controls],[role=button]:not(.q),[role=link],[role=slider],[role=checkbox],[contenteditable]:not([contenteditable=false]),.hs,.ref,.abtn';
+export function canCloseMobileDetail(event, detail, selection = globalThis.getSelection?.()) {
+  if (event.defaultPrevented || (event.button != null && event.button !== 0)) return false;
+  const target = event.target?.closest ? event.target : event.target?.parentElement;
+  if (!target || !detail.contains(target)) return false;
+  const control = target.closest(mobileDetailControls);
+  if (control && detail.contains(control)) return false;
+  if (selection && !selection.isCollapsed && String(selection).trim() &&
+      (detail.contains(selection.anchorNode) || detail.contains(selection.focusNode))) return false;
+  return true;
 }
 
 /** Constrói os cartões dentro de g. data: [[título, resumo, corpo, imagem|0, destaque?], ...] */
@@ -158,9 +172,20 @@ export function buildQuadrants(g, id, data) {
       stopQuadrantScroll(); const before={offset:b.getBoundingClientRect().top};
       if (visual) { if (o) qClose(b, true); }
       else g.querySelectorAll('.q').forEach(card=>qClose(card,o&&card===b));
-      if (!o) { b.querySelectorAll('img[data-src]').forEach(loadImg); qOpen(b); const rec=widePanels.get(g);if(env.isDesktop()){scrollRecords.set(b,before);if(rec?.b===b)rec.scrollRecord=before;followQuadrant(b,{opening:true,detail:rec?.b===b?rec.panel:b.querySelector('.d'),record:before,motion:env.motion()});} }
+      if (!o) { b.querySelectorAll('img[data-src]').forEach(loadImg); qOpen(b); const rec=widePanels.get(g);{scrollRecords.set(b,before);if(rec?.b===b)rec.scrollRecord=before;followQuadrant(b,{opening:true,detail:rec?.b===b?rec.panel:b.querySelector('.d'),record:before,motion:env.motion(),mobile:!env.isDesktop()});} }
     };
-    const detail = b.querySelector('.d'); detail.addEventListener('click',e=>{e.stopPropagation();if(!b.classList.contains('open')||e.target.closest('img,video,a,button:not(.q),input,select,textarea,[role=button],.hs,.ref,.abtn')||String(getSelection()||'').trim())return;qClose(b,true)}); detail.id = id + '-detail-' + i; detail.setAttribute('aria-hidden', 'true'); if (visual) detail.inert = true; b.setAttribute('aria-controls', detail.id);
+    const detail = b.querySelector('.d');
+    detail.addEventListener('click', e => {
+      // Uma única ação: o clique no conteúdo não deve subir até o botão do cartão.
+      e.stopPropagation();
+      if (!b.classList.contains('open')) return;
+      if (env.isDesktop()) {
+        // Mantém exatamente a política de interação anterior no desktop.
+        if (e.target.closest('img,video,a,button:not(.q),input,select,textarea,[role=button],.hs,.ref,.abtn') || String(getSelection() || '').trim()) return;
+      } else if (!canCloseMobileDetail(e, detail)) return;
+      qClose(b, true);
+    });
+    detail.id = id + '-detail-' + i; detail.setAttribute('aria-hidden', 'true'); if (visual) detail.inert = true; b.setAttribute('aria-controls', detail.id);
     g.appendChild(b);
   });
   return () => { const rec = widePanels.get(g); if (rec) wideRestore(rec); g.replaceChildren(); };
