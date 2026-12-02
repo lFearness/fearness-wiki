@@ -14,7 +14,7 @@ test('rosto modular oculto quando fechado; sem miniatura nem fallback visível',
 });
 test('o toque alterna o zoom sem propagar o clique e Escape o fecha',()=>{
  assert.match(stage,/mobile\?<button type="button" className=\{'modular-mobile-hotspot'\+\(open\?' enlarged':''\)\}[\s\S]*?aria-expanded=\{open\} onClick=\{e=>\{e.stopPropagation\(\);toggle\(\)\}\} onKeyDown=\{onKeyDown\}/);
- assert.match(stage,/const toggle=\(\)=>setOpen\(v=>!v\)/);
+ assert.match(stage,/const toggle=\(\)=>\{setFacePresented\(null\);setOpen\(v=>!v\)/);
  assert.match(stage,/if\(e.key==='Escape'\)\{close\(\)/);
 });
 test('círculo invisível coincide com o rosto desktop; modo aberto coincide com painel de zoom',()=>{
