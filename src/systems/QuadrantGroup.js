@@ -1,4 +1,4 @@
-import {followQuadrant,stopQuadrantScroll} from './QuadrantScroll.js';
+import {followQuadrant,stopQuadrantScroll,QUADRANT_DURATION} from './QuadrantScroll.js';
 import { protectHtml,protectedLabels } from '../content/protectedTerms.js';
 // Grupo de quadrantes expansíveis (ilha imperativa).
 // O React cria só o contêiner; os cartões são criados e movidos aqui, como no site anterior,
@@ -47,7 +47,7 @@ function animateInline(b, opening) {
   };
   if (!env.motion()) { settle(); return; }
   d.style.height = `${target}px`;
-  inlineTimers.set(d, setTimeout(settle, 580));
+  inlineTimers.set(d, setTimeout(settle, QUADRANT_DURATION + 40));
 }
 function qOpenInline(b) { animateInline(b, true); }
 function qCloseInline(b) { animateInline(b, false); }
@@ -78,7 +78,7 @@ function wideShape(rec) {
   panel.style.setProperty('--desk-right', Math.max(0, pr.right - gr.left - right) + 'px');
 }
 function wideAnimate(rec) {
-  cancelAnimationFrame(rec.raf); const end = performance.now() + 680;
+  cancelAnimationFrame(rec.raf); const end = performance.now() + QUADRANT_DURATION + 130;
   const tick = () => { if (widePanels.get(rec.g) !== rec) return; wideShape(rec); if (performance.now() < end) rec.raf = requestAnimationFrame(tick); };
   tick();
 }
@@ -128,7 +128,7 @@ function qClose(b, restoreScroll = false) {
     b.classList.remove('open'); b.setAttribute('aria-expanded', 'false'); rec.d.setAttribute('aria-hidden', 'true'); rec.d.inert = true;
     rec.panel.classList.remove('is-open'); wideAnimate(rec);
     if(restoreScroll&&env.isDesktop())followQuadrant(b,{opening:false,record:rec.scrollRecord,motion:env.motion()});
-    rec.timer = setTimeout(() => { if (widePanels.get(g) === rec) wideRestore(rec); }, 590);
+    rec.timer = setTimeout(() => { if (widePanels.get(g) === rec) wideRestore(rec); }, env.motion() ? QUADRANT_DURATION + 40 : 0);
     b.dispatchEvent(new Event('q:closed')); return;
   }
   const was = b.classList.contains('open'); qCloseInline(b); if (was) {if(restoreScroll)followQuadrant(b,{opening:false,record:scrollRecords.get(b),detail:b.querySelector('.d'),motion:env.motion(),mobile:!env.isDesktop()});b.dispatchEvent(new Event('q:closed'));}
@@ -186,8 +186,8 @@ export function buildQuadrants(g, id, data) {
       e.stopPropagation();
       if (!b.classList.contains('open')) return;
       if (env.isDesktop()) {
-        // Mantém exatamente a política de interação anterior no desktop.
-        if (e.target.closest('img,video,a,button:not(.q),input,select,textarea,[role=button],.hs,.ref,.abtn') || String(getSelection() || '').trim()) return;
+        // Imagens estáticas também fecham o detalhe no desktop; controles continuam protegidos.
+        if (e.target.closest('video,a,button:not(.q),input,select,textarea,[role=button],.hs,.ref,.abtn') || String(getSelection() || '').trim()) return;
       } else if (!canCloseMobileDetail(e, detail)) return;
       qClose(b, true);
     });

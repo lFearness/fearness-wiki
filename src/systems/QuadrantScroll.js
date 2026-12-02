@@ -6,7 +6,8 @@ export function openScrollTarget({top,bottom,viewport,current,offset=84}){
  // Para conteúdo curto, desloca só o necessário; longo: mantém o cabeçalho legível.
  return Math.max(0,current+Math.min(Math.max(0,bottom-usableBottom),top-offset));
 }
-export const scrollEase=t=>1-Math.pow(1-Math.max(0,Math.min(1,t)),3);
+export const QUADRANT_DURATION=700;
+export const scrollEase=t=>{const u=Math.max(0,Math.min(1,t));return u*u*(3-2*u);};
 let cancel=()=>{};
 export function stopQuadrantScroll(){cancel();}
 export function followQuadrant(card,{opening,record,motion,detail,mobile=false}){
@@ -15,19 +16,19 @@ export function followQuadrant(card,{opening,record,motion,detail,mobile=false})
  const root=document.documentElement,initial=scrollY,offset=Math.max(84,(document.querySelector('#nav')?.getBoundingClientRect().bottom||0)+12);
  // Guarda a posição anterior em relação ao cartão, não um número global de pixels.
  const previousOffset=record?.offset??offset;
- let raf=0,dead=false,start=null,prev=initial;const duration=motion?780:0;
+ let raf=0,dead=false,start=null,last=null,prev=initial;const duration=motion?QUADRANT_DURATION+230:0;
  root.classList.add('quadrant-follow');
  const abort=()=>{if(dead)return;dead=true;cancelAnimationFrame(raf);root.classList.remove('quadrant-follow');window.removeEventListener('wheel',abort,true);window.removeEventListener('touchstart',abort,true);window.removeEventListener('keydown',key,true);document.removeEventListener('fearness:tab',abort);};
  const key=e=>{if(['ArrowDown','ArrowUp','PageDown','PageUp','Home','End',' '].includes(e.key))abort();};
  window.addEventListener('wheel',abort,{capture:true,passive:true});window.addEventListener('touchstart',abort,{capture:true,passive:true});window.addEventListener('keydown',key,true);document.addEventListener('fearness:tab',abort);cancel=abort;
- const tick=now=>{if(dead||!card.isConnected||!card.closest('section.on'))return abort();start??=now;
+ const tick=now=>{if(dead||!card.isConnected||!card.closest('section.on'))return abort();start??=now;const dt=last===null?16.7:Math.min(50,Math.max(1,now-last));last=now;
   const r=card.getBoundingClientRect(),d=detail?.isConnected?detail.getBoundingClientRect():null;
   const absoluteTop=r.top+scrollY,absoluteBottom=Math.max(r.bottom,d?.bottom??r.bottom)+scrollY;
   const target=opening?openScrollTarget({top:absoluteTop-initial,bottom:absoluteBottom-initial,viewport:innerHeight,current:initial,offset}):Math.max(0,absoluteTop-previousOffset);
   const u=duration?Math.min(1,(now-start)/duration):1;
   const max=Math.max(0,document.scrollingElement.scrollHeight-innerHeight),goal=Math.min(max,target);
   // A abertura CSS fornece o deslocamento real. O filtro suaviza também a acomodação de imagens.
-  const next=u===1?goal:opening?prev+(goal-prev)*.22:initial+(goal-initial)*scrollEase(u);
+  const next=u===1?goal:opening?prev+(goal-prev)*(1-Math.exp(-dt/65)):initial+(goal-initial)*scrollEase(u);
   prev=Math.max(0,Math.min(max,next));scrollTo({top:prev,behavior:'instant'});
   if(u<1)raf=requestAnimationFrame(tick);else abort();
  };
@@ -64,7 +65,7 @@ function followMobileQuadrant(card,{opening,record,motion,detail}){
   const next=motion?prev+(goal-prev)*(1-Math.exp(-dt/65)):goal;
   prev=Math.max(0,Math.min(max,next));
   if(Math.abs(prev-scrollY)>.5)scrollTo({top:prev,behavior:'instant'});
-  if(motion&&(elapsed<780||(elapsed<1250&&Math.abs(goal-prev)>1)))raf=requestAnimationFrame(tick);else abort();
+  if(motion&&(elapsed<QUADRANT_DURATION+230||(elapsed<QUADRANT_DURATION+700&&Math.abs(goal-prev)>1)))raf=requestAnimationFrame(tick);else abort();
  };
  raf=requestAnimationFrame(tick);
 }
