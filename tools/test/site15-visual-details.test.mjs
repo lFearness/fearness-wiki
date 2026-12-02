@@ -85,4 +85,18 @@ test('15.30: dedicated desktop slide uses live panels and two native animations'
 test('15.30: body posters are modular, exclusively shown until matching draw, and mobile keeps renderer temporarily',()=>{const s=read('src/components/ModularStage.jsx');assert.match(s,/MODULAR_BODY_POSTERS=NAMES.map/);assert.match(s,/bodyPresented===NAMES\[index\]/);assert.match(s,/visibility:showBody\?'hidden':'visible'/);assert.match(s,/45000/);assert.match(s,/section.on,section.nav-swipe-preview/);assert.match(read('src/styles/experience.css'),/modular-iframe\{opacity:0;transition:none\}/);});
 test('15.30: optimized facial video preserves the original as a selectable source',()=>{const s=read('public/modular-v15/rosto/renderizador-integrado.mjs');assert.match(s,/liteSource\?'midia-otimizada\/rosto-normal-960.mp4':v.dataset.src/);assert.match(read('public/modular-v15/rosto/integrado.html'),/data-src="midia\/rosto-normal.mp4"/);});
 
-test('15.31: desktop uses native first-frame poster and waits for the first body draw before playing',()=>{const s=read('src/components/ModularStage.jsx'),b=read('public/modular-v15/corpo/modular-fase10.mjs'),h=read('index.html');assert.match(s,/bodyMatches=mobile\?bodyPresented===NAMES\[index\]:bodyPresented!==null/);assert.match(s,/!mobile&&posterIndex===0\?'modular-v15\/corpo\/posters\/normal-desktop.webp':MODULAR_BODY_POSTERS\[posterIndex\]/);assert.match(b,/if\(!embedConfig.mobile&&!window.fearnessBodyDrawn&&allowUnpainted!==true\)\{v.preload="auto";if\(!startupPlayTimer\)startupPlayTimer=setTimeout\(\(\)=>\{startupPlayTimer=0;resumeEmbedded\(true\);\},1500\);return;\}/);assert.match(b,/if\(draws===1&&window.siteEmbed&&!embedConfig.mobile\)\{clearTimeout\(startupPlayTimer\);startupPlayTimer=0;requestAnimationFrame\(\(\)=>resumeEmbedded\(\)\)/);assert.match(h,/poster.src = mobileBoot \? '\.\/modular-v15\/corpo\/posters\/normal.webp' : '\.\/modular-v15\/corpo\/posters\/normal-desktop.webp'/);});
+test('15.32: desktop reserves the frame without a body poster and reveals only a valid body draw',()=>{
+ const s=read('src/components/ModularStage.jsx'),b=read('public/modular-v15/corpo/modular-fase10.mjs'),h=read('index.html'),css=read('src/styles/experience.css');
+ assert.match(s,/bodyMatches=mobile\?bodyPresented===NAMES\[index\]:bodyPresented!==null/);
+ assert.match(s,/const showBody=ready&&bodyMatches/);
+ assert.match(s,/\{mobile&&<img className="modular-poster" src=\{MODULAR_BODY_POSTERS\[index\]\}/);
+ assert.equal((s.match(/className="modular-poster"/g)||[]).length,1);
+ assert.match(s,/showBody\?' ready':''/);
+ assert.match(css,/\.modular-frame\{position:relative;aspect-ratio:9\/16;overflow:hidden;background:#fff\}/);
+ assert.match(css,/\.modular-frame \.modular-iframe\{opacity:0;transition:none\}\.modular-frame \.modular-iframe.ready\{opacity:1\}/);
+ assert.match(b,/if\(!embedConfig.mobile&&!window.fearnessBodyDrawn&&allowUnpainted!==true\)/);
+ assert.match(b,/if\(draws===1&&window.siteEmbed&&!embedConfig.mobile\)/);
+ assert.match(h,/if \(mobileBoot\) \{\s*const poster = new Image\(\);\s*poster.fetchPriority = 'high';\s*poster.src = '\.\/modular-v15\/corpo\/posters\/normal.webp'/);
+ assert.doesNotMatch(h,/normal-desktop\.webp/);
+ assert.match(s,/FACE_POSTERS\[faceIndex\]/);
+});
