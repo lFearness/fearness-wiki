@@ -4,10 +4,15 @@ export function backgroundProfileForStage(stage){return [0,2,3,1,0,1,4,5][Number
 export function resolveBackgroundStage({mobile=false,tab=0,desktopStage=0,characterStage=0,ruptureStage=2}={}){
  return mobile?(Number(tab)===2?ruptureStage:characterStage):desktopStage;
 }
+// Cadência em tempo real, independente da velocidade das chamas e da leitura.
+const SPAWN_MS=[0,650,500,950,650,500];
+export function backgroundCadenceMs(profile,{mobile=false,soft=false}={}){
+ return Math.round((SPAWN_MS[profile]??0)*(mobile?.82:1)*(soft?1.25:1));
+}
 // Perfis e desenho dos relâmpagos portados do legado; ciclo de vida isolado.
 export function installBackgroundFx({mobile=false}={}){
 const cv=document.createElement('canvas');cv.id='fx';cv.setAttribute('aria-hidden','true');document.body.prepend(cv);const x=cv.getContext('2d');if(!x){cv.remove();return ()=>{};}
-let W,H,fxTimer=0,fxFrame=0,scrollingUntil=0,clock=0,last=0,lastDraw=0,next=180,fxTab=-1,bolts=[];
+let W,H,fxTimer=0,fxFrame=0,scrollingUntil=0,clock=0,last=0,lastDraw=0,next=0,fxTab=-1,bolts=[];
 const ac=new AbortController();const listen=(target,event,fn,options={})=>target.addEventListener(event,fn,{...options,signal:ac.signal});
 const reduced=matchMedia('(prefers-reduced-motion: reduce)'),desktopMotion=matchMedia('(min-width:1000px), (hover:hover) and (pointer:fine)');
 const ambientMotion=()=>motionAllowed();
@@ -32,12 +37,12 @@ const profiles=[
  {max:3,gap:[400,900],length:[.30,.64],jag:.96,branch:.13,life:[1450,2200],grow:[250,410],alpha:.88,width:1.16,flame:true},
  {max:4,gap:[340,740],length:[.32,.66],jag:1.06,branch:.16,life:[1350,2100],grow:[230,350],alpha:.98,width:1.22,flame:true}
 ];
-function rs(){const d=Math.min(devicePixelRatio||1,mobileFX||activeQuality()==='performance'?1:1.5);W=innerWidth;H=innerHeight;cv.width=Math.round(W*d);cv.height=Math.round(H*d);x.setTransform(d,0,0,d,0,0);bolts=[];next=clock+120}
+function rs(){const d=Math.min(devicePixelRatio||1,mobileFX||activeQuality()==='performance'?1:1.5);W=innerWidth;H=innerHeight;cv.width=Math.round(W*d);cv.height=Math.round(H*d);x.setTransform(d,0,0,d,0,0);bolts=[];next=0}
 let rsT=0;rs();listen(window,'resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{if(innerWidth!==W||Math.abs(innerHeight-H)>=120){rs();wakeFX()}},180)});
 // Cada manifestação nasce na borda e termina dentro da tela. Reservar sua área,
 // incluindo ramificações e brilho, impede a sobreposição entre raios independentes.
 let side=0;
-function mk(mode){const p=profiles[mode],scale=Math.min(Math.min(W,H)*1.14,Math.max(W,H)*.70),len=scale*rand(...p.length);
+function mk(mode,compact=false){const p=profiles[mode],scale=Math.min(Math.min(W,H)*1.14,Math.max(W,H)*.70),len=scale*rand(...p.length)*(compact?.55:1);
  const k=mobileFX&&Math.random()<.90?(side++%2)*2:Math.floor(rand(0,4));
  const vertical=k===0||k===2,span=vertical?H:W,depth=vertical?W:H;
  const inward=mobileFX&&vertical?rand(.15,.40):rand(.35,.85),along=Math.sqrt(1-inward*inward),sgn=Math.random()<.5?-1:1;
@@ -97,7 +102,7 @@ function f(t){fxFrame=0;if(document.hidden||!ambientMotion()){clearFX();last=0;r
   const previous=profiles[fxTab];
   if(!previous||!mode||previous.flame!==p.flame)clearFX();
   else bolts.forEach(b=>{b.life=Math.min(b.life,Math.max(b.grow+1,clock-b.t0+240))});
-  fxTab=mode;cv.dataset.fxProfile=String(mode);readingAt=-Infinity;next=clock;last=0;lastDraw=0;
+  fxTab=mode;cv.dataset.fxProfile=String(mode);readingAt=-Infinity;next=0;last=0;lastDraw=0;
  }
  if(!mode){ // O normal não desenha, nem faz medições de leitura ou cálculos de trajetórias.
   fxTimer=setTimeout(()=>{fxFrame=requestAnimationFrame(f)},80);return;
@@ -109,14 +114,22 @@ function f(t){fxFrame=0;if(document.hidden||!ambientMotion()){clearFX();last=0;r
  clock+=last?Math.min(120,t-last)*(soft?.65:1):0;last=t;bolts=bolts.filter(b=>clock-b.t0<b.life);
  measureReading(t);reading+=(readingTarget-reading)*.12;
  const max=soft||effect==='low'?1:effect==='normal'?Math.min(2,p.max):mobileFX?Math.min(3,p.max):p.max;
- if(clock>=next&&bolts.length<max){let bolt=null;for(let attempt=0;attempt<18&&!bolt;attempt++)bolt=mk(mode);if(bolt){bolts.push(bolt);next=clock+rand(...p.gap)*(mobileFX?.82:1)*(1+(1-readingTarget)*.6)*(soft?1.25:1)}else next=clock+160}
+ // Se não houver nenhum elemento, não aguardar outro intervalo sorteado.
+ // Com a tela ocupada, o prazo fica vencido até existir espaço; jamais forçar colisão.
+ if((!bolts.length||t>=next)&&bolts.length<max){
+  let bolt=null;for(let attempt=0;attempt<18&&!bolt;attempt++)bolt=mk(mode);
+  // Em uma tela estreita/vazia, tentar uma trajetória menor sem alterar o estilo.
+  if(!bolt&&!bolts.length)for(let attempt=0;attempt<12&&!bolt;attempt++)bolt=mk(mode,true);
+  if(bolt){bolts.push(bolt);next=t+backgroundCadenceMs(mode,{mobile,soft})}
+  else if(bolts.length)next=t+80; // Reavaliar espaço, sem sortear uma nova espera.
+ }
  x.clearRect(0,0,W,H);x.globalAlpha=reading*(soft?.42:effect==='low'?.45:effect==='normal'?.75:1);for(const b of bolts)draw(b);x.globalAlpha=1;fxFrame=requestAnimationFrame(f);
 }
 if(mobileFX)listen(window,'scroll',()=>{scrollingUntil=performance.now()+150},{passive:true});
-function fxVisibility(){last=0;lastDraw=0;if(document.hidden||!ambientMotion()){clearTimeout(fxTimer);cancelAnimationFrame(fxFrame);fxFrame=0;clearFX();fxTab=-1}else{next=clock+120;wakeFX(0)}}
+function fxVisibility(){last=0;lastDraw=0;if(document.hidden||!ambientMotion()){clearTimeout(fxTimer);cancelAnimationFrame(fxFrame);fxFrame=0;clearFX();fxTab=-1}else{next=0;wakeFX(0)}}
 // Atributos dos corpos são alterados pelo React e pelo renderizador; ler apenas quando necessário.
 let activeProfile=modeNow();const profileObserver=new MutationObserver(()=>{const mode=modeNow();if(mode!==activeProfile){activeProfile=mode;if(!mode||profiles[mode].flame!==profiles[fxTab]?.flame)clearFX();wakeFX(0)}});
 profileObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-st','data-state','data-presented','data-modular-ready','data-t']});
-listen(document,SETTINGS_EVENT,()=>{const d=Math.min(devicePixelRatio||1,mobileFX||activeQuality()==='performance'?1:1.5);if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d))rs();fxVisibility()});listen(document,'visibilitychange',fxVisibility);listen(reduced,'change',fxVisibility);listen(desktopMotion,'change',fxVisibility);listen(document,'fearness:tab',()=>{last=0;wakeFX(0)});wakeFX(450);
+listen(document,SETTINGS_EVENT,()=>{const d=Math.min(devicePixelRatio||1,mobileFX||activeQuality()==='performance'?1:1.5);if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d))rs();fxVisibility()});listen(document,'visibilitychange',fxVisibility);listen(reduced,'change',fxVisibility);listen(desktopMotion,'change',fxVisibility);listen(document,'fearness:tab',()=>{last=0;wakeFX(0)});wakeFX(0);
 return ()=>{profileObserver.disconnect();ac.abort();clearTimeout(rsT);clearTimeout(fxTimer);cancelAnimationFrame(fxFrame);cv.remove();};
 }
