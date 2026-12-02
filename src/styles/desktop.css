@@ -584,7 +584,7 @@ section.nav-swipe-out.nav-swipe-settle,section.nav-swipe-preview.nav-swipe-settl
 #stagefig .zv{width:84%;top:10px;transform:translate(-50%,0) scale(.72);z-index:6}
 #stagefig .zv.on{transform:translate(-50%,0) scale(1)}
 #stcap{font:.82rem/1.3 sans-serif;letter-spacing:.08em;color:var(--mut);text-align:center;padding:10px 0 0}
-#stagefig[aria-busy="true"] #stcap::after{content:" · preparando…";opacity:.7}
+#stagefig[aria-busy="true"] #stcap .stage-caption-name::after{content:" · preparando…";opacity:.7}
 
 @media(min-width:1000px){
  :root{--sfw:min(40vw,calc((100vh - 100px)*.5625),640px);--sw:calc(var(--sfw) + 56px)}

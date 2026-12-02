@@ -644,3 +644,14 @@ body[data-t="2"] #bg{background-color:#040009}body[data-t="2"] #fx{opacity:.62}
   min-height:116px;
   padding-block:clamp(16px,1.25vw,24px);
 }
+
+/* Fase 15.9 — impede a âncora nativa de competir com a rolagem assistida. */
+html.quadrant-follow,html.quadrant-follow body,html.quadrant-follow #root,html.quadrant-follow main{overflow-anchor:none!important;scroll-behavior:auto!important}
+
+/* Fase 15.12 — área de toque invisível sobre a cabeça, alinhada ao palco 9:16.
+   O modo ampliado coincide com o painel facial full do renderizador integrado. */
+html[data-layout=mobile] .modular-frame > .modular-mobile-hotspot{position:absolute;left:50%;right:auto;top:13.3%;width:23%;height:auto;aspect-ratio:1;transform:translate(-50%,-50%);padding:0;margin:0;min-width:0;min-height:0;border:0;border-radius:50%;background:transparent;box-shadow:none;z-index:8;cursor:zoom-in;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+html[data-layout=mobile] .modular-frame > .modular-mobile-hotspot.enlarged{left:8%;right:auto;top:2%;width:84%;transform:none;border-radius:12px;cursor:zoom-out}
+html[data-layout=mobile] .modular-frame > .modular-mobile-hotspot:focus:not(:focus-visible){outline:none}
+html[data-layout=mobile] .mobile-face-legacy .zv{position:absolute;left:8%;top:2%;width:84%;aspect-ratio:1;transform:scale(.96);transform-origin:top center;border-radius:12px;box-shadow:0 0 18px #8a3ffc88;visibility:hidden}
+html[data-layout=mobile] .mobile-face-legacy .zv.on{visibility:visible;transform:none}
