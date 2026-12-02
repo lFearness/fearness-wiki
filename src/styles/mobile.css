@@ -703,3 +703,12 @@ html.nav-swiping section.nav-swipe-out{pointer-events:none}
 /* 15.28: seleção visual acompanha o deslocamento; estado lógico é confirmado no encaixe. */
 #nav[data-slide-selection] > button.on:not(.nav-slide-target){background:transparent;border-color:#2d2945;color:var(--mut)}
 #nav[data-slide-selection] > button.nav-slide-target{background:var(--pu);border-color:var(--pu);color:#fff}
+
+/* 15.29: o feedback de toque acompanha a cápsula; hover touch não fica preso à aba antiga. */
+html[data-layout=mobile] #nav[role="tablist"]>button{border-radius:999px;-webkit-tap-highlight-color:transparent;outline:none;touch-action:manipulation;}
+html[data-layout=mobile] #nav[role="tablist"]>button:focus-visible{outline:none;box-shadow:inset 0 0 0 2px var(--pu2)}
+html[data-layout=mobile] #nav[data-input="pointer"]>button:focus-visible{box-shadow:none}
+html[data-layout=mobile] #nav[role="tablist"]>button:not(.on):not(.nav-slide-target):hover{background:transparent;border-color:#2d2945;color:var(--mut)}
+html[data-layout=mobile] #nav[data-slide-selection]>button:not(.nav-slide-target){background:transparent;border-color:#2d2945;color:var(--mut)}
+html[data-layout=mobile] #nav[data-slide-selection]>button.nav-slide-target{background:var(--pu);border-color:var(--pu);color:#fff}
+html[data-layout=mobile] #nav[role="tablist"]>button:active{box-shadow:inset 0 0 0 2px var(--pu2);}
