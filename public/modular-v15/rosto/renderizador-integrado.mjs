@@ -55,7 +55,7 @@ uniform vec2 grid,size;vec2 field(sampler2D s,vec2 q){vec4 d=texture2D(s,(clamp(
  function watch(){if(enabled&&rvfc===null&&v.requestVideoFrameCallback)rvfc=v.requestVideoFrameCallback((_,data)=>{rvfc=null;decodedTime=data.mediaTime;decodedAt=performance.now();schedule();watch();});}
  function stop(){enabled=false;if(raf!==null){cancelAnimationFrame(raf);raf=null;}if(rvfc!==null){v.cancelVideoFrameCallback?.(rvfc);rvfc=null;}v.pause();needsSeek=true;decodedTime=null;hideOutput();report('hidden');}
  function resumeFace(){if(!v.paused||playPending)return;playPending=true;v.play().catch(e=>{if(enabled&&e.name!=='AbortError')report('error',e.message);}).finally(()=>{playPending=false;});}
- function start(){if(enabled)return;enabled=true;needsSeek=true;hideOutput();v.muted=true;v.playsInline=true;v.preload='auto';if(v.readyState===0&&v.networkState!==2)v.load();if(bridge.snapshot().playing)resumeFace();watch();schedule();}
+ function start(){if(enabled)return;enabled=true;needsSeek=true;lastTickAt=null;slowFrames=0;qualityScale=1;resizePending=true;hideOutput();v.muted=true;v.playsInline=true;v.preload='auto';if(v.readyState===0&&v.networkState!==2)v.load();if(bridge.snapshot().playing)resumeFace();watch();schedule();}
  function upload(f){if(v.readyState<2||v.seeking)return false;gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,vt);if(!textureReady){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,v);textureReady=true;}else gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gl.RGBA,gl.UNSIGNED_BYTE,v);uploadedFrame=f;uploads++;return true;}
  function tick(){raf=null;if(!enabled)return;const s=bridge.snapshot();if(s.active){v.pause();needsSeek=true;hideOutput();return;}
   if(v.readyState<2||v.seeking){if(!v.seeking&&s.playing)resumeFace();schedule();return;}
@@ -69,10 +69,11 @@ uniform vec2 grid,size;vec2 field(sampler2D s,vec2 q){vec4 d=texture2D(s,(clamp(
   if(s.playing&&v.paused)resumeFace();else if(!s.playing&&!v.paused)v.pause();
   const f=Math.min(m.frames-1,Math.max(0,Math.round(((decodedTime!==null&&performance.now()-decodedAt<100)?decodedTime:v.currentTime)*m.fps)));
   if(f!==uploadedFrame||!textureReady){if(!upload(f)){schedule();return;}}
+  adaptRaster(performance.now());
   const gain=microGainForProfile(s.face), offset=distance(f,s.frame,m.frames), phase=wrap(s.phase+offset*s.rate,m.frames);
-  const motionKey=[f,s.face,phase,s.amp,s.flame].join(':');
+  const motionKey=[f,s.face,Math.round(phase*8),Math.round(s.amp*512),Math.round(s.flame*4)].join(':');
   if(motionKey!==lastDraw||seenRevision!==s.revision||waiting){
-   const fieldsKey=[f,phase,s.amp].join(':');
+   const fieldsKey=[f,Math.round(phase*8),Math.round(s.amp*512)].join(':');
    if(fieldsKey!==lastFields){
     model.fields(f,phase,s.amp,base,delta);
     if(f!==lastBase){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,bt);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gw,gh,gl.RGBA,gl.UNSIGNED_BYTE,pack(base,bufB));lastBase=f;fieldUploads++;}
@@ -83,7 +84,12 @@ uniform vec2 grid,size;vec2 field(sampler2D s,vec2 q){vec4 d=texture2D(s,(clamp(
   if(s.playing)schedule();
  }
  let lastDraw='',lastFields='',lastBase=-1,fieldUploads=0,playPending=false;
- window.faceRenderer={start,stop,stats:()=>({enabled,draws,uploads,fieldUploads,renderedState})};
+ let rasterSize=1440,slowFrames=0,qualityScale=1,lastTickAt=null,resizePending=false;
+ function resizeRaster(){const w=cv.getBoundingClientRect().width;if(w<2)return;const pixels=w*Math.min(2,devicePixelRatio||1)*qualityScale;const size=Math.max(256,Math.min(1440,Math.ceil(pixels/64)*64));if(size===rasterSize)return;rasterSize=size;cv.width=size;cv.height=size;lastDraw='';}
+ const resizeObserver=new ResizeObserver(()=>{resizePending=true;schedule()});resizeObserver.observe(cv);
+ function adaptRaster(t){if(lastTickAt!==null&&t-lastTickAt>23&&t-lastTickAt<150)slowFrames++;else slowFrames=Math.max(0,slowFrames-1);lastTickAt=t;if(slowFrames>=24&&qualityScale>.65){qualityScale=Math.max(.65,qualityScale*.85);resizePending=true;slowFrames=0;}if(resizePending){resizePending=false;resizeRaster();}}
+
+ window.faceRenderer={start,stop,stats:()=>({enabled,draws,uploads,fieldUploads,renderedState,rasterSize,qualityScale})};
  bridge.subscribe(s=>{if(!enabled)return;if(s.active){stop();return;}schedule();});
  v.addEventListener('error',()=>{if(enabled)report('error','Vídeo facial indisponível');});
  v.addEventListener('seeked',()=>{uploadedFrame=-1;decodedTime=null;schedule();});v.addEventListener('loadeddata',schedule);
