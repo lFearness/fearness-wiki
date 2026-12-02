@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {QUADRANT_DURATION} from '../../src/systems/QuadrantScroll.js';
 import {isVisualQuadrant} from '../../src/systems/QuadrantGroup.js';
 import {quadrants} from '../../src/content/quadrants.js';
 import media from '../../src/systems/data/media.desktop.js';
@@ -19,5 +20,50 @@ test('expansão de altura sem limite e largura constante em ambos os layouts',()
 test('contrato CSS/JS: detalhes inline fechados não reservam altura; transição usa altura medida',()=>{
  const js=read('src/systems/QuadrantGroup.js');
  assert.match(js,/class="quadrant-inline-clip"/);assert.match(js,/function animateInline\(b, opening\)/);assert.match(js,/opening \? d\.scrollHeight : 0/);assert.match(js,/d\.style\.height = `\$\{target\}px`/);
- for(const layout of ['desktop','mobile']){const css=read('src/styles/'+layout+'.css');assert.match(css,/\.qg > \.q:not\(\.open\) > \.d:not\(\[data-height-animating\]\) \{ height:0!important; \}/);assert.match(css,/transition:height var\(--quadrant-duration\) var\(--quadrant-ease\)/);assert.match(css,/--quadrant-duration:550ms/);}
+ for(const layout of ['desktop','mobile']){const css=read('src/styles/'+layout+'.css');assert.match(css,/\.qg > \.q:not\(\.open\) > \.d:not\(\[data-height-animating\]\) \{ height:0!important; \}/);assert.match(css,/transition:height var\(--quadrant-duration\) var\(--quadrant-ease\)/);assert.match(css,new RegExp(`--quadrant-duration:${QUADRANT_DURATION}ms`));assert.match(css,/--quadrant-ease:cubic-bezier\(\.42,0,\.58,1\)/);}
+});
+
+test('desktop fecha detalhes por imagem estática e preserva controles internos',()=>{
+ const js=read('src/systems/QuadrantGroup.js');
+ const guard=js.match(/if \(env\.isDesktop\(\)\) \{\s*\/\/ Imagens estáticas[^\n]*\n\s*if \(e\.target\.closest\('([^']+)'\)/);
+ assert(guard);const selectors=guard[1].split(',');assert(!selectors.includes('img'));
+ for(const control of ['video','a','button:not(.q)','input','select','textarea','[role=button]','.hs','.ref','.abtn'])assert(selectors.includes(control));
+ assert.match(js,/else if \(!canCloseMobileDetail\(e, detail\)\) return;\s*qClose\(b, true\);/);
+});
+
+test("tempos de expansão, fechamento e rolagem permanecem sincronizados",()=>{
+ assert.equal(QUADRANT_DURATION,700);const js=read("src/systems/QuadrantGroup.js"),scroll=read("src/systems/QuadrantScroll.js");
+ assert.match(js,/setTimeout\(settle, QUADRANT_DURATION \+ 40\)/);assert.match(js,/performance.now\(\) \+ QUADRANT_DURATION \+ 130/);assert.match(js,/env.motion\(\) \? QUADRANT_DURATION \+ 40 : 0/);assert.match(scroll,/duration=motion\?QUADRANT_DURATION\+230:0/);assert.match(scroll,/elapsed<QUADRANT_DURATION\+230/);assert.match(scroll,/elapsed<QUADRANT_DURATION\+700/);for(const layout of ["desktop","mobile"])assert.match(read("src/styles/"+layout+".css"),/--quadrant-fade:390ms/);
+});
+
+
+test('Rupture é o nome de uso; nome completo reservado à apresentação e à origem',async()=>{
+ const {ruptureIntro,ruptureBarNote}=await import('../../src/content/sections.js');
+ const {stageCaptions}=await import('../../src/content/stage.js');
+ const {REFERENCES}=await import('../../src/systems/navigation.js');
+ const count=s=>(s.match(/Forsaken Rupture/g)||[]).length;
+ assert.equal(count(ruptureIntro),1);
+ assert.equal(count(ruptureBarNote),0);
+ assert.equal(count(JSON.stringify(quadrants)),1);
+ assert.equal(count(quadrants.qor[0][2]),1);
+ assert.equal(quadrants.qor[0][0],'Origem da Rupture');
+ assert.equal(count(JSON.stringify(stageCaptions)),0);
+ assert.deepEqual([stageCaptions[2],stageCaptions[6],stageCaptions[7]],['Fearness em Rupture','Rupture Reserva','Rupture Sobrecarga']);
+ assert.equal(REFERENCES.rupture.label,'Rupture');
+ for(const path of ['src/layouts/desktop/Section2.jsx','src/layouts/mobile/MobileLayout.jsx']){
+   const source=read(path);assert.match(source,/<h2 translate="no">Rupture<\/h2>/);assert.match(source,/<ProtectedText>\{ruptureIntro\}<\/ProtectedText>/);assert.equal(count(source),0);
+ }
+ assert.match(read('src/layouts/desktop/Section1.jsx'),/<h2 translate="no">Forsaken<\/h2>/);
+ assert.equal(count(read('src/layouts/desktop/SealPanel.jsx')),0);
+ assert.match(read('src/layouts/desktop/SealPanel.jsx'),/id="c3"[^>]*>Rupture<\/span>/);
+ assert.equal(count(read('index.html')),0);
+});
+
+
+test('navegação horizontal mantém a mesma geometria no encaixe dos dois layouts',async()=>{
+ const {TAB_SLIDE_MS}=await import('../../src/systems/MobileSwipe.js');assert.equal(TAB_SLIDE_MS,450);
+ const engine=read('src/systems/MobileSwipe.js');assert.match(engine,/render\(\{tab\},next>tab\?-1:1,next\);settle\(true,next\)/);assert.match(engine,/targetY:v.targetY/);assert.match(engine,/if\(commitFrame\)\{queued=next/);assert.match(engine,/v\.out\.style\.clipPath=clip\(move\)/);
+ for(const layout of ['desktop','mobile']){const css=read('src/styles/'+layout+'.css');assert.match(css,/main>section\.on\{display:flow-root\}/);assert.match(css,/clip-path var\(--swipe-ms,280ms\) cubic-bezier/);assert.match(css,/section\.on\.nav-returning>\*.*animation:none/s);}
+ assert.match(read('src/layouts/desktop/DesktopLayout.jsx'),/slide\.current\?slide\.current\.navigate\(i\)/);assert.match(read('src/layouts/mobile/MobileLayout.jsx'),/swipe\.current\?swipe\.current\.navigate\(i\)/);
+ assert.match(read('src/systems/TouchZoom.js'),/fearness:tab-preview/);
 });
