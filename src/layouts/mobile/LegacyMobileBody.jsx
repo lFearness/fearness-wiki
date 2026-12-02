@@ -1,3 +1,4 @@
+import FaceZoomHint from '../../components/FaceZoomHint.jsx';
 import {motionAllowed,SETTINGS_EVENT} from '../../systems/preferences.js';
 import {resolveMedia} from '../../systems/mediaPolicy.js';
 import ProtectedText from '../../components/ProtectedText.jsx';
@@ -26,10 +27,9 @@ export default function MobileBody({index,primary=false}){
   sync();return()=>{clearInterval(watch);ac.abort();io.disconnect();clearTimeout(bodyRelease);clearTimeout(releaseRef.current);clearVideo(b);clearVideo(z)};
  },[index]);
  useEffect(()=>{const v=zoom.current;clearTimeout(releaseRef.current);if(open&&motion()){if(!v.hasAttribute('src'))v.src=resolveMedia(face.vid);try{v.currentTime=0}catch(_){}v.play().catch(()=>{})}else {v.pause();if(!open&&v.hasAttribute("src"))releaseRef.current=setTimeout(()=>{if(!opened.current)clearVideo(v)},30000)}},[open,face]);
- const change=v=>{opened.current=v;setOpen(v)};const touch=()=>matchMedia('(hover:none)').matches;
- return <figure className={'z'+(primary?' big':'')} id={primary?'bigf':undefined} ref={fig} data-state={index} onClick={()=>{if(touch())change(false)}}>
-  <div className="fr"><video ref={body} className={primary?'m1 bv':'bv'} data-v={index} poster={data.poster} muted loop playsInline preload="none" disablePictureInPicture aria-label={primary?'Frente':stageCaptions[index]+', corpo inteiro'}/><div className={'zv'+(open?' on':'')}><img src={face.img} loading="lazy" decoding="async" alt="Rosto"/><video ref={zoom} poster={face.img} muted loop playsInline preload="none" disablePictureInPicture aria-hidden="true" style={{display:open&&motion()?'block':'none'}}/></div></div>
-  <div className={'badge'+(open?' on':'')} role="button" tabIndex={0} aria-label="Ampliar rosto" aria-expanded={open} onClick={e=>{e.stopPropagation();if(touch())change(!open);else change(true)}} onMouseEnter={()=>{if(!touch())change(true)}} onMouseLeave={()=>{if(!touch())change(false)}} onBlur={()=>change(false)} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();change(!open)}else if(e.key==='Escape')change(false)}}><img loading={primary?'eager':'lazy'} decoding="async" src={face.img} alt="Rosto"/></div>
-  {(!primary||index!==0||open)&&<figcaption><ProtectedText>{open?'Rosto':stageCaptions[index]}</ProtectedText></figcaption>}
+ const change=v=>{opened.current=v;setOpen(v)};
+ return <figure className={'z mobile-face-legacy'+(primary?' big':'')} id={primary?'bigf':undefined} ref={fig} data-state={index} onClick={()=>change(false)}>
+  <div className="fr modular-frame"><video ref={body} className={primary?'m1 bv':'bv'} data-v={index} poster={data.poster} muted loop playsInline preload="none" disablePictureInPicture aria-label={primary?'Frente':stageCaptions[index]+', corpo inteiro'}/><div className={'zv'+(open?' on':'')}>{open&&<img src={face.img} loading="lazy" decoding="async" alt="Rosto"/>}<video ref={zoom} poster={face.img} muted loop playsInline preload="none" disablePictureInPicture aria-hidden="true" style={{display:open&&motion()?'block':'none'}}/></div><button type="button" className={'modular-mobile-hotspot'+(open?' enlarged':'')} aria-label={open?'Fechar rosto':'Ampliar rosto'} aria-expanded={open} onClick={e=>{e.stopPropagation();change(!open)}} onKeyDown={e=>{if(e.key==='Escape'){e.preventDefault();change(false)}}}/></div>
+  <figcaption><span className="stage-caption-name" aria-live="polite"><ProtectedText>{open?'Rosto':stageCaptions[index]}</ProtectedText></span><FaceZoomHint mobile open={open}/></figcaption>
  </figure>
 }
