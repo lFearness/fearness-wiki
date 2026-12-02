@@ -21,10 +21,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800&display=swap"></noscript>
 <style id="startup-style">
-/* O primeiro carregamento tem apenas a marca; nunca é exibida em visitas rápidas. */
+/* Marca e indicador circular apenas quando a espera justifica a entrada. */
 html[data-startup="pending"] #root{visibility:visible}
 #startup{position:fixed;inset:0;z-index:9999;display:none;place-items:center;pointer-events:auto;color:#fff;text-align:center;overflow:hidden}
 #startup[data-visible]{display:grid}
+/* No mobile, impedir que a interface pisque antes da decisão de mostrar a marca. */
+html[data-startup-mobile][data-startup="pending"] #startup{display:grid}
+html[data-startup-mobile] #startup:not([data-visible]) #startup-brand{visibility:hidden}
 #startup[data-visible] #startup-brand{animation:startup-enter .48s cubic-bezier(.2,.75,.25,1) both}
 @keyframes startup-enter{from{opacity:0;transform:translateY(18px) scale(.97)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){#startup[data-visible] #startup-brand{animation:none}}
@@ -33,34 +36,60 @@ html[data-startup="pending"] #root{visibility:visible}
 #startup-title{position:relative;display:inline-block;font:800 clamp(2.6rem,11vw,5rem)/1.12 'Cinzel',Georgia,serif;letter-spacing:.12em;white-space:nowrap;transform-origin:center center}
 #startup-subtitle{display:inline-block;color:#b78bff;font:800 .95rem/1.65 'Cinzel',Georgia,serif;letter-spacing:.25em;text-transform:uppercase;white-space:nowrap;transform-origin:center center}
 @media(min-width:1000px){#startup-title{font-size:clamp(3.4rem,7.2vw,6.3rem)}#startup-subtitle{font-size:1.4rem;letter-spacing:.38em;line-height:1.4}}
+/* Fora do fluxo: mantém a marca centrada e não altera o destino da subida. */
+#startup-spinner{position:absolute;top:calc(100% + 24px);left:50%;transform:translateX(-50%);width:28px;height:28px;visibility:hidden;pointer-events:none}
+#startup[data-visible] #startup-spinner{visibility:visible}
+#startup-spinner::before{content:"";display:block;box-sizing:border-box;width:100%;height:100%;border:2px solid rgba(152,101,255,.20);border-top-color:#b78bff;border-right-color:#8050e9;border-radius:50%;box-shadow:0 0 9px rgba(97,0,255,.24)}
+#startup[data-visible] #startup-spinner::before{animation:startup-spin .95s linear infinite}
+@keyframes startup-spin{to{transform:rotate(360deg)}}
+@media(min-width:1000px){#startup-spinner{top:calc(100% + 30px);width:32px;height:32px}}
+@media(prefers-reduced-motion:reduce){#startup[data-visible] #startup-spinner::before{animation:none}}
 html[data-startup="handoff"] #root [data-startup-title],html[data-startup="handoff"] #root [data-startup-subtitle]{visibility:hidden}
 </style>
 </head>
 <body>
 <div id="root"></div>
-<div id="startup" aria-hidden="true"><div id="startup-backdrop"></div><div id="startup-brand"><span id="startup-title" translate="no">FEARNESS</span><span id="startup-subtitle">O Fragmento Funesto</span></div></div>
+<div id="startup" aria-hidden="true"><div id="startup-backdrop"></div><div id="startup-brand"><span id="startup-title" translate="no">FEARNESS</span><span id="startup-subtitle">O Fragmento Funesto</span><span id="startup-spinner" role="status" aria-label="Carregando"></span></div></div>
 <script>
 (() => {
   const html = document.documentElement, root = document.getElementById('root');
-  const splash = document.getElementById('startup'), title = document.getElementById('startup-title'), subtitle = document.getElementById('startup-subtitle');
-  let settled = false, shown = false, waiting = false, shownAt = 0, finishing = false;
+  const splash = document.getElementById('startup'), title = document.getElementById('startup-title'), subtitle = document.getElementById('startup-subtitle'), spinner = document.getElementById('startup-spinner');
+  // Mesma consulta de useLayoutMode: tablets touch também recebem a entrada mobile.
+  const mobileBoot = !matchMedia('(min-width:1000px) and (hover:hover) and (pointer:fine)').matches;
+  const mobileLimit = 5000, mobileHandoff = 1200, desktopHandoff = 1200, bootAt = performance.now();
+  const deadline = bootAt + mobileLimit, handoffAt = deadline - mobileHandoff;
+  let settled = false, shown = false, waiting = false, shownAt = 0, finishing = false, closed = false;
+  let hardStop = 0, dwellTimer = 0;
+  const pendingStage = () => {
+    const stage = root.querySelector('section.on [data-modular-ready]');
+    return html.dataset.motion !== 'off' && !!stage && stage.dataset.modularReady !== 'true';
+  };
+  const onStageReady = () => { if (mobileBoot && waiting) finish(); };
   html.dataset.startup = 'pending';
+  if (mobileBoot) html.dataset.startupMobile = '';
   // A decisão usa o tempo real de preparação, não o modelo do aparelho nem a velocidade declarada da rede.
-  const show = setTimeout(() => { if (!settled) { shown = true; shownAt = performance.now(); splash.setAttribute('data-visible', ''); } }, 1200);
+  const show = setTimeout(() => { if (!settled) { shown = true; shownAt = performance.now(); splash.setAttribute('data-visible', ''); splash.setAttribute('aria-hidden', 'false'); } }, mobileBoot ? 400 : 1200);
   const poster = new Image();
   poster.fetchPriority = 'high';
   poster.src = './assets/img/poster-corpo-frente.webp';
   poster.decode?.().catch(() => {});
   const cleanup = () => {
+    if (closed) return;
+    closed = true; settled = true;
+    clearTimeout(show); clearTimeout(watchdog); clearTimeout(hardStop); clearTimeout(dwellTimer);
+    if (mobileBoot) document.removeEventListener?.('fearness:stage-ready', onStageReady);
     delete html.dataset.startup;
+    delete html.dataset.startupMobile;
     splash.remove();
     document.getElementById('startup-style')?.remove();
   };
-  function finish() {
+  function finish(force = false) {
     if (settled || finishing) return;
+    if (mobileBoot && !force && (!waiting || (performance.now() < handoffAt && pendingStage()))) return;
     const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const remain = shown && !reducedMotion ? Math.max(0, 780 - (performance.now() - shownAt)) : 0;
-    if (remain > 0) { finishing = true; setTimeout(() => { finishing = false; finish(); }, remain); return; }
+    const dwell = shown && !reducedMotion ? Math.max(0, 780 - (performance.now() - shownAt)) : 0;
+    const remain = mobileBoot ? Math.min(dwell, Math.max(0, handoffAt - performance.now())) : dwell;
+    if (remain > 0) { finishing = true; dwellTimer = setTimeout(() => { finishing = false; finish(force); }, remain); return; }
     settled = true; clearTimeout(show); clearTimeout(watchdog);
     const target = root.querySelector('h1 [data-startup-title]'), targetSub = root.querySelector('[data-startup-subtitle]');
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -68,7 +97,8 @@ html[data-startup="handoff"] #root [data-startup-title],html[data-startup="hando
     delete html.dataset.startup;
     // No celular a marca chega ao centro exato do título real; no desktop apenas se dissolve.
     const mobile = html.dataset.layout === 'mobile';
-    const duration = mobile ? 680 : 560;
+    const duration = mobileBoot ? Math.max(0, Math.min(mobileHandoff, deadline - performance.now())) : (mobile ? 680 : desktopHandoff);
+    if (!duration) { cleanup(); return; }
     if (mobile) {
       const pairs = [[title,target],[subtitle,targetSub]].map(([el,dest])=>({el,a:el.getBoundingClientRect(),b:dest.getBoundingClientRect()}));
       if (pairs.every(({a,b})=>a.width && b.width && b.bottom > 0 && b.top < innerHeight)) {
@@ -77,23 +107,38 @@ html[data-startup="handoff"] #root [data-startup-title],html[data-startup="hando
           const dx = b.left + b.width/2 - a.left - a.width/2;
           const dy = b.top + b.height/2 - a.top - a.height/2;
           const scale = b.width / a.width;
-          el.animate([{transform:'none'}, {transform:`translate(${dx}px,${dy}px) scale(${scale})`}], {duration, easing:'cubic-bezier(.2,.75,.2,1)',fill:'forwards'});
+          el.animate([{transform:'none'}, {transform:`translate(${dx}px,${dy}px) scale(${scale})`}], {duration, easing:mobileBoot?'cubic-bezier(.42,0,.2,1)':'cubic-bezier(.2,.75,.2,1)',fill:'forwards'});
         }
         // Dissolve somente o fundo para deixar a marca legível durante o deslocamento.
         document.getElementById('startup-backdrop').animate([{opacity:1},{opacity:0}], {duration, easing:'ease-out',fill:'forwards'});
       } else { title.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-12px)'}],{duration,fill:'forwards',easing:'ease-in-out'}); subtitle.animate([{opacity:1},{opacity:0}],{duration,fill:'forwards'}); document.getElementById('startup-backdrop').animate([{opacity:1},{opacity:0}],{duration,fill:'forwards'}); }
-    } else { title.animate([{opacity:1,transform:'none'},{opacity:0,transform:'translateY(-12px)'}],{duration,fill:'forwards',easing:'ease-in-out'}); subtitle.animate([{opacity:1},{opacity:0}],{duration,fill:'forwards'}); document.getElementById('startup-backdrop').animate([{opacity:1},{opacity:0}],{duration,fill:'forwards'}); }
+    } else {
+      // Desktop: dissolução sincronizada da marca e do fundo, sem deslocar a marca para o cabeçalho.
+      const timing = {duration, fill:'forwards', easing:'cubic-bezier(.42,0,.2,1)'};
+      for (const el of [title,subtitle]) {
+        el.animate([{opacity:1,transform:'none'},{opacity:0,transform:'none'}],timing);
+      }
+      document.getElementById('startup-backdrop').animate([{opacity:1},{opacity:0}],timing);
+    }
+    // O indicador desaparece no início da entrega, sem acompanhar os títulos.
+    spinner?.animate([{opacity:1},{opacity:0}], {duration:Math.min(260,duration),easing:'ease-out',fill:'forwards'});
     setTimeout(cleanup, duration);
   }
-  const watchdog = setTimeout(finish, 10000);
+  // No mobile, reservar a fase final para o movimento da marca, sem bloquear a
+  // interface até o download integral dos vídeos. O prazo inclui a saída.
+  const watchdog = setTimeout(() => { if (!mobileBoot || waiting) finish(true); }, mobileBoot ? Math.max(0, handoffAt - performance.now()) : 10000);
+  if (mobileBoot) {
+    hardStop = setTimeout(cleanup, Math.max(0, deadline - performance.now()));
+    document.addEventListener?.('fearness:stage-ready', onStageReady);
+  }
   window.addEventListener('fearness:startup-ready', () => {
     if (waiting || settled) return;
     waiting = true;
-    // A interface e o poster são suficientes. O motor modular prepara-se em paralelo,
-    // sem bloquear a leitura nem provocar splash em computadores rápidos.
+    // Desktop: interface e poster bastam. Mobile: aproveitar a entrada para
+    // preparar o primeiro quadro do corpo, apenas dentro do prazo disponível.
     finish();
   }, {once:true});
-  window.addEventListener('fearness:startup-error', finish, {once:true});
+  window.addEventListener('fearness:startup-error', () => finish(true), {once:true});
 })();
 </script>
 <script type="module" src="/src/main.jsx"></script>
