@@ -746,3 +746,9 @@ html.quadrant-follow,html.quadrant-follow body,html.quadrant-follow #content{ove
 
 /* O limite estável da reserva expandida permanece visível sobre o preenchimento. */
 #b3 .trk > .mk { inset:0 auto 0 0; width:3px; z-index:2; pointer-events:none; transition:none; }
+
+/* Fase 15.8.1 — altura comum somente para os cartões fechados. */
+#q0b > .q:not(.open), #q3b > .q:not(.open) {
+  min-height:136px;
+  padding-block:clamp(16px,1.25vw,24px);
+}
