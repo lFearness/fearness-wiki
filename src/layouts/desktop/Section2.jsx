@@ -1,5 +1,5 @@
 import { useVisualState } from '../../context/VisualStateContext.jsx';
-import { ruptureBarNote } from '../../content/sections.js';
+import { ruptureIntro, ruptureBarNote } from '../../content/sections.js';
 import ProtectedText from '../../components/ProtectedText.jsx';
 import EyeDynamics from './EyeDynamics.jsx';
 import SealPanel from './SealPanel.jsx';
@@ -10,7 +10,8 @@ export default function Section2({ Grid }) {
   const [,dispatch]=useVisualState();
   return (
     <>
-      <h2 translate="no">Forsaken Rupture</h2>
+      <h2 translate="no">Rupture</h2>
+      <p className="key"><ProtectedText>{ruptureIntro}</ProtectedText></p>
       <Grid id="qor" />
       <h3 translate="no">Selo</h3>
       <SealPanel />
