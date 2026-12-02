@@ -667,13 +667,13 @@ html[data-layout=mobile] .modular-frame > .modular-face-fallback.full{left:8%;ri
   --quadrant-reveal-delay:120ms;
 }
 .qg > .q > .d, .qg > .q.open > .d {
-  display:grid; grid-template-rows:0fr; min-width:0; width:100%;
+  display:block; height:0; min-height:0; min-width:0; width:100%;
   max-height:none!important; margin:0!important; padding:0!important; border:0!important;
   overflow:hidden; opacity:0;
-  transition:grid-template-rows var(--quadrant-duration) var(--quadrant-ease), opacity var(--quadrant-fade) ease!important;
+  transition:height var(--quadrant-duration) var(--quadrant-ease), opacity var(--quadrant-fade) ease!important;
 }
 .qg > .q.open > .d {
-  grid-template-rows:1fr; opacity:1;
+  opacity:1;
   transition-delay:0ms,var(--quadrant-reveal-delay)!important;
 }
 .qg > .q > .d > .quadrant-inline-clip { min-height:0; min-width:0; overflow:hidden; }
@@ -687,3 +687,8 @@ html[data-layout=mobile] .modular-frame > .modular-face-fallback.full{left:8%;ri
 #q0b > .q,#q3b > .q {
   transition:transform .3s,border-color .3s,box-shadow .3s,min-height var(--quadrant-duration) var(--quadrant-ease),padding-block var(--quadrant-duration) var(--quadrant-ease);
 }
+
+/* 15.21: height is explicit; a closed card never reserves detail space. */
+.qg > .q > .d > .visual-detail-clip { min-height:0; overflow:hidden; }
+.qg > .q > .d[data-height-settled] { height:auto; }
+.qg > .q:not(.open) > .d:not([data-height-animating]) { height:0!important; }
