@@ -621,7 +621,7 @@ body[data-t="2"] #bg{background-color:#040009}body[data-t="2"] #fx{opacity:.62}
 .visual-quadrants>.q>.d, .visual-quadrants>.q.open>.d {
   display:grid; grid-template-rows:0fr; max-height:none; width:100%; min-width:0;
   margin:0; padding:0; border:0; overflow:hidden;
-  transition:grid-template-rows .55s cubic-bezier(.2,.75,.25,1),opacity .35s ease;
+  transition:grid-template-rows var(--quadrant-duration) var(--quadrant-ease),opacity var(--quadrant-fade) ease;
 }
 .visual-quadrants>.q.open>.d { grid-template-rows:1fr; opacity:1; }
 .visual-detail-clip { min-height:0; min-width:0; overflow:hidden; }
@@ -661,10 +661,10 @@ html[data-layout=mobile] .modular-frame > .modular-face-fallback.full{left:8%;ri
 /* Fase 15.20 — referência: painel de Anulação. Mesma evolução relativa
    da altura e da opacidade, independentemente da altura do conteúdo. */
 :root {
-  --quadrant-duration:550ms;
-  --quadrant-ease:cubic-bezier(.2,.75,.25,1);
-  --quadrant-fade:240ms;
-  --quadrant-reveal-delay:120ms;
+  --quadrant-duration:700ms;
+  --quadrant-ease:cubic-bezier(.42,0,.58,1);
+  --quadrant-fade:390ms;
+  --quadrant-reveal-delay:100ms;
 }
 .qg > .q > .d, .qg > .q.open > .d {
   display:block; height:0; min-height:0; min-width:0; width:100%;
@@ -692,3 +692,10 @@ html[data-layout=mobile] .modular-frame > .modular-face-fallback.full{left:8%;ri
 .qg > .q > .d > .visual-detail-clip { min-height:0; overflow:hidden; }
 .qg > .q > .d[data-height-settled] { height:auto; }
 .qg > .q:not(.open) > .d:not([data-height-animating]) { height:0!important; }
+
+/* 15.26: same section geometry in fixed preview and normal flow. */
+main>section.on{display:flow-root}
+section.nav-swipe-out.nav-swipe-settle,section.nav-swipe-preview.nav-swipe-settle{transition:transform var(--swipe-ms,280ms) cubic-bezier(.22,.75,.25,1),clip-path var(--swipe-ms,280ms) cubic-bezier(.22,.75,.25,1)!important}
+@media(prefers-reduced-motion:reduce){section.nav-swipe-settle{transition:none!important}}
+
+html.nav-swiping section.nav-swipe-out{pointer-events:none}
