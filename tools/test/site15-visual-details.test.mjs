@@ -32,8 +32,8 @@ test('desktop fecha detalhes por imagem estática e preserva controles internos'
 });
 
 test("tempos de expansão, fechamento e rolagem permanecem sincronizados",()=>{
- assert.equal(QUADRANT_DURATION,700);const js=read("src/systems/QuadrantGroup.js"),scroll=read("src/systems/QuadrantScroll.js");
- assert.match(js,/setTimeout\(settle, QUADRANT_DURATION \+ 40\)/);assert.match(js,/performance.now\(\) \+ QUADRANT_DURATION \+ 130/);assert.match(js,/env.motion\(\) \? QUADRANT_DURATION \+ 40 : 0/);assert.match(scroll,/duration=motion\?QUADRANT_DURATION\+230:0/);assert.match(scroll,/elapsed<QUADRANT_DURATION\+230/);assert.match(scroll,/elapsed<QUADRANT_DURATION\+700/);for(const layout of ["desktop","mobile"])assert.match(read("src/styles/"+layout+".css"),/--quadrant-fade:390ms/);
+ assert.equal(QUADRANT_DURATION,600);const js=read("src/systems/QuadrantGroup.js"),scroll=read("src/systems/QuadrantScroll.js");
+ assert.match(js,/setTimeout\(settle, QUADRANT_DURATION \+ 40\)/);assert.match(js,/performance.now\(\) \+ QUADRANT_DURATION \+ 130/);assert.match(js,/env.motion\(\) \? QUADRANT_DURATION \+ 40 : 0/);assert.match(scroll,/duration=motion\?QUADRANT_DURATION\+230:0/);assert.match(scroll,/elapsed<QUADRANT_DURATION\+230/);assert.match(scroll,/elapsed<QUADRANT_DURATION\+700/);for(const layout of ["desktop","mobile"])assert.match(read("src/styles/"+layout+".css"),/--quadrant-fade:290ms/);
 });
 
 
@@ -66,4 +66,14 @@ test('navegação horizontal mantém a mesma geometria no encaixe dos dois layou
  for(const layout of ['desktop','mobile']){const css=read('src/styles/'+layout+'.css');assert.match(css,/main>section\.on\{display:flow-root\}/);assert.match(css,/clip-path var\(--swipe-ms,280ms\) cubic-bezier/);assert.match(css,/section\.on\.nav-returning>\*.*animation:none/s);}
  assert.match(read('src/layouts/desktop/DesktopLayout.jsx'),/slide\.current\?slide\.current\.navigate\(i\)/);assert.match(read('src/layouts/mobile/MobileLayout.jsx'),/swipe\.current\?swipe\.current\.navigate\(i\)/);
  assert.match(read('src/systems/TouchZoom.js'),/fearness:tab-preview/);
+});
+
+
+test('15.28: seleção antecipada e animação desktop explícita, sem mudar a duração das abas',()=>{
+ const js=read('src/systems/MobileSwipe.js');
+ assert.match(js,/if\(commit&&v\.click\)previewSelection\(next\)/);
+ assert.match(js,/nativeDesktop=desktop&&v\.click/);assert.match(js,/p\.animate\(\[initial\[i\]/);
+ assert.match(js,/Promise\.all\(v\.animations\.map\(a=>a\.finished\)\)/);
+ assert.match(js,/clearSelection\(\);for\(const animation of visual\.animations/);
+ for(const layout of ['desktop','mobile']){const css=read('src/styles/'+layout+'.css');assert.match(css,/--quadrant-duration:600ms/);assert.match(css,/--quadrant-fade:290ms/);assert.match(css,/#nav\[data-slide-selection\] > button\.nav-slide-target/);}
 });
