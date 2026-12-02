@@ -22,29 +22,35 @@ function loadImg(img) {
   img.decoding = 'async'; img.src = url; delete img.dataset.src;
 }
 
-function qFree(d) { d.style.transition = 'none'; d.style.maxHeight = ''; void d.offsetHeight; d.style.transition = ''; }
-function qOpenInline(b) {
-  const d = b.querySelector('.d'); if (!d) return;
-  if (isVisualQuadrant(b.parentElement.id)) {
-    b.classList.add('open'); b.setAttribute('aria-expanded', 'true'); d.setAttribute('aria-hidden', 'false'); d.inert = false; return;
-  }
-  clearTimeout(d._qt); const h = d.scrollHeight;
-  b.classList.add('open'); b.setAttribute('aria-expanded', 'true'); d.setAttribute('aria-hidden', 'false');
-  if (!env.motion()) return;
-  d.style.maxHeight = (h + 16) + 'px'; d._qt = setTimeout(() => qFree(d), 700);
+// Explicit pixel heights avoid intrinsic grid sizing inside native buttons.
+const inlineTimers = new WeakMap();
+function clearInline(d) {
+  clearTimeout(inlineTimers.get(d)); inlineTimers.delete(d);
+  delete d.dataset.heightAnimating; delete d.dataset.heightSettled;
+  d.style.height = '';
 }
-function qCloseInline(b) {
-  const d = b.querySelector('.d'); b.setAttribute('aria-expanded', 'false');
-  if (!d) { b.classList.remove('open'); return; }
-  if (isVisualQuadrant(b.parentElement.id)) {
-    b.classList.remove('open'); d.setAttribute('aria-hidden', 'true'); d.inert = true; return;
-  }
-  const was = b.classList.contains('open'); clearTimeout(d._qt); d.setAttribute('aria-hidden', 'true');
-  if (was && env.motion()) {
-    d.style.transition = 'none'; d.style.maxHeight = d.offsetHeight + 'px'; void d.offsetHeight; d.style.transition = '';
-    b.classList.remove('open'); d.style.maxHeight = '0px'; d._qt = setTimeout(() => qFree(d), 700);
-  } else { b.classList.remove('open'); d.style.maxHeight = ''; }
+function animateInline(b, opening) {
+  const d = b.querySelector(':scope > .d'); if (!d) return;
+  if (!opening && !b.classList.contains('open')) return;
+  const from = d.getBoundingClientRect().height;
+  clearInline(d);
+  d.dataset.heightAnimating = '';
+  d.style.height = `${from}px`;
+  void d.offsetHeight;
+  b.classList.toggle('open', opening); b.setAttribute('aria-expanded', String(opening));
+  d.setAttribute('aria-hidden', String(!opening)); d.inert = !opening;
+  const target = opening ? d.scrollHeight : 0;
+  const settle = () => {
+    inlineTimers.delete(d); delete d.dataset.heightAnimating;
+    if (opening && b.classList.contains('open')) { d.style.height = ''; d.dataset.heightSettled = ''; }
+    else { d.style.height = '0px'; delete d.dataset.heightSettled; }
+  };
+  if (!env.motion()) { settle(); return; }
+  d.style.height = `${target}px`;
+  inlineTimers.set(d, setTimeout(settle, 580));
 }
+function qOpenInline(b) { animateInline(b, true); }
+function qCloseInline(b) { animateInline(b, false); }
 
 function wideColumns(g) {
   const cards = [...g.children].filter(e => e.classList.contains('q'));
@@ -86,10 +92,10 @@ function widePlace(rec) {
 }
 function wideRestore(rec) {
   clearTimeout(rec.timer); cancelAnimationFrame(rec.raf); rec.observer?.disconnect(); rec.svg.remove();
-  const { g, b, d, panel } = rec; d.style.maxHeight = ''; d.style.transition = '';
+  const { g, b, d, panel } = rec; clearInline(d); d.style.maxHeight = ''; d.style.transition = '';
   const copy = d.querySelector(':scope > .desk-copy');
   if (copy) { while (copy.firstChild) d.insertBefore(copy.firstChild, copy); copy.remove(); }
-  d.inert = false; b.appendChild(d); b.classList.remove('desk-linked'); panel.remove();
+  d.inert = !b.classList.contains('open'); if(b.classList.contains('open')) d.dataset.heightSettled=''; b.appendChild(d); b.classList.remove('desk-linked'); panel.remove();
   g.style.gridTemplateColumns = ''; g.classList.remove('wide-reading'); if (widePanels.get(g) === rec) widePanels.delete(g);
 }
 function qOpen(b) {
@@ -102,7 +108,7 @@ function qOpen(b) {
   }
   if (old) wideRestore(old);
   const d = b.querySelector('.d'); if (!d) return;
-  clearTimeout(d._qt); d.style.maxHeight = ''; d.style.transition = '';
+  clearInline(d); d.style.maxHeight = ''; d.style.transition = '';
   const panel = document.createElement('div'), clip = document.createElement('div');
   panel.className = 'desk-detail'; clip.className = 'desk-clip'; panel._owner = b; panel.appendChild(clip);
   if (!d.querySelector(':scope > .desk-copy')) { const copy = document.createElement('div'); copy.className = 'desk-copy'; while (d.firstChild) copy.appendChild(d.firstChild); d.appendChild(copy); }
@@ -131,7 +137,7 @@ function qClose(b, restoreScroll = false) {
 // Recalcula painéis abertos quando a janela muda (equivale ao wideRefresh do legado).
 export function refreshWidePanels() {
   for (const rec of [...widePanels.values()]) {
-    if (!env.isDesktop()) { const open = rec.b.classList.contains('open'); wideRestore(rec); rec.d.inert = false; if (open) qOpenInline(rec.b); }
+    if (!env.isDesktop()) { const open = rec.b.classList.contains('open'); wideRestore(rec); rec.d.inert = !open; if (open) qOpenInline(rec.b); }
     else widePlace(rec);
   }
 }
@@ -159,10 +165,10 @@ export function buildQuadrants(g, id, data) {
     b.className = 'q'; b.id=id+'-card-'+i; b.setAttribute('aria-expanded', 'false');
     const img = d[3] ? '<img class="qi" decoding="async" data-src="' + d[3] + '" alt="' + d[0] + '">' : '';
     const copy = highlight(d[2], d[4]);
-    const content = visual ? '<div class="visual-detail-clip"><div class="visual-detail-content"><div class="visual-detail-copy">' + copy + '</div>' + img + '</div></div>' : img + copy;
+    const content = visual ? '<div class="visual-detail-clip"><div class="visual-detail-content"><div class="visual-detail-copy">' + copy + '</div>' + img + '</div></div>' : '<div class="quadrant-inline-clip"><div class="quadrant-inline-content">' + img + copy + '</div></div>';
     b.innerHTML = (ROMAN.has(id) ? '<span class="n">' + ['I', 'II', 'III'][i] + '</span>' : '') + '<b>' + d[0] + '</b><span class="t">' + d[1] + '</span><i></i><div class="d">' + content + '</div>';
     // Reserva o tamanho intrínseco antes da primeira abertura (inclusive URLs versionadas).
-    if (visual) b.querySelectorAll('img[data-src]').forEach(img => {
+    b.querySelectorAll('img[data-src]').forEach(img => {
       const url = img.dataset.src, size = imageSizes.imageSizes[url] || imageSizes.imageSizes[url.split('?')[0]];
       if (size) { img.width = size[0]; img.height = size[1]; }
     });
@@ -185,7 +191,7 @@ export function buildQuadrants(g, id, data) {
       } else if (!canCloseMobileDetail(e, detail)) return;
       qClose(b, true);
     });
-    detail.id = id + '-detail-' + i; detail.setAttribute('aria-hidden', 'true'); if (visual) detail.inert = true; b.setAttribute('aria-controls', detail.id);
+    detail.id = id + '-detail-' + i; detail.setAttribute('aria-hidden', 'true'); detail.inert = true; b.setAttribute('aria-controls', detail.id);
     g.appendChild(b);
   });
   return () => { const rec = widePanels.get(g); if (rec) wideRestore(rec); g.replaceChildren(); };
