@@ -37,12 +37,14 @@ export default function ModularStage({index,mobile=false,primary=false,onFailure
  const onKeyDown=e=>{if(e.key==='Escape'){close();e.preventDefault();}};
  const bodyMatches=mobile?bodyPresented===NAMES[index]:bodyPresented!==null;
  const showBody=ready&&bodyMatches;
+ const posterIndex=mobile?index:(ready?presented:index);
+ const bodyPoster=!mobile&&posterIndex===0?'modular-v15/corpo/posters/normal-desktop.png':MODULAR_BODY_POSTERS[posterIndex];
  const faceIndex=ready?presented:index;
  const faceMatches=facePresented===NAMES[faceIndex];
  const figure=<figure id={mobile?(primary?'bigf':undefined):'stagefig'} className={(mobile?'z'+(primary?' big':''):'')+(open?' face-zoom-open':'')} ref={fig} data-state={index} data-st={index} data-presented={presented} data-modular-ready={String(ready)} data-modular-attempt={attempt} aria-busy={busy||undefined} onClick={mobile?close:undefined}>
   <div className={mobile?'fr modular-frame':'fr sf modular-frame'}>
-   {mobile&&<img className="modular-poster" src={MODULAR_BODY_POSTERS[index]} style={{visibility:showBody?'hidden':'visible'}} alt="" aria-hidden="true"/>}
-   {loaded&&<iframe ref={frame} className={'modular-iframe'+(showBody?' ready':'')} key={attempt} src={`modular-v15/corpo/index.html?v=15.31&attempt=${attempt}`} title="Animação de Fearness" allow="autoplay" tabIndex={-1} onLoad={send}/>}
+   <img className="modular-poster" src={bodyPoster} style={{visibility:showBody?'hidden':'visible'}} alt="" aria-hidden="true"/>
+   {loaded&&<iframe ref={frame} className={'modular-iframe'+(showBody?' ready':'')} key={attempt} src={`modular-v15/corpo/index.html?v=15.33&attempt=${attempt}`} title="Animação de Fearness" allow="autoplay" tabIndex={-1} onLoad={send}/>}
    {visible&&open&&!faceFailed&&(!ready||!faceMatches)&&<img key={FACE_POSTERS[faceIndex]} className={mobile?'modular-mobile-face-preview':'modular-desktop-face-preview'} src={FACE_POSTERS[faceIndex]} alt="Rosto de Fearness" decoding="async"/>}
    {visible&&faceFailed&&open&&<video className={'modular-face-fallback '+(open?'full':'')} src={stageZoom[presented].vid} poster={FACE_POSTERS[faceIndex]} autoPlay={motionAllowed()&&visible} muted loop playsInline aria-label="Rosto de Fearness"/>}
    {mobile?<button type="button" className={'modular-mobile-hotspot'+(open?' enlarged':'')} aria-label={open?'Fechar rosto':'Ampliar rosto'} aria-expanded={open} onClick={e=>{e.stopPropagation();toggle()}} onKeyDown={onKeyDown}/>:<button type="button" className="face-hotspot" aria-label="Ampliar rosto" aria-expanded={open} onMouseEnter={()=>setOpen(true)} onMouseLeave={close} onBlur={close} onClick={()=>setOpen(true)} onKeyDown={e=>{onKeyDown(e);if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}}}/>}
