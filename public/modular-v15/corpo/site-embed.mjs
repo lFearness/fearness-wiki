@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id),box=$('site-face'),face=$('site-face-vie
 let config={target:'normal',visible:false,motion:true,mobile:false,face:'hidden'},loaded=false,ready=false,shown=false,firstDraw=false,failed=false,lastDrawState='',lastReport='',faceFailed=false,faceTimer=0,faceRetries=0,reportedFace='',retryFaceTimer=0;
 const send=(type,data={})=>parent.dispatchEvent(new CustomEvent('fearness:modular',{detail:{source:window,type,...data}}));
 const renderer=()=>face.contentWindow?.faceRenderer;
-function load(){if(loaded)return;loaded=true;ready=false;face.src='../rosto/integrado.html?v=15.21&attempt='+faceRetries;}
+function load(){if(loaded)return;loaded=true;ready=false;face.src='../rosto/integrado.html?v=15.29&attempt='+faceRetries;}
 const warm=createPrewarm({idle:cb=>typeof requestIdleCallback==='function'?requestIdleCallback(cb):setTimeout(cb,900),cancel:id=>typeof cancelIdleCallback==='function'?cancelIdleCallback(id):clearTimeout(id),canRun:()=>config.visible&&!config.mobile&&allowPrewarm({saveData:navigator.connection?.saveData,memory:navigator.deviceMemory,hidden:document.hidden,enabled:true})&&!window.fearnessSync?.snapshot().active,load});
 function pendingFace(){if(reportedFace){reportedFace='';send('face-pending');}}
 function faceError(message){if(faceFailed)return;faceFailed=true;clearTimeout(faceTimer);faceTimer=0;shown=false;pendingFace();renderer()?.stop();box.hidden=true;face.hidden=true;if(faceRetries<2){faceRetries++;ready=false;loaded=false;lastDrawState='';faceFailed=false;face.src='about:blank';retryFaceTimer=setTimeout(()=>{retryFaceTimer=0;if(config.visible&&config.face!=='hidden'){load();update();}},500*faceRetries);}else send('face-error',{message});}

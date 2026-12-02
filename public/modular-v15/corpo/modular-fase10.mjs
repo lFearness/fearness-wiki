@@ -260,6 +260,7 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
     function flushUI(t,force=false){
       if(!force&&(!uiDirty||t-lastUI<100))return;
       lastUI=t;uiDirty=false;
+      if(window.siteEmbed)return; // controles de laboratório ocultos não precisam de atualização contínua
       syncStateButtons();syncMixUI();$('state-info').textContent=stateSummary();
       GROUPS.forEach((g,i)=>{const rate=clocks.targetRates[i],amp=clocks.targetAmps[i];$(g+'-rate').value=rate;$(g+'-amp').value=amp;$(g+'-rate-out').textContent=rate.toFixed(2).replace('.',',')+'×';$(g+'-amp-out').textContent=amp.toFixed(2).replace('.',',')+'×';$(g+'-phase').textContent=`${(clocks.phases[i]/fps).toFixed(2)} s`;});
       if(current>=0){if(!drag)$('seek').value=current;$('frame').textContent=`${current} / ${frames-1}`;info();}
