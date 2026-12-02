@@ -51,7 +51,7 @@ uniform vec2 grid,size;vec2 field(sampler2D s,vec2 q){vec4 d=texture2D(s,(clamp(
  function hideOutput(){waiting=true;cv.style.visibility='hidden';report('waiting');}
  const wrap=(x,n)=>((x%n)+n)%n;
  const distance=(a,b,n)=>wrap(a-b+n/2,n)-n/2;
- function schedule(){if(enabled&&raf===null)raf=requestAnimationFrame(tick);}
+ function schedule(){if(enabled&&raf===null)raf=requestAnimationFrame(()=>{try{tick();}catch(e){stop();report('error',e.message);}});}
  function watch(){if(enabled&&rvfc===null&&v.requestVideoFrameCallback)rvfc=v.requestVideoFrameCallback((_,data)=>{rvfc=null;decodedTime=data.mediaTime;decodedAt=performance.now();schedule();watch();});}
  function stop(){enabled=false;if(raf!==null){cancelAnimationFrame(raf);raf=null;}if(rvfc!==null){v.cancelVideoFrameCallback?.(rvfc);rvfc=null;}v.pause();needsSeek=true;decodedTime=null;hideOutput();report('hidden');}
  function resumeFace(){if(!v.paused||playPending)return;playPending=true;v.play().catch(e=>{if(enabled&&e.name!=='AbortError')report('error',e.message);}).finally(()=>{playPending=false;});}
@@ -60,7 +60,12 @@ uniform vec2 grid,size;vec2 field(sampler2D s,vec2 q){vec4 d=texture2D(s,(clamp(
  function tick(){raf=null;if(!enabled)return;const s=bridge.snapshot();if(s.active){v.pause();needsSeek=true;hideOutput();return;}
   if(v.readyState<2||v.seeking){if(!v.seeking&&s.playing)resumeFace();schedule();return;}
   const pos=v.currentTime*m.fps,drift=Math.abs(distance(pos,s.frame,m.frames));
-  if(needsSeek||(!mobile()?drift>12:drift>30&&performance.now()-lastSeekAt>1200)){needsSeek=false;lastSeekAt=performance.now();if(!mobile()||renderedState!==s.face||waiting)hideOutput();v.pause();decodedTime=null;v.currentTime=(Math.min(m.frames-1,Math.floor(s.frame))+.001)/m.fps;schedule();return;}
+  // Initial synchronization is exact. Once visible, correct small drift with playback rate.
+  // A hard resync retains the last valid canvas instead of returning to the poster.
+  if(needsSeek||(drift>90&&performance.now()-lastSeekAt>3000)){needsSeek=false;lastSeekAt=performance.now();if(renderedState!==s.face||waiting)hideOutput();v.pause();decodedTime=null;v.currentTime=(Math.min(m.frames-1,Math.floor(s.frame))+.001)/m.fps;schedule();return;}
+  const error=distance(s.frame,pos,m.frames);
+  const speed=s.playing?Math.max(.85,Math.min(1.15,1+error/(m.fps*2))):1;
+  if(Math.abs(v.playbackRate-speed)>.025)v.playbackRate=speed;
   if(s.playing&&v.paused)resumeFace();else if(!s.playing&&!v.paused)v.pause();
   const f=Math.min(m.frames-1,Math.max(0,Math.round(((decodedTime!==null&&performance.now()-decodedAt<100)?decodedTime:v.currentTime)*m.fps)));
   if(f!==uploadedFrame||!textureReady){if(!upload(f)){schedule();return;}}
