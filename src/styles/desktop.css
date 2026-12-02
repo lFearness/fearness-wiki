@@ -799,3 +799,6 @@ html.nav-swiping section.nav-swipe-out{pointer-events:none}
 /* 15.28: seleção visual acompanha o deslocamento; estado lógico é confirmado no encaixe. */
 #nav[data-slide-selection] > button.on:not(.nav-slide-target){background:transparent;border-color:#2d2945;color:var(--mut)}
 #nav[data-slide-selection] > button.nav-slide-target{background:var(--pu);border-color:var(--pu);color:#fff}
+
+/* 15.34: fundo estático acessível quando a preferência do sistema reduz o movimento. */
+html[data-layout="desktop"] #fx[data-fx-static]{display:block!important;visibility:visible!important;transition:none!important}

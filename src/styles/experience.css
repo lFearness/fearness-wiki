@@ -13,3 +13,29 @@ html[data-layout=desktop] #stagefig.fearness-immersive>.sf{height:min(72dvh,calc
 .modular-frame .modular-iframe{opacity:0;transition:none}.modular-frame .modular-iframe.ready{opacity:1}
 .modular-mobile-hotspot{position:absolute;top:2%;right:3%;width:36%;aspect-ratio:1;border:0;border-radius:50%;background:transparent;z-index:8;cursor:zoom-in;touch-action:manipulation}.modular-mobile-hotspot.enlarged{width:84%;right:8%;border-radius:12px;cursor:zoom-out}.modular-mobile-hotspot:focus-visible{outline:2px solid #b78bff;outline-offset:3px}
 .modular-face-fallback{position:absolute;top:2%;right:3%;width:36%;aspect-ratio:1;object-fit:contain;border-radius:50%;border:3px solid #8a3ffc;pointer-events:none;z-index:6}.modular-face-fallback.full{width:84%;right:8%;border-radius:12px}
+
+/* 15.34 — microinterações discretas: sem alterar dimensões, foco ou velocidade dos blocos. */
+:root{--micro-duration:300ms;--micro-ease:ease}
+html[data-layout] nav button,html[data-layout] .sg button{transition-timing-function:var(--micro-ease)}
+html[data-layout] .eqn>span{transition-duration:var(--micro-duration)}
+html[data-layout] .nd{transition-duration:var(--micro-duration)}
+html[data-layout] .eye .ctl button{transition:transform 200ms ease,opacity var(--micro-duration) ease,background-color var(--micro-duration) ease,border-color var(--micro-duration) ease}
+/* O indicador não muda a caixa nem intercepta os toques; não aparece em esperas curtas. */
+.modular-frame > .modular-local-loading{position:absolute;right:10px;bottom:10px;width:24px;height:24px;z-index:7;border-radius:50%;background:#0d081bd9;box-shadow:0 0 8px #6100ff55;pointer-events:none;opacity:0;animation:local-loading-reveal 180ms ease 400ms forwards}
+.modular-frame > .modular-local-loading::before{content:"";position:absolute;inset:5px;border:2px solid #b78bff44;border-top-color:#b78bff;border-right-color:#8a3ffc;border-radius:50%;animation:local-loading-spin 950ms linear infinite}
+.modular-frame > .face-loading{top:calc(2% + 9px);right:calc(8% + 9px);bottom:auto}
+@keyframes local-loading-reveal{to{opacity:1}}
+@keyframes local-loading-spin{to{transform:rotate(360deg)}}
+.stage-caption-transition{display:inline;animation:stage-caption-reveal 260ms ease both}
+@keyframes stage-caption-reveal{from{opacity:.65}to{opacity:1}}
+@media(prefers-reduced-motion:reduce){.modular-frame > .modular-local-loading{animation:none;opacity:1}.modular-frame > .modular-local-loading::before,.stage-caption-transition{animation:none}}
+html[data-motion=off] .stage-caption-transition{animation:none}
+
+/* 15.35.1: somente o fundo ativo usa a versão atenuada em movimento reduzido. */
+@media(prefers-reduced-motion:reduce){html #fx[data-fx-animated]{display:block!important;transition:none!important}}
+html #fx[data-fx-profile="0"]{opacity:0!important}
+html #fx[data-fx-profile="1"]{opacity:.53!important}
+html #fx[data-fx-profile="2"]{opacity:.60!important}
+html #fx[data-fx-profile="3"]{opacity:.46!important}
+html #fx[data-fx-profile="4"]{opacity:.56!important}
+html #fx[data-fx-profile="5"]{opacity:.62!important}
