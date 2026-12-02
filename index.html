@@ -19,6 +19,7 @@
 <meta name="theme-color" content="#050507">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preload" as="image" href="./modular-v15/corpo/posters/normal-desktop.png" type="image/png" fetchpriority="high" media="(min-width:1000px) and (hover:hover) and (pointer:fine)">
 <link rel="preload" as="image" href="./modular-v15/corpo/posters/normal.webp" type="image/webp" fetchpriority="high" media="not all and (min-width:1000px) and (hover:hover) and (pointer:fine)">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800&display=swap"></noscript>
@@ -71,12 +72,10 @@ html[data-startup="handoff"] #root [data-startup-title],html[data-startup="hando
   if (mobileBoot) html.dataset.startupMobile = '';
   // A decisão usa o tempo real de preparação, não o modelo do aparelho nem a velocidade declarada da rede.
   const show = setTimeout(() => { if (!settled) { shown = true; shownAt = performance.now(); splash.setAttribute('data-visible', ''); splash.setAttribute('aria-hidden', 'false'); } }, mobileBoot ? 400 : 1200);
-  if (mobileBoot) {
-    const poster = new Image();
-    poster.fetchPriority = 'high';
-    poster.src = './modular-v15/corpo/posters/normal.webp';
-    poster.decode?.().catch(() => {});
-  }
+  const poster = new Image();
+  poster.fetchPriority = 'high';
+  poster.src = mobileBoot ? './modular-v15/corpo/posters/normal.webp' : './modular-v15/corpo/posters/normal-desktop.png';
+  poster.decode?.().catch(() => {});
   const cleanup = () => {
     if (closed) return;
     closed = true; settled = true;
@@ -138,7 +137,7 @@ html[data-startup="handoff"] #root [data-startup-title],html[data-startup="hando
   window.addEventListener('fearness:startup-ready', () => {
     if (waiting || settled) return;
     waiting = true;
-    // Desktop: liberar a interface sem poster corporal. Mobile: aproveitar a entrada para
+    // Desktop: interface e poster bastam. Mobile: aproveitar a entrada para
     // preparar o primeiro quadro do corpo, apenas dentro do prazo disponível.
     finish();
   }, {once:true});
