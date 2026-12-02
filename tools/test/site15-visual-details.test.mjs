@@ -86,3 +86,17 @@ test('15.30: body posters are modular, exclusively shown until matching draw, an
 test('15.30: optimized facial video preserves the original as a selectable source',()=>{const s=read('public/modular-v15/rosto/renderizador-integrado.mjs');assert.match(s,/liteSource\?'midia-otimizada\/rosto-normal-960.mp4':v.dataset.src/);assert.match(read('public/modular-v15/rosto/integrado.html'),/data-src="midia\/rosto-normal.mp4"/);});
 
 test('15.31: desktop uses native first-frame poster and waits for the first body draw before playing',()=>{const s=read('src/components/ModularStage.jsx'),b=read('public/modular-v15/corpo/modular-fase10.mjs'),h=read('index.html');assert.match(s,/bodyMatches=mobile\?bodyPresented===NAMES\[index\]:bodyPresented!==null/);assert.match(s,/!mobile&&posterIndex===0\?'modular-v15\/corpo\/posters\/normal-desktop.png':MODULAR_BODY_POSTERS\[posterIndex\]/);assert.match(b,/if\(!embedConfig.mobile&&!window.fearnessBodyDrawn&&allowUnpainted!==true\)\{v.preload="auto";if\(!startupPlayTimer\)startupPlayTimer=setTimeout\(\(\)=>\{startupPlayTimer=0;resumeEmbedded\(true\);\},1500\);return;\}/);assert.match(b,/if\(draws===1&&window.siteEmbed&&!embedConfig.mobile\)\{clearTimeout\(startupPlayTimer\);startupPlayTimer=0;requestAnimationFrame\(\(\)=>resumeEmbedded\(\)\)/);assert.match(h,/poster.src = mobileBoot \? '\.\/modular-v15\/corpo\/posters\/normal.webp' : '\.\/modular-v15\/corpo\/posters\/normal-desktop.png'/);});
+
+
+test('15.35.1: perfis energéticos seguem os oito estados em ambos os layouts',async()=>{
+ const {backgroundProfileForStage,resolveBackgroundStage}=await import('../../src/systems/BackgroundFx.js');
+ assert.deepEqual(Array.from({length:8},(_,i)=>backgroundProfileForStage(i)),[0,2,3,1,0,1,4,5]);
+ for(let stage=0;stage<8;stage++)for(let tab=0;tab<3;tab++){
+  assert.equal(resolveBackgroundStage({tab,desktopStage:stage}),stage);
+  assert.equal(resolveBackgroundStage({mobile:true,tab,characterStage:stage,ruptureStage:stage}),stage);
+ }
+ assert.equal(resolveBackgroundStage({mobile:true,tab:1,characterStage:0,ruptureStage:7}),0);
+ assert.equal(resolveBackgroundStage({mobile:true,tab:2,characterStage:1,ruptureStage:6}),6);
+ const s=read('src/systems/BackgroundFx.js');assert.match(s,/max:0,flame:false/);assert.match(s,/if\(!mode\)\{/);assert.match(s,/previous\.flame!==p\.flame/);assert.match(s,/const softMotion=\(\)=>reduced.matches/);
+ assert.match(read('src/styles/experience.css'),/html #fx\[data-fx-animated\]\{display:block!important/);
+});
