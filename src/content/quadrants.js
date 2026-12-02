@@ -72,17 +72,17 @@ export const quadrants = {
   [
    "Transformação e ativação",
    "Selos removidos + Excedente energético.",
-   "A Forsaken Rupture é ativada quando Fearness, com os selos removidos, possui energia acima da capacidade convencional do reservatório. A energia excedente sustenta a transformação, que amplia temporariamente a capacidade de armazenamento por meio de uma reserva adicional.<br><br>A expansão estabiliza o excedente inicial e restabelece a anulação e a absorção. Fearness mantém a reserva convencional e pode acumular e converter mais energia, prolongando seus aprimoramentos e intensificando suas ações."
+   "A Rupture é ativada quando Fearness, com os selos removidos, possui energia acima da capacidade convencional do reservatório. A energia excedente sustenta a transformação, que amplia temporariamente a capacidade de armazenamento por meio de uma reserva adicional.<br><br>A expansão estabiliza o excedente inicial e restabelece a anulação e a absorção. Fearness mantém a reserva convencional e pode acumular e converter mais energia, prolongando seus aprimoramentos e intensificando suas ações."
   ],
   [
    "Sobrecarga na transformação",
    "Um limite próprio, maior que o normal.",
-   "A Forsaken Rupture possui um limite de armazenamento estável superior ao convencional. Ao concluir uma absorção que ultrapassa esse limite, a Sobrecarga desestabiliza o reservatório expandido, interrompe a anulação e a absorção e provoca o vazamento progressivo da energia acumulada.<br><br>Ao retornar à capacidade convencional, o excedente que sustenta a transformação se esgota, fazendo a máscara desaparecer e as marcas negras recuarem. A instabilidade energética permanece, mantendo a Sobrecarga ativa até a dissipação completa da reserva."
+   "A Rupture possui um limite de armazenamento estável superior ao convencional. Ao concluir uma absorção que ultrapassa esse limite, a Sobrecarga desestabiliza o reservatório expandido, interrompe a anulação e a absorção e provoca o vazamento progressivo da energia acumulada.<br><br>Ao retornar à capacidade convencional, o excedente que sustenta a transformação se esgota, fazendo a máscara desaparecer e as marcas negras recuarem. A instabilidade energética permanece, mantendo a Sobrecarga ativa até a dissipação completa da reserva."
   ],
   [
    "Consequências e encerramento",
    "Instabilidade metabólica crescente.",
-   "A permanência na Forsaken Rupture provoca uma instabilidade metabólica progressiva, decorrente da superação contínua dos limites naturais do organismo. Sua intensidade aumenta conforme o tempo de duração da transformação."
+   "A permanência na Rupture provoca uma instabilidade metabólica progressiva, decorrente da superação contínua dos limites naturais do organismo. Sua intensidade aumenta conforme o tempo de duração da transformação."
   ]
  ],
  "q0b": [
@@ -107,7 +107,7 @@ export const quadrants = {
   [
    "Selos",
    "Faixas negras nos antebraços.",
-   "Faixas negras que restringem a Forsaken Rupture e sua capacidade adicional de armazenamento. Na transformação, os braços apresentam marcas negras brilhantes.",
+   "Faixas negras que restringem a Rupture e sua capacidade adicional de armazenamento. Na transformação, os braços apresentam marcas negras brilhantes.",
    "assets/img/selos-antebraco.webp?v=seal4"
   ],
   [
@@ -139,13 +139,13 @@ export const quadrants = {
   [
    "Manifestação sombria",
    "Características sombrias da entidade.",
-   "Durante a Forsaken Rupture, as manifestações energéticas de Forsaken incorporam características da constituição da entidade assimilada, adquirindo uma aparência sombria.<br><br>Essas características permanecem enquanto o excedente energético sustenta a transformação. Com seu encerramento, as manifestações retornam à aparência convencional de Forsaken.",
+   "Durante a Rupture, as manifestações energéticas de Forsaken incorporam características da constituição da entidade assimilada, adquirindo uma aparência sombria.<br><br>Essas características permanecem enquanto o excedente energético sustenta a transformação. Com seu encerramento, as manifestações retornam à aparência convencional de Forsaken.",
    "assets/img/manifestacao-sombria.webp"
   ]
  ],
  "qor": [
   [
-   "Origem da Forsaken Rupture",
+   "Origem da Rupture",
    "O ritual subterrâneo e a assimilação interrompida.",
    "Em uma antiga estrutura ritualística subterrânea, Fearness encontrou uma entidade aprisionada por extensas faixas negras. Capaz de ultrapassar seus limites naturais, a criatura representava uma ameaça crescente. Após um confronto quase fatal, Fearness conseguiu derrotá-la utilizando suas próprias capacidades.<br><br>Com a derrota, o ritual iniciou a assimilação da constituição da entidade, transformando progressivamente Fearness. Em meio à dor extrema, ele interrompeu o processo ao agarrar as faixas negras, que posteriormente se tornariam seus selos. Fora da estrutura, a assimilação cessou definitivamente, mantendo apenas parte da constituição da entidade integrada a ele.<br><br>Essa integração parcial deu origem à Forsaken Rupture, permitindo que Fearness ultrapasse temporariamente sua capacidade convencional de armazenamento energético."
   ]
