@@ -19,7 +19,7 @@
 <meta name="theme-color" content="#050507">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="preload" as="image" href="./assets/img/poster-corpo-frente.webp" type="image/webp" fetchpriority="high">
+<link rel="preload" as="image" href="./modular-v15/corpo/posters/normal.webp" type="image/webp" fetchpriority="high">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800&display=swap" media="print" onload="this.media='all'">
 <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800&display=swap"></noscript>
 <style id="startup-style">
@@ -73,7 +73,7 @@ html[data-startup="handoff"] #root [data-startup-title],html[data-startup="hando
   const show = setTimeout(() => { if (!settled) { shown = true; shownAt = performance.now(); splash.setAttribute('data-visible', ''); splash.setAttribute('aria-hidden', 'false'); } }, mobileBoot ? 400 : 1200);
   const poster = new Image();
   poster.fetchPriority = 'high';
-  poster.src = './assets/img/poster-corpo-frente.webp';
+  poster.src = './modular-v15/corpo/posters/normal.webp';
   poster.decode?.().catch(() => {});
   const cleanup = () => {
     if (closed) return;
