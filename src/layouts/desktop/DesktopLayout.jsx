@@ -10,7 +10,7 @@ import { useCallback, useMemo, useRef } from 'react';
 import { useVisualState } from '../../context/VisualStateContext.jsx';
 import { desktopTabs } from '../../content/tabs.js';
 import { useTabs } from '../../hooks/useTabs.js';
-import { installMobileSwipe } from '../../systems/MobileSwipe.js';
+import { installDesktopSlide } from '../../systems/DesktopSlide.js';
 import StageView from './StageView.jsx';
 import QuadrantGrid from './QuadrantGrid.jsx';
 import Section0 from './Section0.jsx';
@@ -30,7 +30,7 @@ function Desktop() {
   const { show, onKeyDown, active, scrolls } = useTabs({ count: desktopTabs.length, onChange, navRef, panelRefs, initial:state.activeTab });
 
   useEffect(() => installBackgroundFx(), []);
-  useEffect(() => {const q=installPreloadQueue(media);slide.current=installMobileSwipe({desktop:true,show,getActive:()=>active.current,getScroll:i=>scrolls.current[i],anticipate:i=>q.anticipate(i),imageSizes:media.imageSizes});return ()=>{slide.current?.destroy();slide.current=null;q.destroy()}}, [show,active,scrolls]);
+  useEffect(() => {const q=installPreloadQueue(media);slide.current=installDesktopSlide({nav:navRef.current,panels:panelRefs.map(r=>r.current),show,getActive:()=>active.current,getScroll:i=>scrolls.current[i],anticipate:i=>q.anticipate(i),imageSizes:media.imageSizes});return ()=>{slide.current?.destroy();slide.current=null;q.destroy()}}, [show,active,scrolls]);
   useEffect(() => installContentKeys({show,count:desktopTabs.length,nav:navRef.current}), [show]);
   useEffect(() => {
     configureQuadrants({
