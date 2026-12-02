@@ -62,7 +62,7 @@ test('Rupture é o nome de uso; nome completo reservado à apresentação e à o
 
 test('navegação horizontal mantém a mesma geometria no encaixe dos dois layouts',async()=>{
  const {TAB_SLIDE_MS}=await import('../../src/systems/MobileSwipe.js');assert.equal(TAB_SLIDE_MS,450);
- const engine=read('src/systems/MobileSwipe.js');assert.match(engine,/render\(\{tab\},next>tab\?-1:1,next\);settle\(true,next\)/);assert.match(engine,/targetY:v.targetY/);assert.match(engine,/if\(commitFrame\)\{queued=next/);assert.match(engine,/v\.out\.style\.clipPath=clip\(move\)/);
+ const engine=read('src/systems/MobileSwipe.js');assert.match(engine,/render\(\{tab\},next>tab\?-1:1,next\);settle\(true,next\)/);assert.match(engine,/targetY:v.targetY/);assert.match(engine,/if\(commitFrame\)\{queued=next/);assert.match(engine,/v\.out\.style\.clipPath=clip\(v\.out,move,v\.outTop\)/);
  for(const layout of ['desktop','mobile']){const css=read('src/styles/'+layout+'.css');assert.match(css,/main>section\.on\{display:flow-root\}/);assert.match(css,/clip-path var\(--swipe-ms,280ms\) cubic-bezier/);assert.match(css,/section\.on\.nav-returning>\*.*animation:none/s);}
  assert.match(read('src/layouts/desktop/DesktopLayout.jsx'),/slide\.current\?slide\.current\.navigate\(i\)/);assert.match(read('src/layouts/mobile/MobileLayout.jsx'),/swipe\.current\?swipe\.current\.navigate\(i\)/);
  assert.match(read('src/systems/TouchZoom.js'),/fearness:tab-preview/);
@@ -71,9 +71,12 @@ test('navegação horizontal mantém a mesma geometria no encaixe dos dois layou
 
 test('15.28: seleção antecipada e animação desktop explícita, sem mudar a duração das abas',()=>{
  const js=read('src/systems/MobileSwipe.js');
- assert.match(js,/if\(commit&&v\.click\)previewSelection\(next\)/);
- assert.match(js,/nativeDesktop=desktop&&v\.click/);assert.match(js,/p\.animate\(\[initial\[i\]/);
- assert.match(js,/Promise\.all\(v\.animations\.map\(a=>a\.finished\)\)/);
+ assert.match(js,/if\(commit\)\{previewSelection\(next\)/);
+ assert.match(js,/nativeDesktop=desktop&&v\.click/);assert.match(js,/desktopFrame=requestAnimationFrame\(step\)/);
+ assert.match(js,/place\(v,startMove\+\(endMove-startMove\)\*e\)/);
  assert.match(js,/clearSelection\(\);for\(const animation of visual\.animations/);
  for(const layout of ['desktop','mobile']){const css=read('src/styles/'+layout+'.css');assert.match(css,/--quadrant-duration:600ms/);assert.match(css,/--quadrant-fade:290ms/);assert.match(css,/#nav\[data-slide-selection\] > button\.nav-slide-target/);}
 });
+
+
+test('15.29: toque em cápsula e renderização facial dimensionada à tela',()=>{const css=read('src/styles/mobile.css'),face=read('public/modular-v15/rosto/renderizador-integrado.mjs'),body=read('public/modular-v15/corpo/modular-fase10.mjs');assert.match(css,/border-radius:999px;-webkit-tap-highlight-color:transparent/);assert.match(css,/button:not\(\.on\):not\(\.nav-slide-target\):hover/);assert.match(face,/getBoundingClientRect\(\).width/);assert.match(face,/cv.width=size;cv.height=size/);assert.match(face,/slowFrames>=24/);assert.match(body,/if\(window.siteEmbed\)return; \/\/ controles de laboratório/);});
