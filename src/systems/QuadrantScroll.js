@@ -6,7 +6,7 @@ export function openScrollTarget({top,bottom,viewport,current,offset=84}){
  // Para conteúdo curto, desloca só o necessário; longo: mantém o cabeçalho legível.
  return Math.max(0,current+Math.min(Math.max(0,bottom-usableBottom),top-offset));
 }
-export const QUADRANT_DURATION=700;
+export const QUADRANT_DURATION=600;
 export const scrollEase=t=>{const u=Math.max(0,Math.min(1,t));return u*u*(3-2*u);};
 let cancel=()=>{};
 export function stopQuadrantScroll(){cancel();}

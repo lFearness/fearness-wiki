@@ -11,12 +11,15 @@ export function installMobileSwipe({show,getActive,getScroll,anticipate=()=>{},r
  const main=document.querySelector('main'),fingers=new Set();let gesture=null,visual=null,suppressUntil=0,queued=null;
  const edge=24,chrome=[document.querySelector('#root h1'),document.querySelector(desktop?'#content>.sub':'#root>.sub'),nav].filter(Boolean);
  let pendingFrame=0,commitFrame=0;
- function clearVisual(){if(pendingFrame){cancelAnimationFrame(pendingFrame);pendingFrame=0}if(!visual)return;clearTimeout(visual.timer);if(visual.endNode&&visual.onEnd)visual.endNode.removeEventListener('transitionend',visual.onEnd);document.documentElement.style.removeProperty('--swipe-ms');for(const p of [visual.out,visual.in,...chrome])if(p){p.classList.remove('nav-swipe-out','nav-swipe-preview','nav-swipe-settle','nav-swipe-chrome');for(const prop of ['transform','left','top','width','clip-path'])p.style.removeProperty(prop)}document.documentElement.classList.remove('nav-swiping');visual=null}
+ // A seleção visual não altera o painel ativo nem os controles até o encaixe.
+ function previewSelection(next){nav.dataset.slideSelection=String(next);[...nav.children].forEach((b,i)=>b.classList.toggle('nav-slide-target',i===next));}
+ function clearSelection(){delete nav.dataset.slideSelection;[...nav.children].forEach(b=>b.classList.remove('nav-slide-target'));}
+ function clearVisual(){if(pendingFrame){cancelAnimationFrame(pendingFrame);pendingFrame=0}if(!visual)return;clearSelection();for(const animation of visual.animations||[])animation.cancel();clearTimeout(visual.timer);if(visual.endNode&&visual.onEnd)visual.endNode.removeEventListener('transitionend',visual.onEnd);document.documentElement.style.removeProperty('--swipe-ms');for(const p of [visual.out,visual.in,...chrome])if(p){p.classList.remove('nav-swipe-out','nav-swipe-preview','nav-swipe-settle','nav-swipe-chrome');for(const prop of ['transform','left','top','width','clip-path'])p.style.removeProperty(prop)}document.documentElement.classList.remove('nav-swiping');visual=null}
  const stopSwipe=()=>{gesture=null;queued=null;clearVisual();if(commitFrame){cancelAnimationFrame(commitFrame);commitFrame=0;document.documentElement.classList.remove('nav-swipe-commit')}};
  function place(v,move){
   v.move=move;v.out.style.transform='translate3d('+move+'px,0,0)';
   if(v.in){v.in.style.transform='translate3d('+(move+v.dir*v.W)+'px,0,0)';chromeAt(v,Math.min(1,Math.abs(move)/v.W));}
-  if(desktop){const clip=x=>'inset(-10000px '+(v.right+x-v.clipRight)+'px -10000px '+(v.clipLeft-v.left-x)+'px)';v.out.style.clipPath=clip(move);if(v.in)v.in.style.clipPath=clip(move+v.dir*v.W);}
+  if(desktop){const clip=x=>'inset(-32px '+(v.right+x-v.clipRight)+'px -32px '+(v.clipLeft-v.left-x)+'px)';v.out.style.clipPath=clip(move);if(v.in)v.in.style.clipPath=clip(move+v.dir*v.W);}
  }
  function chromeAt(v,progress){if(!v.in)return;const delta=(v.fromY-v.targetY)*progress;for(const p of chrome){p.classList.add('nav-swipe-chrome');const y=p===nav?v.navDelta*progress:delta;p.style.transform='translate3d(0,'+y+'px,0)'}}
  function render(g,dx,requested=null){
@@ -45,17 +48,32 @@ export function installMobileSwipe({show,getActive,getScroll,anticipate=()=>{},r
  function settle(commit,next){
   if(pendingFrame){cancelAnimationFrame(pendingFrame);pendingFrame=0}
   const v=visual;if(!v){if(commit)commitTab(next,{swipe:true});return}if(!motionAllowed()||reduced.matches){clearVisual();if(commit)commitTab(next,{swipe:true});return}
+  if(commit&&v.click)previewSelection(next);
   const distance=Math.abs((commit?-v.dir*v.W:0)-(v.move||0));
   if(distance<1){if(commit)commitTab(next,{swipe:true,targetY:v.targetY});else{clearVisual();drain()}return}
   // Duração proporcional ao percurso restante. Consolidar o quadro inicial antes de animar.
   const ms=v.click?TAB_SLIDE_MS:Math.round(Math.max(145,Math.min(360,150+distance/v.W*215)));
   document.documentElement.style.setProperty('--swipe-ms',ms+'ms');
   void v.out.offsetWidth;
-  v.out.classList.add('nav-swipe-settle');v.in?.classList.add('nav-swipe-settle');chrome.forEach(p=>p.classList.add('nav-swipe-settle'));
+  const nativeDesktop=desktop&&v.click&&typeof v.out.animate==='function'&&(!v.in||typeof v.in.animate==='function');
+  if(!nativeDesktop){v.out.classList.add('nav-swipe-settle');v.in?.classList.add('nav-swipe-settle');}
+  chrome.forEach(p=>p.classList.add('nav-swipe-settle'));
   const done=()=>{if(visual!==v||v.finishing)return;v.finishing=true;clearTimeout(v.timer);requestAnimationFrame(()=>{if(visual!==v)return;if(commit)commitTab(next,{swipe:true,targetY:v.targetY});else{clearVisual();drain()}})};
   v.committing=commit;v.endNode=commit&&v.in?v.in:v.out;v.onEnd=e=>{if(e.target===v.endNode&&e.propertyName==='transform')done()};v.endNode.addEventListener('transitionend',v.onEnd);
-  place(v,commit?-v.dir*v.W:0);
-  v.timer=setTimeout(done,ms+80);
+  const endMove=commit?-v.dir*v.W:0;
+  if(nativeDesktop){
+   // WAAPI usa quadros inicial/final explícitos: não depende de uma transição CSS
+   // ser reconhecida entre duas mudanças de estilo na mesma tarefa.
+   const panels=[v.out,v.in].filter(Boolean);
+   const initial=panels.map(p=>({transform:p.style.transform,clipPath:p.style.clipPath}));
+   place(v,endMove);
+   try{
+    v.animations=[];
+    panels.forEach((p,i)=>v.animations.push(p.animate([initial[i],{transform:p.style.transform,clipPath:p.style.clipPath}],{duration:ms,easing:'cubic-bezier(.22,.75,.25,1)',fill:'both'})));
+    Promise.all(v.animations.map(a=>a.finished)).then(done,()=>{});
+   }catch(_){for(const a of v.animations||[])a.cancel();v.animations=[];done();}
+  }else place(v,endMove);
+  v.timer=setTimeout(done,ms+100);
  }
  function navigate(next){
   if(!Number.isInteger(next)||next<0||next>=tabs.length)return;
@@ -85,7 +103,7 @@ export function installMobileSwipe({show,getActive,getScroll,anticipate=()=>{},r
  listen(document,'pointerup',finish,{capture:true,passive:true});listen(document,'pointercancel',finish,{capture:true,passive:true});
  listen(document,'click',e=>{if(performance.now()<suppressUntil&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();suppressUntil=0}},true);
  listen(document,'fearness:tab',()=>{if(visual)stopSwipe()});
- listen(window,'blur',()=>{stopSwipe();fingers.clear();suppressUntil=0});let swipeWidth=innerWidth;listen(window,'resize',()=>{if(innerWidth!==swipeWidth){swipeWidth=innerWidth;stopSwipe()}},{passive:true});listen(document,'visibilitychange',()=>{if(document.hidden){stopSwipe();fingers.clear()}});
+ listen(window,'blur',()=>{if(!visual?.committing)stopSwipe();fingers.clear();suppressUntil=0});let swipeWidth=innerWidth;listen(window,'resize',()=>{if(innerWidth!==swipeWidth){swipeWidth=innerWidth;stopSwipe()}},{passive:true});listen(document,'visibilitychange',()=>{if(document.hidden){stopSwipe();fingers.clear()}});
 
 return {navigate,cancel:stopSwipe,destroy(){ac.abort();stopSwipe();fingers.clear();}};
 }
