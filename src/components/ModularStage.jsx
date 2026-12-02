@@ -1,4 +1,5 @@
 import FaceZoomHint from './FaceZoomHint.jsx';
+import {yieldWarm} from '../systems/PreloadQueue.js';
 import {useEffect,useRef,useState} from 'react';
 import {motionAllowed,SETTINGS_EVENT} from '../systems/preferences.js';
 import {bodyPosters,stageCaptions,stageZoom} from '../content/stage.js';
@@ -28,15 +29,16 @@ export default function ModularStage({index,mobile=false,primary=false,onFailure
  useEffect(()=>{wanted.current={target:NAMES[index],mobile,visible,motion:motionAllowed(),face:open?'full':'hidden'};send();},[index,mobile,visible,open,loaded]);
  useEffect(()=>{if(!loaded||ready||!visible)return;const id=setTimeout(()=>recover('Tempo de preparação modular excedido'),45000);return()=>clearTimeout(id);},[loaded,ready,visible,onFailure]);
  useEffect(()=>()=>{generation.current++;clearTimeout(retryTimer.current)},[]);
+ useEffect(()=>{if(open)yieldWarm(750);},[open]);
  const toggle=()=>{setFacePresented(null);setOpen(v=>!v);};
  const close=()=>{setFacePresented(null);setOpen(false);};
  const onKeyDown=e=>{if(e.key==='Escape'){close();e.preventDefault();}};
  const faceIndex=ready?presented:index;
  const faceMatches=facePresented===NAMES[faceIndex];
- const figure=<figure id={mobile?(primary?'bigf':undefined):'stagefig'} className={mobile?'z'+(primary?' big':''):undefined} ref={fig} data-state={index} data-st={index} data-presented={presented} data-modular-ready={String(ready)} data-modular-attempt={attempt} aria-busy={busy||undefined} onClick={mobile?close:undefined}>
+ const figure=<figure id={mobile?(primary?'bigf':undefined):'stagefig'} className={(mobile?'z'+(primary?' big':''):'')+(open?' face-zoom-open':'')} ref={fig} data-state={index} data-st={index} data-presented={presented} data-modular-ready={String(ready)} data-modular-attempt={attempt} aria-busy={busy||undefined} onClick={mobile?close:undefined}>
   <div className={mobile?'fr modular-frame':'fr sf modular-frame'}>
    <img className="modular-poster" src={bodyPosters[ready?presented:index]} alt="" aria-hidden="true"/>
-   {loaded&&<iframe ref={frame} className={'modular-iframe'+(ready?' ready':'')} key={attempt} src={`modular-v15/corpo/index.html?v=15.21&attempt=${attempt}`} title="Animação de Fearness" allow="autoplay" tabIndex={-1} onLoad={send}/>}
+   {loaded&&<iframe ref={frame} className={'modular-iframe'+(ready?' ready':'')} key={attempt} src={`modular-v15/corpo/index.html?v=15.29&attempt=${attempt}`} title="Animação de Fearness" allow="autoplay" tabIndex={-1} onLoad={send}/>}
    {visible&&open&&!faceFailed&&(!ready||!faceMatches)&&<img key={FACE_POSTERS[faceIndex]} className={mobile?'modular-mobile-face-preview':'modular-desktop-face-preview'} src={FACE_POSTERS[faceIndex]} alt="Rosto de Fearness" decoding="async"/>}
    {visible&&faceFailed&&open&&<video className={'modular-face-fallback '+(open?'full':'')} src={stageZoom[presented].vid} poster={FACE_POSTERS[faceIndex]} autoPlay={motionAllowed()&&visible} muted loop playsInline aria-label="Rosto de Fearness"/>}
    {mobile?<button type="button" className={'modular-mobile-hotspot'+(open?' enlarged':'')} aria-label={open?'Fechar rosto':'Ampliar rosto'} aria-expanded={open} onClick={e=>{e.stopPropagation();toggle()}} onKeyDown={onKeyDown}/>:<button type="button" className="face-hotspot" aria-label="Ampliar rosto" aria-expanded={open} onMouseEnter={()=>setOpen(true)} onMouseLeave={close} onBlur={close} onClick={()=>setOpen(true)} onKeyDown={e=>{onKeyDown(e);if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}}}/>}
