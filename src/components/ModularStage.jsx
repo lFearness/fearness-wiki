@@ -4,36 +4,41 @@ import {motionAllowed,SETTINGS_EVENT} from '../systems/preferences.js';
 import {bodyPosters,stageCaptions,stageZoom} from '../content/stage.js';
 import ProtectedText from './ProtectedText.jsx';
 export const NAMES=['normal','sobrecarga','rupture','reserva','sem-selo','reserva-sem-selo','rupture-reserva','rupture-sobrecarga'];
+export const FACE_POSTERS=['normal','sobrecarga','rupture','reserva','normal','reserva','rupture-reserva','rupture-sobrecarga'].map(name=>`modular-v15/rosto/posters/${name}.webp`);
 export default function ModularStage({index,mobile=false,primary=false,onFailure}){
  const frame=useRef(null),fig=useRef(null),wanted=useRef({}),timer=useRef(0),failed=useRef(false);
  const [attempt,setAttempt]=useState(0);const retries=useRef(0),retryTimer=useRef(0),generation=useRef(0);
- const recover=message=>{if(failed.current)return;failed.current=true;const node=fig.current;if(node){node.dataset.modularError=String(message);node.dataset.modularStatus='recovering';}console.warn('Fearness: falha modular',message);reportReady();if(retries.current<2){retries.current++;setReady(false);setBusy(false);setFaceFailed(false);setLoaded(false);const gen=++generation.current;clearTimeout(retryTimer.current);retryTimer.current=setTimeout(()=>{if(gen!==generation.current)return;failed.current=false;setAttempt(x=>x+1);setLoaded(true)},1000*retries.current);}else{if(node)node.dataset.modularStatus='fallback';onFailure?.(message);}};
+ const recover=message=>{if(failed.current)return;failed.current=true;const node=fig.current;if(node){node.dataset.modularError=String(message);node.dataset.modularStatus='recovering';}console.warn('Fearness: falha modular',message);reportReady();if(retries.current<2){retries.current++;setReady(false);setBusy(false);setFaceFailed(false);setFacePresented(null);setLoaded(false);const gen=++generation.current;clearTimeout(retryTimer.current);retryTimer.current=setTimeout(()=>{if(gen!==generation.current)return;failed.current=false;setAttempt(x=>x+1);setLoaded(true)},1000*retries.current);}else{if(node)node.dataset.modularStatus='fallback';onFailure?.(message);}};
+ const [facePresented,setFacePresented]=useState(null);
  const [loaded,setLoaded]=useState(!mobile),[ready,setReady]=useState(false),[visible,setVisible]=useState(!mobile),[open,setOpen]=useState(false),[presented,setPresented]=useState(index),[busy,setBusy]=useState(false),[faceFailed,setFaceFailed]=useState(false);
  const reportReady=()=>document.dispatchEvent(new Event('fearness:stage-ready'));
  function send(){try{frame.current?.contentWindow?.siteEmbed?.configure(wanted.current)}catch(e){recover(e.message)}}
  useEffect(()=>{
   const node=fig.current;
   const sync=()=>{const r=node.getBoundingClientRect(),active=!document.hidden&&(!mobile||!!node.closest('section.on'))&&r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight;
-    setVisible(!!active);if(active){if(!failed.current)setLoaded(true);clearTimeout(timer.current);}else if(mobile){setOpen(false);clearTimeout(timer.current);if(!node.closest('section.on')){setLoaded(false);setReady(false);setFaceFailed(false);}else timer.current=setTimeout(()=>{setLoaded(false);setReady(false);setFaceFailed(false)},12000);}};
+    setVisible(!!active);if(active){if(!failed.current)setLoaded(true);clearTimeout(timer.current);}else if(mobile){setOpen(false);setFacePresented(null);clearTimeout(timer.current);if(!node.closest('section.on')){setLoaded(false);setReady(false);setFaceFailed(false);}else timer.current=setTimeout(()=>{setLoaded(false);setReady(false);setFaceFailed(false)},12000);}};
   const io=new IntersectionObserver(sync,{threshold:[0,.01]});io.observe(node);document.addEventListener('fearness:tab',sync);document.addEventListener('visibilitychange',sync);window.addEventListener('resize',sync);sync();
   return()=>{io.disconnect();clearTimeout(timer.current);document.removeEventListener('fearness:tab',sync);document.removeEventListener('visibilitychange',sync);window.removeEventListener('resize',sync)};
  },[mobile]);
  useEffect(()=>{const listener=e=>{const d=e.detail;if(d?.source!==frame.current?.contentWindow)return;
-   if(d.type==='api'){send();}else if(d.type==='ready'){setReady(true);if(fig.current){fig.current.dataset.modularStatus='ready';delete fig.current.dataset.modularError;}reportReady();}else if(d.type==='state'){const n=NAMES.indexOf(d.name);if(n>=0)setPresented(n);setBusy(d.busy);}else if(d.type==='face-error'){setFaceFailed(true);}else if(d.type==='error'){recover(d.message);}};
+   if(d.type==='api'){send();}else if(d.type==='ready'){setReady(true);if(fig.current){fig.current.dataset.modularStatus='ready';delete fig.current.dataset.modularError;}reportReady();}else if(d.type==='state'){const n=NAMES.indexOf(d.name);if(n>=0)setPresented(n);setBusy(d.busy);}else if(d.type==='face-visible'){setFacePresented(d.name);setFaceFailed(false);}else if(d.type==='face-pending'){setFacePresented(null);}else if(d.type==='face-error'){setFacePresented(null);setFaceFailed(true);}else if(d.type==='error'){recover(d.message);}};
   window.addEventListener('fearness:modular',listener);const prefs=()=>{wanted.current.motion=motionAllowed();send();};document.addEventListener(SETTINGS_EVENT,prefs);
   return()=>{window.removeEventListener('fearness:modular',listener);document.removeEventListener(SETTINGS_EVENT,prefs)};
  },[onFailure]);
  useEffect(()=>{wanted.current={target:NAMES[index],mobile,visible,motion:motionAllowed(),face:open?'full':'hidden'};send();},[index,mobile,visible,open,loaded]);
  useEffect(()=>{if(!loaded||ready||!visible)return;const id=setTimeout(()=>recover('Tempo de preparação modular excedido'),45000);return()=>clearTimeout(id);},[loaded,ready,visible,onFailure]);
  useEffect(()=>()=>{generation.current++;clearTimeout(retryTimer.current)},[]);
- const toggle=()=>setOpen(v=>!v);
- const close=()=>setOpen(false);
+ const toggle=()=>{setFacePresented(null);setOpen(v=>!v);};
+ const close=()=>{setFacePresented(null);setOpen(false);};
  const onKeyDown=e=>{if(e.key==='Escape'){close();e.preventDefault();}};
+ const faceIndex=ready?presented:index;
+ const faceMatches=facePresented===NAMES[faceIndex];
  const figure=<figure id={mobile?(primary?'bigf':undefined):'stagefig'} className={mobile?'z'+(primary?' big':''):undefined} ref={fig} data-state={index} data-st={index} data-presented={presented} data-modular-ready={String(ready)} data-modular-attempt={attempt} aria-busy={busy||undefined} onClick={mobile?close:undefined}>
   <div className={mobile?'fr modular-frame':'fr sf modular-frame'}>
    <img className="modular-poster" src={bodyPosters[ready?presented:index]} alt="" aria-hidden="true"/>
-   {loaded&&<iframe ref={frame} className={'modular-iframe'+(ready?' ready':'')} key={attempt} src={`modular-v15/corpo/index.html?v=15.5&attempt=${attempt}`} title="Animação de Fearness" allow="autoplay" tabIndex={-1} onLoad={send}/>}
-   {visible&&faceFailed&&open&&<video className={'modular-face-fallback '+(open?'full':'')} src={stageZoom[presented].vid} poster={stageZoom[presented].img} autoPlay={motionAllowed()&&visible} muted loop playsInline aria-label="Rosto de Fearness"/>}
+   {loaded&&<iframe ref={frame} className={'modular-iframe'+(ready?' ready':'')} key={attempt} src={`modular-v15/corpo/index.html?v=15.19&attempt=${attempt}`} title="Animação de Fearness" allow="autoplay" tabIndex={-1} onLoad={send}/>}
+   {visible&&open&&!faceFailed&&(!ready||!faceMatches)&&<img key={FACE_POSTERS[faceIndex]} className={mobile?'modular-mobile-face-preview':'modular-desktop-face-preview'} src={FACE_POSTERS[faceIndex]} alt="Rosto de Fearness" decoding="async"/>}
+   {visible&&faceFailed&&open&&<video className={'modular-face-fallback '+(open?'full':'')} src={stageZoom[presented].vid} poster={FACE_POSTERS[faceIndex]} autoPlay={motionAllowed()&&visible} muted loop playsInline aria-label="Rosto de Fearness"/>}
    {mobile?<button type="button" className={'modular-mobile-hotspot'+(open?' enlarged':'')} aria-label={open?'Fechar rosto':'Ampliar rosto'} aria-expanded={open} onClick={e=>{e.stopPropagation();toggle()}} onKeyDown={onKeyDown}/>:<button type="button" className="face-hotspot" aria-label="Ampliar rosto" aria-expanded={open} onMouseEnter={()=>setOpen(true)} onMouseLeave={close} onBlur={close} onClick={()=>setOpen(true)} onKeyDown={e=>{onKeyDown(e);if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}}}/>}
   </div>
   <figcaption id={mobile?undefined:'stcap'}><span className="stage-caption-name" aria-live="polite"><ProtectedText>{mobile&&open?'Rosto':stageCaptions[presented]}</ProtectedText></span><FaceZoomHint mobile={mobile} open={open}/></figcaption>
