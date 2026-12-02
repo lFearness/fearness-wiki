@@ -378,9 +378,7 @@ button:focus-visible,.badge:focus-visible,[role="button"]:focus-visible{outline:
  .cyc .ring{animation-duration:2.5s!important;animation-iteration-count:infinite!important}
  #b1.sm .fl{transition-duration:1.8s!important}
  /* Expansão funcional: mesma duração dos quadrantes em dispositivos móveis. */
- .q .d{transition-duration:.55s,.4s,.4s,.4s!important}
  .ref .more{transition-duration:.5s,.4s,.4s,.4s!important}
- .q .d[style*="transition: none"]{transition-duration:0s!important}
  #b1.hold .fl{animation-duration:1.8s!important;animation-iteration-count:infinite!important}
  /* A reserva continua animada pelo JS; tremores e flashes rápidos permanecem desativados. */
 }
@@ -633,12 +631,12 @@ section.nav-swipe-out.nav-swipe-settle,section.nav-swipe-preview.nav-swipe-settl
  .qg.wide-reading>.q.desk-linked:focus-visible{outline-offset:3px}
  .qg>.desk-shape{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:0;pointer-events:none;display:block}
  .desk-shape path{fill:var(--card);stroke:var(--pu);stroke-width:1.15;vector-effect:non-scaling-stroke;stroke-linejoin:round}
- .qg>.desk-detail{grid-column:1/-1;min-width:0;position:relative;z-index:1;display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.2,.75,.25,1)!important;align-self:start;margin-top:calc(-1 * var(--desk-gap,24px));}
+ .qg>.desk-detail{grid-column:1/-1;min-width:0;position:relative;z-index:1;display:grid;grid-template-rows:0fr;transition:grid-template-rows var(--quadrant-duration) var(--quadrant-ease)!important;align-self:start;margin-top:calc(-1 * var(--desk-gap,24px));}
  .qg>.desk-detail.is-open{grid-template-rows:1fr}
  .desk-detail>.desk-clip{overflow:hidden;min-height:0;clip-path:inset(0 var(--desk-right,0px) 0 var(--desk-left,0px));}
  .desk-detail .d{display:flow-root;background:transparent;border:none;box-shadow:none;padding:20px clamp(20px,3vw,36px) 24px;font:1.04rem/1.8 Georgia,serif;color:var(--fg);overflow-wrap:break-word;max-height:none!important;opacity:1!important;transition:none!important;margin:0!important;}
- .desk-detail .desk-copy{max-width:88ch;margin:0 auto;display:flow-root;opacity:0;transition:opacity .24s ease!important}
- .desk-detail.is-open .desk-copy{opacity:1;transition-delay:.12s!important}
+ .desk-detail .desk-copy{max-width:88ch;margin:0 auto;display:flow-root;opacity:0;transition:opacity var(--quadrant-fade) ease!important}
+ .desk-detail.is-open .desk-copy{opacity:1;transition-delay:var(--quadrant-reveal-delay)!important}
  .desk-detail .qi{float:left;width:min(36%,320px);max-height:440px;object-fit:contain;margin:0 clamp(20px,3vw,32px) 14px 0}
  #q3b>.q:last-of-type:nth-of-type(odd){grid-column:1/-1}
  #q3 .desk-detail .end-reserves{margin-top:18px}
@@ -751,4 +749,37 @@ html.quadrant-follow,html.quadrant-follow body,html.quadrant-follow #content{ove
 #q0b > .q:not(.open), #q3b > .q:not(.open) {
   min-height:136px;
   padding-block:clamp(16px,1.25vw,24px);
+}
+
+/* Fase 15.19: mesma caixa do rosto modular ampliado, visível apenas durante a preparação. */
+#stagefig .modular-frame > .modular-desktop-face-preview{position:absolute;top:2%;right:8%;left:auto;width:84%;height:auto;aspect-ratio:1;object-fit:contain;box-sizing:border-box;background:#fff;border:3px solid #8a3ffc;border-radius:12px;box-shadow:0 0 18px #8a3ffc88;pointer-events:none;z-index:6}
+
+/* Fase 15.20 — referência: painel de Anulação. Mesma evolução relativa
+   da altura e da opacidade, independentemente da altura do conteúdo. */
+:root {
+  --quadrant-duration:550ms;
+  --quadrant-ease:cubic-bezier(.2,.75,.25,1);
+  --quadrant-fade:240ms;
+  --quadrant-reveal-delay:120ms;
+}
+.qg > .q > .d, .qg > .q.open > .d {
+  display:grid; grid-template-rows:0fr; min-width:0; width:100%;
+  max-height:none!important; margin:0!important; padding:0!important; border:0!important;
+  overflow:hidden; opacity:0;
+  transition:grid-template-rows var(--quadrant-duration) var(--quadrant-ease), opacity var(--quadrant-fade) ease!important;
+}
+.qg > .q.open > .d {
+  grid-template-rows:1fr; opacity:1;
+  transition-delay:0ms,var(--quadrant-reveal-delay)!important;
+}
+.qg > .q > .d > .quadrant-inline-clip { min-height:0; min-width:0; overflow:hidden; }
+.qg > .q > .d > .quadrant-inline-clip > .quadrant-inline-content {
+  display:flow-root; margin-top:10px; padding-top:10px; border-top:1px dashed #3a3558;
+}
+#qib > .q > .d > .quadrant-inline-clip > .quadrant-inline-content { margin-top:8px; padding-top:4px; }
+/* Os wrappers inline não interferem no painel largo original. */
+.desk-detail .quadrant-inline-clip,.desk-detail .quadrant-inline-content { display:contents; }
+/* Evita saltos quando se alterna o mínimo e o padding do cartão fechado. */
+#q0b > .q,#q3b > .q {
+  transition:transform .3s,border-color .3s,box-shadow .3s,min-height var(--quadrant-duration) var(--quadrant-ease),padding-block var(--quadrant-duration) var(--quadrant-ease);
 }
