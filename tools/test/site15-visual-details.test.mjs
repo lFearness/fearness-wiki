@@ -101,15 +101,20 @@ test('15.35.1: perfis energéticos seguem os oito estados em ambos os layouts',a
  assert.match(read('src/styles/experience.css'),/html #fx\[data-fx-animated\]\{display:block!important/);
 });
 
-test('15.35.2: cadência previsível, retomada imediata quando vazio e proteção espacial',async()=>{
+test('15.35.4: cadência desktop ampliada, celular preservado e proteção espacial',async()=>{
  const {backgroundCadenceMs}=await import('../../src/systems/BackgroundFx.js');
- assert.deepEqual(Array.from({length:6},(_,i)=>backgroundCadenceMs(i)),[0,650,500,950,650,500]);
+ assert.deepEqual(Array.from({length:6},(_,i)=>backgroundCadenceMs(i)),[0,255,185,390,255,185]);
+ assert.deepEqual(Array.from({length:6},(_,i)=>backgroundCadenceMs(i,{mobile:true})),[0,533,410,779,533,410]);
  assert.equal(backgroundCadenceMs(1,{mobile:true}),533);
  assert.equal(backgroundCadenceMs(3,{mobile:true,soft:true}),974);
  const s=read('src/systems/BackgroundFx.js');
  assert.match(s,/\(!bolts.length\|\|t>=next\)&&bolts.length<max/);
  assert.match(s,/next=t\+backgroundCadenceMs/);
- assert.match(s,/if\(!bolt&&!bolts.length\).*mk\(mode,true\)/);
+ assert.match(s,/if\(!bolt&&\(!bolts.length\|\|wide\)\).*mk\(mode,true\)/);
  assert.match(s,/if\(bolts.some\(b=>bounds\[0\]<b.bounds\[2\]/);
  assert.doesNotMatch(s,/rand\(\.\.\.p.gap\)/);
+ assert.match(s,/DESKTOP_CAPS=\[0,5,7,4,5,7\]/);
+ assert.match(s,/const wide=!mobile/);
+ assert.match(s,/wide\?1\.12:1/);
+ assert.match(s,/Math.random\(\)<\.76/);
 });
