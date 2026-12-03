@@ -1,0 +1,43 @@
+{
+  "versao": "15.47 candidata",
+  "base": "15.46 revisada",
+  "ativos": [
+    "public/modular-v15/corpo/modular-fase15.47.mjs",
+    "public/modular-v15/corpo/site-15.47.html",
+    "public/modular-v15/corpo/elementos/vestimenta-v9-15.47.png"
+  ],
+  "alterados": [
+    "src/components/ModularStage.jsx",
+    "public/modular-v15/corpo/posters/sem-sobretudo/normal.webp",
+    "public/modular-v15/corpo/posters/sem-sobretudo/reserva-sem-selo.webp",
+    "public/modular-v15/corpo/posters/sem-sobretudo/reserva.webp",
+    "public/modular-v15/corpo/posters/sem-sobretudo/rupture-reserva.webp",
+    "public/modular-v15/corpo/posters/sem-sobretudo/rupture-sobrecarga.webp",
+    "public/modular-v15/corpo/posters/sem-sobretudo/rupture.webp",
+    "public/modular-v15/corpo/posters/sem-sobretudo/sem-selo.webp",
+    "public/modular-v15/corpo/posters/sem-sobretudo/sobrecarga.webp"
+  ],
+  "compatibilidade_cache": "Arquivos antigos conservados somente para páginas previamente em cache; nova montagem aponta para trio versionado.",
+  "alteracoes": [
+    "Com sobretudo: recuperar composição contínua original de cabelo, pelagem, mangas e antebraços, com alinhamento superior de 8 px na escala de análise e transição suave até y=345.",
+    "Sem sobretudo: restauro local de cor do cabelo inferior a partir da referência 1000157548.png, fechamento limitado de microfrestas, sobreposição interna da gola, filtragem RGBA premultiplicada nos seis elementos.",
+    "Atualização dos oito posters sem sobretudo.",
+    "Não se modificaram vídeo-base, relógios, duração da troca de 340 ms, paletas, animação dos olhos, CSS da legenda ou dados de movimento."
+  ],
+  "validacao": {
+    "OpenGL_ES": "96 quadros: 8 estados x 3 proporções de vestimenta x 4 instantes do vídeo-base; comparação visual por amostra, não validação completa em navegador.",
+    "controle_vestimenta": "5/5",
+    "continuidade": {
+      "routes": 51,
+      "reversals": 236,
+      "redirects": 1715,
+      "phaseChecks": 2700,
+      "assertions": 10587
+    }
+  },
+  "limites": [
+    "A pelagem original está no vídeo achatado; não foi reconstruída como textura alfa independente. No estado com sobretudo usa-se a fonte contínua para preservar o contorno original.",
+    "As duas composições podem apresentar pequenas diferenças de movimento nas bordas dos braços durante a mistura; não houve teste de todos os quadros nem no aparelho real.",
+    "ZIP incremental requer projeto React completo."
+  ]
+}

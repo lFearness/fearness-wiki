@@ -1,0 +1,14 @@
+{
+  "base": "15.45 revisada 2",
+  "alterados": [
+    "src/styles/mobile.css"
+  ],
+  "adicionados": [
+    "LEIA-ME-15.46.txt",
+    "docs/testes-legenda-15.46.txt",
+    "docs/manifesto-15.46.json",
+    "tools/test/legenda-zoom-mobile-15.46.py"
+  ],
+  "validacao": "Chromium isolado com CSS real: 288 combinações + 5 controles negativos + reprodução anterior; Node 11/11. Projeto completo e dispositivo real pendentes.",
+  "docs_anteriores_preservados": true
+}

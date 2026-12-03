@@ -1,0 +1,26 @@
+{
+  "versao": "15.46 revisada",
+  "base_ativa": "15.44 + correção CSS 15.46",
+  "fase_15.45": "revertida integralmente no código ativo por solicitação do usuário; documentos preservados como histórico",
+  "restaurados": [
+    "public/modular-v15/corpo/dados/vestimenta-v9-movimento.rgba.gz",
+    "public/modular-v15/corpo/index.html",
+    "public/modular-v15/corpo/modular-fase10.mjs",
+    "src/components/ModularStage.jsx",
+    "src/styles/experience.css",
+    "tools/test/vestimenta-controle.test.mjs"
+  ],
+  "retirados_do_pacote": [
+    "public/modular-v15/corpo/dados/vestimenta-v9-movimento-delta-15.45.rgba.gz",
+    "public/modular-v15/corpo/midia/normal-mobile-15.45.mp4",
+    "public/modular-v15/corpo/modular-fase15.45.mjs",
+    "public/modular-v15/corpo/site-15.45.html",
+    "public/modular-v15/corpo/wardrobe-data-15.45.mjs",
+    "tools/test/startup-15.45.test.mjs"
+  ],
+  "mantidos_da_15.46": [
+    "src/styles/mobile.css",
+    "tools/test/legenda-zoom-mobile-15.46.py"
+  ],
+  "validacao": "comparação byte a byte com 15.44 e 15.46, integridade ZIP; teste completo no aparelho pendente"
+}

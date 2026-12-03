@@ -1,0 +1,81 @@
+Reprodução a 393px e 108%: -26.14px antes; 36.75px depois.
+288 combinações geométricas aprovadas (8 larguras × 4 variantes × 9 escalas). Menor folga: 8.71px.
+5 controles negativos aprovados: outras vistas, desktop e movimento reduzido/desativado.
+
+Testes Node:
+TAP version 13
+# Subtest: 31,808,816 bytes recover original V9 bit for bit
+ok 1 - 31,808,816 bytes recover original V9 bit for bit
+  ---
+  duration_ms: 186.719579
+  type: 'test'
+  ...
+# Subtest: mobile source selected before request, full desktop source retained
+ok 2 - mobile source selected before request, full desktop source retained
+  ---
+  duration_ms: 1.761859
+  type: 'test'
+  ...
+# Subtest: all body data start in single parallel batch
+ok 3 - all body data start in single parallel batch
+  ---
+  duration_ms: 0.400582
+  type: 'test'
+  ...
+# Subtest: coat actionable before ready, isolated from swipe and zoom
+ok 4 - coat actionable before ready, isolated from swipe and zoom
+  ---
+  duration_ms: 0.63869
+  type: 'test'
+  ...
+# Subtest: original scroll zoom and caption behavior restored
+ok 5 - original scroll zoom and caption behavior restored
+  ---
+  duration_ms: 0.507913
+  type: 'test'
+  ...
+# Subtest: original 15.44 eye effect is retained for both wardrobe paths
+ok 6 - original 15.44 eye effect is retained for both wardrobe paths
+  ---
+  duration_ms: 0.417618
+  type: 'test'
+  ...
+# Subtest: 340ms in both directions, starts with coat
+ok 7 - 340ms in both directions, starts with coat
+  ---
+  duration_ms: 1.05135
+  type: 'test'
+  ...
+# Subtest: reversal from current progress at 19 possible instants
+ok 8 - reversal from current progress at 19 possible instants
+  ---
+  duration_ms: 0.423306
+  type: 'test'
+  ...
+# Subtest: rapid toggles coexist with all eight states and clocks
+ok 9 - rapid toggles coexist with all eight states and clocks
+  ---
+  duration_ms: 66.898959
+  type: 'test'
+  ...
+# Subtest: reduced motion and new visible stage snap to selected clothing
+ok 10 - reduced motion and new visible stage snap to selected clothing
+  ---
+  duration_ms: 0.252119
+  type: 'test'
+  ...
+# Subtest: icon-only control in the upper-right white area, shared between layouts and hidden in face zoom
+ok 11 - icon-only control in the upper-right white area, shared between layouts and hidden in face zoom
+  ---
+  duration_ms: 1.114105
+  type: 'test'
+  ...
+1..11
+# tests 11
+# suites 0
+# pass 11
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 264.131765
