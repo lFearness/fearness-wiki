@@ -1,0 +1,16 @@
+{
+  "versao": "15.48",
+  "base": "15.47 aplicada",
+  "escopo": "Correção incremental dos testes de publicação; não altera o site nem as mídias.",
+  "causa": "Testes 33 e 79 exigiam a antiga URL corpo/index.html; o componente passou a carregar site-15.47.html.",
+  "arquivos": [
+    "tools/test/modular-site.test.mjs",
+    "tools/test/site15-seams-recovery.test.mjs"
+  ],
+  "validacao": {
+    "npm test": "99/99 aprovados na reconstrução local dos ZIPs anteriores",
+    "verify:assets": "82 caminhos presentes",
+    "teste_negativo": "ausência da textura versionada detectada pelo teste",
+    "limite": "Não executada compilação React nem publicação no GitHub; o repositório instalado pode diferir da reconstrução."
+  }
+}
