@@ -1,6 +1,6 @@
 // Continuous phase clocks and measured motion model. No video seek on parameter changes.
 export const GROUPS=['respiracao','cabelo','pelagem'];
-export const PRESETS={normal:[[1,1],[1,1],[1,1]],sobrecarga:[[1.7,1],[1,1],[1,1]],rupture:[[1,1.5],[1,1],[1,1]],'rupture-sobrecarga':[[1.7,1.5],[1,1],[1,1]]};
+export const PRESETS={normal:[[.75,.85],[1,1],[1,1]],sobrecarga:[[1.5,.85],[1,1],[1,1]],rupture:[[.75,1.2],[1,1],[1,1]],'rupture-sobrecarga':[[1.5,1.2],[1,1],[1,1]]};
 export const wrap=(x,n)=>((x%n)+n)%n;
 export function makeModel(meta,body,residual){
  const n=meta.frames,[gw,gh]=meta.grid,k=gw*gh*2;

@@ -39,4 +39,11 @@ export function makeEngine(initial='normal'){
  function cancel(){path=null;state=nearestStableStateName(controls);}
  return {request,advance,manual,cancel,get controls(){return {...controls}},get state(){return state},get active(){return active()},get route(){if(!path)return null;const {i,s}=locate();const dest=direction>0?path.destination:path.origin;return {target:dest,index:direction>0?i:path.segments.length-1-i,count:path.segments.length,label:s.label,reverse:direction<0,progress:direction>0?clock/path.total:1-clock/path.total};}};
 }
-export function motionProfile(c){return [[1+.7*c.over,1+.5*Math.max(c.mask,c.marks)],[1,1],[1,1]];}
+// Preserve independent clocks. The visible state selects targets, not source playback speed.
+export function motionProfile(c){
+ const rupture=clamp(Math.max(c.mask,c.marks));
+ const reserve=clamp(c.iris*(1-rupture)+c.rupReserve*rupture);
+ const overload=clamp(Math.max(c.over,c.rupOver));
+ const rate=(.75+.25*reserve)*(1-overload)+1.5*overload;
+ return [[rate,.85+(.1+ .25)*rupture],[1,1],[1,1]];
+}

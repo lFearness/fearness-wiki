@@ -1,3 +1,4 @@
+import {makeCoatControl} from './vestimenta-controle.mjs';
 import {routeTarget} from '../site-state.mjs';
 import {createSync} from '../sincronizacao.mjs';
 import {makeScheduler,qualitySize} from './desempenho-fase10.mjs';
@@ -30,6 +31,15 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
     const runs=new Uint16Array(rb),offsets=new Uint32Array(ob),centers=JSON.parse(new TextDecoder().decode(cb));
     if(offsets.length!==frames+1||offsets[frames]!==runs.length||centers.length!==frames)throw Error('Dados incompletos');
     const motion=makeModel(motionMeta,new Float32Array(bb),new Float32Array(rr)),clocks=makeClocks(frames,fps);
+    const [wardrobeImage,wardrobeStaticBuffer,wardrobeMotionBuffer,wardrobeSignalBuffer]=await Promise.all([
+      image('elementos/vestimenta-v9.png'),bytes('dados/vestimenta-v9-estatico.rgba'),bytes('dados/vestimenta-v9-movimento.rgba.gz'),bytes('dados/vestimenta-v9-respiracao.f32')]);
+    const wardrobeStatic=new Uint8Array(wardrobeStaticBuffer),wardrobeMotion=new Uint8Array(wardrobeMotionBuffer),wardrobeSignal=new Float32Array(wardrobeSignalBuffer),wardrobeStride=61*109*4;
+    if(wardrobeStatic.length!==3*wardrobeStride||wardrobeMotion.length!==frames*wardrobeStride||wardrobeSignal.length!==frames)throw Error('Dados da vestimenta incompletos');
+    const coat=makeCoatControl();
+    const rigidFace=new Float32Array(await bytes('dados/ancoragem-facial.f32'));
+    if(rigidFace.length!==frames*2||!rigidFace.every(Number.isFinite))throw Error('Ancoragem facial incompleta');
+    const rigidCells=[];for(let y=0;y<motion.gh;y++)for(let x=0;x<motion.gw;x++){const px=x*(w-1)/(motion.gw-1),py=y*(h-1)/(motion.gh-1);if(px>=237&&px<=286&&py>=130&&py<=165)rigidCells.push(2*(y*motion.gw+x));}
+    const rigidDelta=new Float32Array(2);
     const shift=new Float32Array(motion.k),packed=new Uint8Array(motion.k*2);
     const track=new Int16Array(tb);if(track.length!==frames*motion.k)throw Error('Malha incompleta');
     const refFlow=new Float32Array(motion.k),refPacked=new Uint8Array(motion.k*2);
@@ -41,7 +51,7 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
 
     // UI state
     const engine=makeEngine();
-    let embedConfig={target:"normal",visible:false,motion:true,mobile:false,face:"hidden"},desired="normal",configured=false;
+    let embedConfig={target:"normal",visible:false,motion:true,mobile:false,face:"hidden",coat:true},desired="normal",configured=false;
     const shared=window.fearnessSync=createSync();
     window.dispatchEvent(new Event("fearness-sync-ready"));
     let currentStateName=engine.state,currentControls=engine.controls,transition=null;
@@ -101,11 +111,11 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
     if(!gl)throw Error('WebGL indisponível');
     const shader=(type,src)=>{const o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o;};
     const p=gl.createProgram();
-    gl.attachShader(p,shader(gl.VERTEX_SHADER,`attribute vec2 pos;varying vec2 uv;void main(){gl_Position=vec4(pos,0.,1.);uv=vec2((pos.x+1.)*.5,(1.-pos.y)*.5);}`));
-    gl.attachShader(p,shader(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 uv;
+    gl.attachShader(p,shader(gl.VERTEX_SHADER,`attribute vec2 pos;attribute vec2 anatomyUV;varying vec2 uv;varying vec2 screenUV;void main(){gl_Position=vec4(pos,0.,1.);uv=anatomyUV;screenUV=vec2((pos.x+1.)*.5,(1.-pos.y)*.5);}`));
+    gl.attachShader(p,shader(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 uv;varying vec2 screenUV;
       uniform sampler2D video,mask,palette,displacement,tracking,armPatch,irisPatch,overloadAtlas;
-      uniform float highlight,flameFrame,reserveMaskOffset,refinedShadow;
-      uniform vec2 grid,analysis,atlasSize,reserveFlameScale;
+      uniform float highlight,flameFrame,reserveMaskOffset,refinedShadow,coatProgress,wardrobeBreath,wardrobeDelta,wardrobeEnabled;
+      uniform vec2 grid,analysis,atlasSize,reserveFlameScale,faceBack,faceMotion;
       uniform vec4 stateMix,globeCenters,reserveTargetCenters,reserveDonorCenters,ruptureParts;
       uniform vec3 flameColorGrade,reserveCore;
       float shadowAt(vec2 px,vec2 rp){
@@ -130,7 +140,7 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
         float d=min(distance(px,e1),distance(px,e2));
         if(progress<=0.)return 0.;if(progress>=1.)return 1.;
         float radius=mix(4.,327.,progress);
-        return 1.-smoothstep(radius-18.,radius+18.,d);
+        return 1.-smoothstep(radius-5.,radius+5.,d);
       }
       float ruptureMarkReveal(vec2 px,float progress){
         if(progress<=0.)return 0.;if(progress>=1.)return 1.;
@@ -150,11 +160,137 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
         float d=min(dot(l,l),dot(r,r));
         return (vec3(.38,.06,1.)*exp(-d*.85)+vec3(.93,.91,1.)*exp(-d*4.))*globeWeight(p);
       }
+
+      // The atlas shares the palette texture unit, keeping WebGL1's eight-unit limit.
+      vec4 layer(float k,vec2 q){
+        vec2 o=vec2(mod(k,3.)*724.+2.,floor(k/3.)*1284.+2.);
+        if(any(lessThan(q,vec2(0.)))||any(greaterThan(q,vec2(539.,959.))))return vec4(0.);
+        return texture2D(palette,(o+q*vec2(719./539.,1279./959.)+.5)/vec2(2560.,2600.));
+      }
+      vec2 mapWardrobe(float k,vec2 q){
+        vec2 uvw=clamp(q/vec2(539.,959.),0.,1.);
+        vec4 z=texture2D(palette,(vec2(2200.,k*110.)+uvw*vec2(60.,108.)+.5)/vec2(2560.,2600.))*255.;
+        return (vec2(z.r*256.+z.g,z.b*256.+z.a)-32768.)/256.;
+      }
+      vec3 onto(vec3 back,vec4 a){return mix(back,a.rgb,a.a);}
+      vec4 premul(vec4 a){return vec4(a.rgb*a.a,a.a);}
+      vec4 overLayer(vec4 a,vec4 b){return b+a*(1.-b.a);}
+      float warmSkin(vec3 rgb){return smoothstep(.025,.09,rgb.r-rgb.g)*smoothstep(.035,.12,rgb.r-rgb.b);}
+      float armShade(vec3 rgb){return smoothstep(2./255.,10./255.,rgb.r-rgb.g)*smoothstep(6./255.,21./255.,rgb.r-rgb.b);}
+      float coatRegion(float k,vec2 q){return ((k>=1.&&k<=2.)||(k>=5.&&k<=10.))?1.:((k>=18.&&q.y<397.)?1.-stateMix.x:0.);}
+      vec3 wardrobeComposite(vec3 old,vec2 sampleUV){
+        vec2 q=screenUV*vec2(539.,959.);
+        // Same source frame/phase for both outfits. Independent cloth field; no coat flow in pants or shirt.
+        vec2 fld=mapWardrobe(0.,q);
+        vec4 shirt=layer(2.,q+wardrobeBreath*fld);
+        vec4 pants=layer(1.,q),boots=layer(0.,q);
+        vec2 deltaCoef=q.x<263.?vec2(1.4961458,2.0377591):vec2(-1.6951724,2.0267987);
+        vec2 armShift=mapWardrobe(3.,q)+wardrobeDelta*deltaCoef;
+        // Enforce rigid hand translations, including interpolation between grid cells.
+        vec2 wristAnchor=vec2(q.x<263.?116.:409.,535.);
+        armShift=mix(armShift,mapWardrobe(3.,wristAnchor)+wardrobeDelta*deltaCoef,smoothstep(464.,502.,q.y));
+        armShift=mix(armShift,wardrobeBreath*fld,1.-smoothstep(386.,410.,q.y));
+        vec2 aq=q+armShift;
+        vec4 sealed=layer(4.,aq),bare=layer(5.,aq);
+        vec2 ap=(aq+mapWardrobe(1.,aq))*vec2(1440./539.,2560./959.);
+        vec4 mark=texture2D(irisPatch,ap/vec2(2880.,2560.));
+        float mw=ruptureMarkReveal(ap,ruptureParts.y);
+        bare.rgb=mix(bare.rgb,mix(bare.rgb*.085,mark.rgb,mark.a),mw);
+        sealed.rgb*=1.-.965*smoothstep(0.,.55,stateMix.z)*armShade(sealed.rgb);
+        bare.rgb*=1.-.965*smoothstep(0.,.55,stateMix.z)*armShade(bare.rgb);
+        vec4 arm=mix(premul(sealed),premul(bare),stateMix.x);
+        vec3 plain=vec3(1.);
+        if(coatProgress>0.){plain=onto(onto(plain,boots),pants);plain=arm.rgb+plain*(1.-arm.a);plain=onto(plain,shirt);}
+        vec3 body=plain;
+        if(coatProgress<1.){
+        // Original tracked garment only. Head, hands, seals and boots are shared.
+        vec2 eps=1./analysis;
+        float ca=coatRegion(regionAt(sampleUV),q);
+        float cov=(ca*4.+coatRegion(regionAt(sampleUV+vec2(eps.x,0.)),q)+coatRegion(regionAt(sampleUV-vec2(eps.x,0.)),q)+coatRegion(regionAt(sampleUV+vec2(0.,eps.y)),q)+coatRegion(regionAt(sampleUV-vec2(0.,eps.y)),q))/8.;
+        // Reconstruct only the narrow garment margin formerly occluded by the original hands/boots.
+        float r0=regionAt(sampleUV);
+        if(coatProgress<1.&&q.y>475.&&max(arm.a,boots.a)<.99&&((r0>=3.&&r0<=4.)||(r0>=11.&&r0<=12.)||r0>=18.)){
+          float found=0.;vec3 restored=old;
+          for(int j=1;j<=6;j++){
+            if(found>.5)break;
+            float radius=float(j)*2.;
+            for(int k=0;k<8;k++){
+              float angle=float(k)*.78539816;
+              vec2 pos=sampleUV+vec2(cos(angle),sin(angle))*radius*eps;
+              if(coatRegion(regionAt(pos),q)>.99){restored=texture2D(video,pos).rgb;found=1.;break;}
+            }
+          }
+          old=mix(old,restored,found);cov=max(cov,found);
+        }
+        vec3 coated=mix(vec3(1.),old,cov);coated=arm.rgb+coated*(1.-arm.a);
+        coated=mix(coated,old,cov*(1.-smoothstep(380.,403.,q.y)));
+        body=mix(onto(coated,boots),plain,coatProgress);
+        }
+        if(q.y<260.&&q.x>150.&&q.x<380.){
+          vec2 hq=q+mapWardrobe(3.,q)+wardrobeDelta*vec2(.0009002,1.370295);
+          vec2 fp=(hq+mapWardrobe(2.,hq))*vec2(1440./539.,2560./959.);
+          vec4 head=layer(3.,hq);float skin=warmSkin(head.rgb);
+          vec4 eye=texture2D(irisPatch,(fp+vec2(1440.,1800.))/vec2(2880.,2560.));
+          if(hq.y>=100.&&hq.y<=140.)head.rgb=mix(head.rgb,eye.rgb,eye.a*stateMix.y*(1.-ruptureParts.x));
+          vec4 neck=texture2D(irisPatch,fp/vec2(2880.,2560.));
+          head.rgb=mix(head.rgb,neck.rgb,neck.a*skin*head.a*smoothstep(153.,163.,hq.y)*ruptureMarkReveal(fp,ruptureParts.y));
+          head.rgb*=1.-.965*smoothstep(0.,.55,stateMix.z)*skin;
+          head=premul(head);
+          float op=stateMix.z;vec2 e=fp*vec2(539./1440.,959./2560.);
+          if(op>0.&&ruptureParts.x<1.){
+            vec3 glow=globeMorph(e,globeCenters.xy,globeCenters.zw,op,vec2(10.,8.),vec2(13.,3.2));
+            vec2 fq=(e-vec2(260.61,117.345))*(8./3.)+vec2(144.,96.);
+            if(all(greaterThanEqual(fq,vec2(0.)))&&all(lessThan(fq,vec2(288.,144.)))){float j=floor(flameFrame);vec3 f=mix(flameAt(fq,j),flameAt(fq,mod(j+1.,180.)),fract(flameFrame));float ch=max(f.b-f.g,0.);f=clamp(f+ch*vec3(-flameColorGrade.x,-flameColorGrade.y,flameColorGrade.z*(1.-f.b)),0.,1.);glow=1.-(1.-clamp(glow,0.,1.))*(1.-f*eyeWeight(op));}
+            head.rgb+=(vec3(head.a)-head.rgb)*clamp(glow,0.,1.)*(1.-ruptureParts.x);
+          }
+          if(ruptureParts.x>0.){
+            vec4 bone=texture2D(irisPatch,(fp+vec2(1440.,0.))/vec2(2880.,2560.));
+            head=overLayer(head,premul(bone)*ruptureMaskReveal(fp,ruptureParts.x));
+            if(fp.x>=575.&&fp.x<820.&&fp.y>=245.&&fp.y<365.){
+              float rsv=ruptureParts.z*(1.-ruptureParts.w);
+              vec4 r=texture2D(irisPatch,(fp+vec2(1440.,755.))/vec2(2880.,2560.));head=overLayer(head,premul(r)*rsv);
+              float socket=texture2D(irisPatch,(fp+vec2(1440.,reserveMaskOffset))/vec2(2880.,2560.)).a;
+              head.rgb=mix(head.rgb,reserveFlame(fp)*head.a,socket*rsv);
+              vec4 o=texture2D(irisPatch,(fp+vec2(1440.,1155.))/vec2(2880.,2560.));head=overLayer(head,premul(o)*eyeWeight(ruptureParts.w));
+            }
+            vec3 rg=globeMorph(fp,reserveTargetCenters.xy,reserveTargetCenters.zw,ruptureParts.w,vec2(26.,21.),vec2(34.,8.5));head.rgb+=(vec3(head.a)-head.rgb)*clamp(rg,0.,1.);
+          }
+          body=head.rgb+body*(1.-head.a);
+        }
+        return body;
+      }
       void main(){
+        if(wardrobeEnabled>.5&&coatProgress>=1.){gl_FragColor=vec4(wardrobeComposite(vec3(1.),vec2(0.)),1.);return;}
         vec4 d=texture2D(displacement,(uv*(grid-1.)+.5)/grid)*255.;
         vec2 off=(vec2(d.r*256.+d.g,d.b*256.+d.a)-32768.)/256.;
         vec2 sampleUV=clamp(uv+off/(analysis-1.),0.,1.);
         vec3 c=texture2D(video,sampleUV).rgb;
+        // Selective highlight roll-off: original video pixels, no texture replacement.
+        // Fade at approximate tracked-label boundaries; keep shadows and midtones.
+        float sr=regionAt(sampleUV);
+        if(sr==18.||sr==19.){
+          vec2 e=1./analysis;
+          float coverage=1.;
+          float l=regionAt(sampleUV-vec2(2.*e.x,0.));
+          float r=regionAt(sampleUV+vec2(2.*e.x,0.));
+          float t=regionAt(sampleUV-vec2(0.,2.*e.y));
+          float b=regionAt(sampleUV+vec2(0.,2.*e.y));
+          coverage+=((l==18.||l==19.)?1.:0.)+((r==18.||r==19.)?1.:0.)+((t==18.||t==19.)?1.:0.)+((b==18.||b==19.)?1.:0.);
+          float edge=smoothstep(.2,1.,coverage/5.);
+          float warm=max(smoothstep(6./255.,15./255.,c.r-c.g),smoothstep(14./255.,33./255.,c.r-c.b));
+          float lum=dot(c,vec3(.2126,.7152,.0722));
+          float strength=.48*smoothstep(22./255.,65./255.,lum)*(1.-smoothstep(120./255.,170./255.,lum))*(1.-warm)*edge;
+          float target=lum-strength*max(lum-22./255.,0.);
+          c*=target/max(lum,.000001);
+        }
+        // Face and mask use the same rigid reference, independent of optical-flow deformation of individual features.
+        vec2 faceUV=clamp(uv+(faceMotion+faceBack)/(analysis-1.),0.,1.);
+        vec2 facePx=faceUV*vec2(1440.,2560.);
+        if(facePx.x>=570.&&facePx.x<840.&&facePx.y>=255.&&facePx.y<495.){
+          vec4 fixedFace=texture2D(irisPatch,(facePx-vec2(570.,255.)+vec2(2000.,2210.))/vec2(2880.,2560.));
+          float hairGuard=facePx.y<330.?smoothstep(.015,.16,max(c.r,max(c.g,c.b))):1.;
+          c=mix(c,fixedFace.rgb,fixedFace.a*hairGuard);
+        }
         bool effects=any(greaterThan(stateMix,vec4(0.)))||any(greaterThan(ruptureParts,vec4(0.)));
         if(effects){
         vec4 f=texture2D(tracking,(sampleUV*(grid-1.)+.5)/grid)*255.;
@@ -163,7 +299,7 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
         vec2 px=refUV*vec2(1440.,2560.);
         float rup=max(max(ruptureParts.x,ruptureParts.y),max(ruptureParts.z,ruptureParts.w));
         if(stateMix.x>0.){vec4 arm=texture2D(armPatch,refUV);c=mix(c,arm.rgb,arm.a*stateMix.x);}
-        if(stateMix.y>0.&&rup<1.&&px.y<400.){vec4 eye=texture2D(irisPatch,(px+vec2(1440.,1800.))/vec2(2880.,2560.));c=mix(c,eye.rgb,eye.a*stateMix.y*(1.-rup));}
+        if(stateMix.y>0.&&ruptureParts.x<1.&&facePx.y<400.){vec4 eye=texture2D(irisPatch,(facePx+vec2(1440.,1800.))/vec2(2880.,2560.));c=mix(c,eye.rgb,eye.a*stateMix.y);}
         if(ruptureParts.y>0.){vec4 mark=texture2D(irisPatch,px/vec2(2880.,2560.));float markMix=ruptureMarkReveal(px,ruptureParts.y);c=mix(c,mark.rgb,mark.a*markMix);}
         if(stateMix.z>0.){
           float p=stateMix.z;vec2 rp=refUV*(analysis-1.);float shade=smoothstep(0.,.55,p);
@@ -172,47 +308,60 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
           float warm=skinArea?smoothstep(2./255.,10./255.,c.r-c.g)*smoothstep(6./255.,21./255.,c.r-c.b):0.;
           float skin=max(matte,warm);c=mix(c,c*.035,skin*shade);
           float flames=eyeWeight(p);
-          vec3 glow=globeMorph(rp,globeCenters.xy,globeCenters.zw,p,vec2(10.,8.),vec2(13.,3.2));
-          vec2 fq=(rp-vec2(260.61,117.345))*(8./3.)/mix(.65,1.,flames)+vec2(144.,96.);
+          vec2 eyeRP=faceUV*(analysis-1.);
+          vec3 glow=globeMorph(eyeRP,globeCenters.xy,globeCenters.zw,p,vec2(10.,8.),vec2(13.,3.2));
+          vec2 fq=(eyeRP-vec2(260.61,117.345))*(8./3.)/mix(.65,1.,flames)+vec2(144.,96.);
           if(fq.x>=0.&&fq.x<288.&&fq.y>=0.&&fq.y<144.){float j=floor(flameFrame);vec3 ff=mix(flameAt(fq,j),flameAt(fq,mod(j+1.,180.)),fract(flameFrame));float chroma=max(ff.b-ff.g,0.);ff=clamp(ff+chroma*vec3(-flameColorGrade.x,-flameColorGrade.y,flameColorGrade.z*(1.-ff.b)),0.,1.);glow=1.-(1.-clamp(glow,0.,1.))*(1.-ff*flames);}
           c=1.-(1.-c)*(1.-clamp(glow*(1.-rup),0.,1.));
         }
-        if(rup>0.&&px.y<500.){
-          vec4 bone=texture2D(irisPatch,(px+vec2(1440.,0.))/vec2(2880.,2560.));
-          float boneMix=ruptureParts.x*ruptureMaskReveal(px,ruptureParts.x);
+        if(rup>0.&&facePx.y<500.){
+          vec4 bone=texture2D(irisPatch,(facePx+vec2(1440.,0.))/vec2(2880.,2560.));
+          float boneMix=ruptureMaskReveal(facePx,ruptureParts.x);
           c=mix(c,bone.rgb,bone.a*boneMix);
-          if(px.x>=575.&&px.x<820.&&px.y>=245.&&px.y<365.){
-            vec4 reserve=texture2D(irisPatch,(px+vec2(1440.,755.))/vec2(2880.,2560.));
-            vec4 over=texture2D(irisPatch,(px+vec2(1440.,1155.))/vec2(2880.,2560.));
+          if(facePx.x>=575.&&facePx.x<820.&&facePx.y>=245.&&facePx.y<365.){
+            vec4 reserve=texture2D(irisPatch,(facePx+vec2(1440.,755.))/vec2(2880.,2560.));
+            vec4 over=texture2D(irisPatch,(facePx+vec2(1440.,1155.))/vec2(2880.,2560.));
             float reserveMix=ruptureParts.z*(1.-ruptureParts.w);
             c=mix(c,reserve.rgb,reserve.a*reserveMix);
-            if(reserveMix>0.){float socket=texture2D(irisPatch,(px+vec2(1440.,reserveMaskOffset))/vec2(2880.,2560.)).a;if(socket>0.)c=mix(c,reserveFlame(px),socket*reserveMix);}
+            if(reserveMix>0.){float socket=texture2D(irisPatch,(facePx+vec2(1440.,reserveMaskOffset))/vec2(2880.,2560.)).a;if(socket>0.)c=mix(c,reserveFlame(facePx),socket*reserveMix);}
             float op=ruptureParts.w;
             c=mix(c,over.rgb,over.a*eyeWeight(op));
           }
           if(ruptureParts.w>0.){
             // Same globe-to-eye morph in mask reference coordinates, centred on its sockets.
-            vec3 rg=globeMorph(px,reserveTargetCenters.xy,reserveTargetCenters.zw,ruptureParts.w,vec2(26.,21.),vec2(34.,8.5));
+            vec3 rg=globeMorph(facePx,reserveTargetCenters.xy,reserveTargetCenters.zw,ruptureParts.w,vec2(26.,21.),vec2(34.,8.5));
             c=1.-(1.-c)*(1.-clamp(rg,0.,1.));
           }
         }
         }
         float region=regionAt(sampleUV);
-        vec4 entry=texture2D(palette,vec2((region+.5)/20.,.5));
+        vec4 entry=texture2D(palette,(vec2(2400.+region,0.)+.5)/vec2(2560.,2600.));
         if(highlight>.5&&region>.5)c=mix(c,entry.rgb,.40);
-        gl_FragColor=vec4(mix(vec3(.92),c,entry.a),1.);
+        gl_FragColor=vec4(wardrobeEnabled>.5?wardrobeComposite(c,sampleUV):mix(vec3(.92),c,entry.a),1.);
       }`));
     gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));gl.useProgram(p);
 
-    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-    const loc=gl.getAttribLocation(p,'pos');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
+    // Independent, constant anatomy UV mesh. Original reference/tracking/animation coordinates remain intact.
+    const anatomyW=61,anatomyH=109;
+    const anatomyVertices=new Float32Array(await bytes('dados/anatomia-uv.f32'));
+    if(anatomyVertices.length!==anatomyW*anatomyH*4||!anatomyVertices.every(Number.isFinite))throw Error('Malha anatômica incompatível');
+    const anatomyIndices=new Uint16Array((anatomyW-1)*(anatomyH-1)*6);
+    let kAnatomy=0;for(let y=0;y<anatomyH-1;y++)for(let x=0;x<anatomyW-1;x++){const a=y*anatomyW+x,b=a+1,c=a+anatomyW,d=c+1;anatomyIndices.set([a,c,b,b,c,d],kAnatomy);kAnatomy+=6;}
+    const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,anatomyVertices,gl.STATIC_DRAW);
+    const loc=gl.getAttribLocation(p,'pos'),anatomyLoc=gl.getAttribLocation(p,'anatomyUV');
+    gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,16,0);
+    gl.enableVertexAttribArray(anatomyLoc);gl.vertexAttribPointer(anatomyLoc,2,gl.FLOAT,false,16,8);
+    const anatomyIBO=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,anatomyIBO);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,anatomyIndices,gl.STATIC_DRAW);
     function tex(unit,fmt,ww,hh,filter){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);for(const n of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,n,filter);for(const n of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,n,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,fmt,ww,hh,0,fmt,gl.UNSIGNED_BYTE,null);return t;}
     gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
-    const vt=tex(0,gl.RGBA,1,1,gl.LINEAR),mt=tex(1,gl.LUMINANCE,w,h,gl.NEAREST),pt=tex(2,gl.RGBA,labels.length,1,gl.NEAREST),dtTex=tex(3,gl.RGBA,motion.gw,motion.gh,gl.LINEAR),tr=tex(4,gl.RGBA,motion.gw,motion.gh,gl.LINEAR),at=tex(5,gl.RGBA,1,1,gl.LINEAR),et=tex(6,gl.RGBA,1,1,gl.LINEAR),ot=tex(7,gl.RGBA,1,1,gl.LINEAR);
+    const vt=tex(0,gl.RGBA,1,1,gl.LINEAR),mt=tex(1,gl.LUMINANCE,w,h,gl.NEAREST),pt=tex(2,gl.RGBA,2560,2600,gl.LINEAR),dtTex=tex(3,gl.RGBA,motion.gw,motion.gh,gl.LINEAR),tr=tex(4,gl.RGBA,motion.gw,motion.gh,gl.LINEAR),at=tex(5,gl.RGBA,1,1,gl.LINEAR),et=tex(6,gl.RGBA,1,1,gl.LINEAR),ot=tex(7,gl.RGBA,1,1,gl.LINEAR);
     if(gl.getParameter(gl.MAX_TEXTURE_SIZE)<Math.max(...overMeta.size))throw Error('GPU não comporta o atlas de Sobrecarga');
     for(const [unit,t,img] of [[5,at,armImage],[6,et,irisImage],[7,ot,overImage]]){gl.activeTexture(gl.TEXTURE0+unit);gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);}
 
-    const u=n=>gl.getUniformLocation(p,n);
+    gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,pt);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,wardrobeImage);
+    for(let k=0;k<3;k++)gl.texSubImage2D(gl.TEXTURE_2D,0,2200,k*110,61,109,gl.RGBA,gl.UNSIGNED_BYTE,wardrobeStatic.subarray(k*wardrobeStride,(k+1)*wardrobeStride));
+    const uniforms=new Map();const u=n=>{if(!uniforms.has(n))uniforms.set(n,gl.getUniformLocation(p,n));return uniforms.get(n);};
     gl.uniform1i(u('video'),0);gl.uniform1i(u('mask'),1);gl.uniform1i(u('palette'),2);gl.uniform1i(u('displacement'),3);gl.uniform1i(u('tracking'),4);gl.uniform1i(u('armPatch'),5);gl.uniform1i(u('irisPatch'),6);gl.uniform1i(u('overloadAtlas'),7);
     gl.uniform2f(u('grid'),motion.gw,motion.gh);gl.uniform2f(u('analysis'),w,h);gl.uniform2f(u('atlasSize'),...overMeta.size);
     gl.uniform4f(u('globeCenters'),...overMeta.globeCenters.flat());gl.uniform3f(u('flameColorGrade'),...overMeta.flameColorGrade);
@@ -229,15 +378,21 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
       if(pendingRaster){const [width,height]=pendingRaster;pendingRaster=null;if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}}
       if(motionDirty){motionDirty=false;
       motion.delta(current,clocks.phases,clocks.amps,shift);packDisplacement(shift,packed);
+      rigidDelta.fill(0);for(const k of rigidCells){rigidDelta[0]+=shift[k];rigidDelta[1]+=shift[k+1];}for(let j=0;j<2;j++)rigidDelta[j]/=Math.max(1,rigidCells.length);
+      gl.uniform2f(u('faceBack'),rigidFace[2*current],rigidFace[2*current+1]);gl.uniform2f(u('faceMotion'),...rigidDelta);
       gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,dtTex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,motion.gw,motion.gh,gl.RGBA,gl.UNSIGNED_BYTE,packed);
       }
       if(paletteDirty){paletteDirty=false;colorsRGB.forEach((c,i)=>palette.set([...c,checks[i].checked?255:0],i*4));
-      gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,pt);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,labels.length,1,gl.RGBA,gl.UNSIGNED_BYTE,palette);
+      gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,pt);gl.texSubImage2D(gl.TEXTURE_2D,0,2400,0,labels.length,1,gl.RGBA,gl.UNSIGNED_BYTE,palette);
       }
       gl.viewport(0,0,canvas.width,canvas.height);gl.uniform1f(shadowU,$('refined-shadow').checked?1:0);gl.uniform1f(hi,$('overlay').checked?1:0);
       const mix=deriveStateMix(currentControls),parts=deriveRuptureParts(currentControls);
       gl.uniform4f(sm,...mix);gl.uniform4f(rpU,...parts);gl.uniform1f(ff,flamePhase);
-      gl.drawArrays(gl.TRIANGLE_STRIP,0,4);draws++;
+      const bp=clocks.phases[0],bi=Math.floor(bp),bt=bp-bi;
+      const br=(wardrobeSignal[bi]*(1-bt)+wardrobeSignal[(bi+1)%frames]*bt)*clocks.amps[0];
+      gl.uniform1f(u('wardrobeBreath'),br);gl.uniform1f(u('wardrobeDelta'),br-wardrobeSignal[current]);gl.uniform1f(u('coatProgress'),coat.progress);
+      gl.uniform1f(u('wardrobeEnabled'),window.siteEmbed?1:0);
+      gl.drawElements(gl.TRIANGLES,anatomyIndices.length,gl.UNSIGNED_SHORT,0);draws++;
       if(draws===1){window.fearnessBodyDrawn=true;window.dispatchEvent(new Event("fearness-body-first-draw"));} if(window.siteEmbed)window.siteEmbed.drawn();
       // Desktop: primeiro compor o quadro inicial parado, depois iniciar a reprodução.
       if(draws===1&&window.siteEmbed&&!embedConfig.mobile){clearTimeout(startupPlayTimer);startupPlayTimer=0;requestAnimationFrame(()=>resumeEmbedded());}
@@ -253,6 +408,7 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
         lastVideoProgress=performance.now();stallAttempts=0;
         for(let j=0;j<motion.k;j++)refFlow[j]=track[i*motion.k+j]/16;
         packDisplacement(refFlow,refPacked);gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,tr);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,motion.gw,motion.gh,gl.RGBA,gl.UNSIGNED_BYTE,refPacked);
+        gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,pt);gl.texSubImage2D(gl.TEXTURE_2D,0,2200,330,61,109,gl.RGBA,gl.UNSIGNED_BYTE,wardrobeMotion.subarray(i*wardrobeStride,(i+1)*wardrobeStride));
         decode(i);gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,mt);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,w,h,gl.LUMINANCE,gl.UNSIGNED_BYTE,pixels);
         if(current>=0){const d=(i-current+frames)%frames;if(d<frames/2)flamePhase=(flamePhase+d)%overMeta.frames;}
         current=i;clocks.advance(i);motionDirty=true;
@@ -277,14 +433,15 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
       // RVFC pode parar em vídeos ocultos ou durante mudanças de visibilidade. O relógio nativo é a contingência.
       if(!v.paused&&(!hasRVFC||performance.now()-lastVideoCallback>100)&&v.currentTime!==lastMedia){lastMedia=v.currentTime;fresh=!!update(lastMedia);}
       if(embedConfig.visible&&embedConfig.motion&&!document.hidden&&!v.paused&&performance.now()-lastVideoProgress>8000){if(stallAttempts++<2){lastVideoProgress=performance.now();v.pause();resumeEmbedded();}else{window.siteEmbed?.fail('O vídeo-base não avançou após tentativas de recuperação');return false;}}
+      const coatChanged=coat.advance(dt);
       const changed=engine.advance(dt);
       if(changed){const wasReady=ruptureReady(currentControls);refreshEngine();applyMotion(false);uiDirty=true;if(wasReady!==ruptureReady(currentControls))syncStateButtons();}
       const motionChanged=clocks.smoothAmps(dt);if(motionChanged)motionDirty=true;
-      if(dirty||fresh||changed||motionChanged)draw();
+      if(dirty||fresh||changed||motionChanged||coatChanged)draw();
       if(changed&&!engine.active){flushUI(t,true);if(desired!==engine.state&&embedConfig.visible)requestDesired();}else flushUI(t);
       // Preserve time while active, but no perpetual RAF when paused and idle.
       const settling=clocks.amps.some((a,i)=>Math.abs(a-clocks.targetAmps[i])>=.0001);
-      const again=engine.active||settling||(!v.paused&&embedConfig.visible)||uiDirty;
+      const again=coat.active||engine.active||settling||(!v.paused&&embedConfig.visible)||uiDirty;
       if(!again)lastT=null;
       return again;
     }
@@ -317,20 +474,21 @@ const lerpControls=(a,b,t)=>Object.fromEntries(PROPS.map(k=>[k,lerp(a[k]||0,b[k]
     $('refined-shadow').onchange=render;
     status.textContent=`${labels.length-1} regiões · ${frames.toLocaleString('pt-BR')} quadros · fase 10 pronta para teste`;
     syncStateButtons();syncMixUI();setPreset('normal');scheduleVideo();scheduler.invalidate();
-    function resizeEmbedded(){const d=Math.min(2,devicePixelRatio||1),w=canvas.clientWidth,h=canvas.clientHeight;if(w<2||h<2)return;const desiredWidth=Math.min(w,h*9/16)*d,zoom=embedConfig.face!=='hidden';const key=desiredWidth<=720?'light':desiredWidth<=1080?'balanced':'full';let [width,height]=qualitySize(key);if(zoom&&desiredWidth<=540){width=540;height=960;}else if(zoom&&width>720&&desiredWidth<=1080){width=720;height=1280;}if(canvas.width!==width||canvas.height!==height||pendingRaster){pendingRaster=[width,height];render();}}
+    function resizeEmbedded(){if(new URLSearchParams(location.search).get('quality')==='full'){pendingRaster=qualitySize('full');render();return;}const d=Math.min(2,devicePixelRatio||1),w=canvas.clientWidth,h=canvas.clientHeight;if(w<2||h<2)return;const desiredWidth=Math.min(w,h*9/16)*d,zoom=embedConfig.face!=='hidden';const key=desiredWidth<=720?'light':desiredWidth<=1080?'balanced':'full';let [width,height]=qualitySize(key);if(zoom&&desiredWidth<=540){width=540;height=960;}else if(zoom&&width>720&&desiredWidth<=1080){width=720;height=1280;}if(canvas.width!==width||canvas.height!==height||pendingRaster){pendingRaster=[width,height];render();}}
     if(window.siteEmbed){resizeEmbedded();window.addEventListener('resize',resizeEmbedded);}
     function resumeEmbedded(allowUnpainted=false){if(!embedConfig.visible||!embedConfig.motion||document.hidden||!v.paused||playPending)return;if(!embedConfig.mobile&&!window.fearnessBodyDrawn&&allowUnpainted!==true){v.preload="auto";if(!startupPlayTimer)startupPlayTimer=setTimeout(()=>{startupPlayTimer=0;resumeEmbedded(true);},1500);return;}lastVideoProgress=performance.now();playPending=true;v.play().catch(e=>{if(e.name!=='AbortError'&&embedConfig.visible)window.siteEmbed?.fail('Reprodução modular: '+e.message);}).finally(()=>{playPending=false;});scheduler.wake();}
     if(window.siteEmbed){v.addEventListener('pause',()=>{if(embedConfig.visible&&embedConfig.motion&&!document.hidden)setTimeout(resumeEmbedded,200);});document.addEventListener('visibilitychange',()=>{if(document.hidden)v.pause();else resumeEmbedded();});}
     window.modularBody={configure(config){
       const before=embedConfig;embedConfig={...embedConfig,...config}; desired=embedConfig.target;
       const first=!configured||!window.fearnessBodyDrawn;configured=true;
+      if(first||before.coat!==embedConfig.coat||before.motion!==embedConfig.motion){coat.request(embedConfig.coat!==false,first||!embedConfig.motion);render();}
       if(before.face!==embedConfig.face||before.visible!==embedConfig.visible)resizeEmbedded();
       if(first||embedConfig.mobile||!embedConfig.motion){if(first||engine.active||engine.state!==desired){engine.manual(stableControls(desired));refreshEngine();applyMotion(false);motionDirty=true;render();}}
       else if(desired!==before.target||(!engine.active&&engine.state!==desired)){requestDesired();}
       if(embedConfig.visible&&embedConfig.motion&&!document.hidden){resumeEmbedded();scheduler.wake();}else v.pause();
       if(!embedConfig.visible) v.pause();
       window.siteEmbed?.update();
-    },snapshot:()=>shared.snapshot(),stats:()=>({draws,uploads})};
+    },snapshot:()=>shared.snapshot(),stats:()=>({draws,uploads,width:canvas.width,height:canvas.height,sourceWidth:v.videoWidth,sourceHeight:v.videoHeight,sourceTime:v.currentTime,sourcePaused:v.paused,sourceFrame:current,phase:clocks.phases.slice(),rates:clocks.rates.slice(),amplitudes:clocks.amps.slice(),target:desired,coat:coat.target,coatProgress:coat.progress,coatActive:coat.active,active:engine.active,controls:engine.controls,playback:(()=>{const q=v.getVideoPlaybackQuality?.();return q?{total:q.totalVideoFrames,dropped:q.droppedVideoFrames}:null;})()})};
     window.dispatchEvent(new Event('site-body-api-ready'));
   }catch(e){status.textContent='Não foi possível iniciar: '+e.message;console.error(e);window.siteEmbed?.fail(e.message);}
 })();

@@ -68,7 +68,9 @@ function enterRupture(source,targetName){
   if(cur.seal<1) add({seal:1},.30,'Retirando selos','normal');
   if(cur.iris<1) add({iris:1},.18,'Preparando os olhos','normal');
   add({mask:1,marks:1,rupReserve:0,rupOver:0},.70,'Materializando máscara e propagando marcas');
-  if(targetName==='rupture-reserva')add({rupReserve:1},.24,'Acendendo olhos internos');
+  // A entrada sempre passa pelo estado Rupture convencional, inclusive se o alvo for Reserva.
+  add({iris:0,over:0,rupReserve:0,rupOver:0},.16,'Concluindo Rupture');
+  if(targetName==='rupture-reserva')add({iris:1,rupReserve:1},.28,'Acendendo olhos internos');
   steps.push(step(stableControls(targetName),.16,'Concluindo estado',presetForState(targetName)));
   return steps;
 }
