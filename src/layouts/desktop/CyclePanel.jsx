@@ -42,7 +42,7 @@ export default function CyclePanel() {
       <h3>Ciclo do poder</h3>
       <p className="cyn" style={{ color: 'var(--mut)', fontSize: '.9rem' }}>O ciclo é apenas uma demonstração, usada como exemplo de como o poder funciona na prática. O poder em si não é um ciclo. Toque em uma etapa do ciclo para ver o que ela representa.</p>
       <div className="cyc" id="cyc" ref={cycRef}>
-        <svg viewBox="0 0 100 100"><defs><marker id="ar" markerWidth="5" markerHeight="5" refX="3" refY="2.5" orient="auto"><path d="M0,0L5,2.5L0,5z" fill="#8a3ffc" /></marker></defs><circle className="ring" cx="50" cy="50" r="41" fill="none" stroke="#8a3ffc" strokeWidth=".7" strokeDasharray="3 2.5" opacity=".8" /></svg>
+        <svg viewBox="0 0 100 100"><defs><marker id="ar" markerWidth="5" markerHeight="5" refX="3" refY="2.5" orient="auto"><path d="M0,0L5,2.5L0,5z" fill="var(--pu)" /></marker></defs><circle className="ring" cx="50" cy="50" r="41" fill="none" stroke="var(--pu)" strokeWidth=".7" strokeDasharray="3 2.5" opacity=".8" /></svg>
         <div className="c"><img id="cyv" loading="lazy" src="assets/img/ciclo-fearness.webp" alt="Fearness minimalista" width="720" height="720" decoding="async" /></div>
         {C.map((c, i) => {
           const a = (-90 + i * 360 / C.length) * Math.PI / 180;
