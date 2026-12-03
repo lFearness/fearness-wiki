@@ -1,3 +1,4 @@
+import {paletteFxColors} from './StatePalette.js';
 import {motionAllowed,getPreferences,activeQuality,SETTINGS_EVENT} from './preferences.js';
 // Uma única correspondência de estados para os dois layouts. Estado 4 = normal sem selos.
 export function backgroundProfileForStage(stage){return [0,2,3,1,0,1,4,5][Number(stage)]??0;}
@@ -91,10 +92,11 @@ for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];o.quadraticCurveTo(
 function path(p,g){const n=(p.length-1)*g,i=Math.floor(n);x.beginPath();x.moveTo(...p[0]);for(let k=1;k<=i;k++)x.lineTo(...p[k]);if(i<p.length-1){const u=n-i;x.lineTo(p[i][0]+(p[i+1][0]-p[i][0])*u,p[i][1]+(p[i+1][1]-p[i][1])*u)}}
 function draw(b){const age=clock-b.t0,g=Math.min(1,age/b.grow),fade=Math.max(0,1-Math.max(0,age-b.grow)/(b.life-b.grow)),dk=profiles[b.mode].flame,unstable=b.mode===2||b.mode===5;
  const a=b.alpha*fade*(unstable?.94+.06*Math.sin(age*.003+b.ph[0]):1);if(a<=0)return;
+ const colors=paletteFxColors();
  const st=b.pts[0],en=b.pts[b.pts.length-1],G=(rgb,al)=>{const k=x.createLinearGradient(...st,...en);k.addColorStop(0,`rgba(${rgb},${al*a*.70})`);k.addColorStop(.25,`rgba(${rgb},${al*a})`);k.addColorStop(1,`rgba(${rgb},${al*a*.34})`);return k};
  x.lineCap=x.lineJoin='round';x.shadowBlur=0;
- if(dk){const fs=b.fl.map(([pr,w])=>[flame(pr,w*b.width,g,clock,b.ph),w]).filter(o=>o[0]);for(const[o,w]of fs){x.strokeStyle=G('97,0,255',.32);x.lineWidth=9*Math.max(w,.55);x.stroke(o);x.strokeStyle=G('151,76,255',1);x.lineWidth=2.8*Math.max(w,.6);x.stroke(o);x.fillStyle=G('0,0,0',1);x.fill(o)}}
- else{for(const [pts,w] of b.all){path(pts,g);x.strokeStyle=G('97,0,255',.22);x.lineWidth=18*w*b.width;x.stroke();x.strokeStyle=G('97,0,255',.84);x.lineWidth=8*w*b.width;x.stroke();x.strokeStyle=G(unstable?'215,190,255':'166,115,255',unstable?.80:.80);x.lineWidth=2.6*w*b.width;x.stroke()}}
+ if(dk){const fs=b.fl.map(([pr,w])=>[flame(pr,w*b.width,g,clock,b.ph),w]).filter(o=>o[0]);for(const[o,w]of fs){x.strokeStyle=G(colors.halo,.32);x.lineWidth=9*Math.max(w,.55);x.stroke(o);x.strokeStyle=G(colors.edge,1);x.lineWidth=2.8*Math.max(w,.6);x.stroke(o);x.fillStyle=G('0,0,0',1);x.fill(o)}}
+ else{for(const [pts,w] of b.all){path(pts,g);x.strokeStyle=G(colors.halo,.22);x.lineWidth=18*w*b.width;x.stroke();x.strokeStyle=G(colors.halo,.84);x.lineWidth=8*w*b.width;x.stroke();x.strokeStyle=G(unstable?colors.core:colors.edge,unstable?.80:.80);x.lineWidth=2.6*w*b.width;x.stroke()}}
 }
 function clearFX(){bolts=[];x.clearRect(0,0,W,H);delete cv.dataset.fxAnimated;}
 function wakeFX(delay=0){clearTimeout(fxTimer);if(fxFrame)cancelAnimationFrame(fxFrame);fxFrame=0;if(document.hidden||!ambientMotion()){clearFX();return;}if(delay>0)fxTimer=setTimeout(()=>{fxFrame=requestAnimationFrame(f)},delay);else fxFrame=requestAnimationFrame(f)}
