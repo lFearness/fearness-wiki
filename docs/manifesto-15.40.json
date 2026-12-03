@@ -1,0 +1,212 @@
+{
+  "base": "15.39 aprovada",
+  "adicao": "V9 + alternância reversível 0.34s",
+  "arquivos_anteriores_modificados": [
+    "public/modular-v15/corpo/modular-fase10.mjs",
+    "public/modular-v15/corpo/index.html",
+    "src/components/ModularStage.jsx",
+    "src/styles/desktop.css",
+    "src/styles/experience.css"
+  ],
+  "fonte_video": "midia/normal.mp4 inalterado",
+  "texturas": "camadas V9 720x1280",
+  "teste_browser": "bloqueado ERR_BLOCKED_BY_ADMINISTRATOR",
+  "fontes": [
+    {
+      "arquivo": "LEIA-ME-15.36.txt",
+      "sha256": "7724700dccfd7e9912babf267a1804348ccae071328b1dad13342e390e518198"
+    },
+    {
+      "arquivo": "LEIA-ME-15.39.txt",
+      "sha256": "f95a2c3efcde69130c2b237c339cb512922f8610e3d8da3117f8785ebd0d7fba"
+    },
+    {
+      "arquivo": "LEIA-ME-15.40.txt",
+      "sha256": "1283c3148a2dba174d4b7bec08694cf9413307f890765e4c08da200248efba63"
+    },
+    {
+      "arquivo": "docs/manifesto-15.36.json",
+      "sha256": "46276ca91c422a4f8e499741707dbf8182778c9851a6b58bae6b0b928dfa7ab0"
+    },
+    {
+      "arquivo": "docs/testes-controlador-15.36.json",
+      "sha256": "1d34d48789b5e7f2d0e9f21c5f500f7edfab7a2f8708a589925afa244ba9e34c"
+    },
+    {
+      "arquivo": "docs/testes-controlador-15.39.json",
+      "sha256": "1d34d48789b5e7f2d0e9f21c5f500f7edfab7a2f8708a589925afa244ba9e34c"
+    },
+    {
+      "arquivo": "docs/testes-controlador-15.40.json",
+      "sha256": "1d34d48789b5e7f2d0e9f21c5f500f7edfab7a2f8708a589925afa244ba9e34c"
+    },
+    {
+      "arquivo": "docs/testes-gerais-15.36.txt",
+      "sha256": "8db82cb3cd03758ff3e8489e0b89287db66c4054d2b2ed251a3f49a481ab56bb"
+    },
+    {
+      "arquivo": "docs/testes-opengl-15.40.txt",
+      "sha256": "c63acdad9145ae1cf2aa863662eb65a38766ea5300719ff772b0d5cdf90cdca1"
+    },
+    {
+      "arquivo": "docs/testes-regressao-15.36.txt",
+      "sha256": "28e422e5295734e04521ec34c8b1a5aeec3ea9f31a841ed38e0c74b7e52fa013"
+    },
+    {
+      "arquivo": "docs/testes-regressao-15.40.txt",
+      "sha256": "82ea6812d5775ceb4b4d7add1f288149c2bcc7c0a8a4bf5b9c216535b9f6427c"
+    },
+    {
+      "arquivo": "docs/testes-vestimenta-15.40.txt",
+      "sha256": "91298a26ee76a2cb374cc9bb33d7a6ced7be72a33bb8f36e13b7cd87d463096f"
+    },
+    {
+      "arquivo": "docs/validacao-15.36.txt",
+      "sha256": "f4bac9bdf22006cfdd012308e72224315c63e849b7593e604fb474792138358b"
+    },
+    {
+      "arquivo": "index.html",
+      "sha256": "b48791e1f5345140536285ba91c229ec5bdf6cd4e072798a9968c5b2c8f14a06"
+    },
+    {
+      "arquivo": "public/assets/img/marcas-negras.webp",
+      "sha256": "50f48d0c62f81d75cfed5af8fc27746fe3540c317dfd9a085a5346aaaf182c78"
+    },
+    {
+      "arquivo": "public/assets/img/roupa-base.webp",
+      "sha256": "c86a01d3738f7c50ba50c37997cc74a85160d1822138b13bb696622bde55bc51"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/coreografia-fase9.mjs",
+      "sha256": "67dca0067a428f2330854846e2ebc68a0d2ca1e778039ee4b4c5058c875f054d"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/dados/anatomia-uv.f32",
+      "sha256": "31424520be0b545d5ab1080870aab3942bb734ddb771538d3247e0aca1ed37f7"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/dados/ancoragem-facial.f32",
+      "sha256": "acdb1c9351bc6c8351ee488b393ecf191bb22d5b0c1c62e724c124c2bcd324e9"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/dados/vestimenta-v9-estatico.rgba",
+      "sha256": "8952aa48fa576e7030ba8507d8faf4dfb514a88dd58e06551c21860900e1ea3c"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/dados/vestimenta-v9-movimento.rgba.gz",
+      "sha256": "de3d5f6dd4acc2ecd7ee3084ad6e294bdc1f552ce590256e53a20c4ac543e12c"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/dados/vestimenta-v9-respiracao.f32",
+      "sha256": "455dbdbf7dd71de85a98505aecd9759dc99405dc9d02e9164b5f0254f9208204"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/elementos/rupture-atlas.png",
+      "sha256": "3da413b46fcab0c214d1d9969729ac050ded5c121bb53494cd166d0869cf432f"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/elementos/vestimenta-v9.png",
+      "sha256": "3ccb06faa9f65bf2f43654549fee9c8e8d87d4258bcb93283b61cb5869dae447"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/index.html",
+      "sha256": "c1fa5bdf46e03aac37f538fe8d2e9567b80f26f7b19d078df1e2928fc4e47257"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/modulacao.mjs",
+      "sha256": "f39e72751f4ba298026b40f30b5f9d6bc3d4283683880184fb20344998cc8150"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/modular-fase10.mjs",
+      "sha256": "1cab863cd20a5cd247a67291dfa7844c59ad87e80a36f085cf7404a486e19f39"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/motor-fase9.mjs",
+      "sha256": "beb87b21d3f3c55c823e8cf8a6399befe884c3566f55a52e3d5209d99a62b178"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/posters/normal-desktop.png",
+      "sha256": "80552e594794a4555d808d5d8f5be4754cd70fae3968b43c9d86a8a9c0fba572"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/posters/sem-sobretudo/normal.webp",
+      "sha256": "f9768bc24b46f2c7ff005773c456c67126dcbf1049fd69e40c4ed4a276be4e25"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/posters/sem-sobretudo/reserva-sem-selo.webp",
+      "sha256": "59e5b9ce9436a7c3c2defd0ecdd101262fccb51260786d6f47e3c75f69129482"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/posters/sem-sobretudo/reserva.webp",
+      "sha256": "f8b1dbd1db22e4d64c5775f11e435ac12ccd869badbc1ae18531e1e3f6f733f2"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/posters/sem-sobretudo/rupture-reserva.webp",
+      "sha256": "f391f5982fd62838723a25d9654138b0c9229213d7e33ae7110c8575bac2f4e9"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/posters/sem-sobretudo/rupture-sobrecarga.webp",
+      "sha256": "55f4873fc4ffec491e576c2f635cf85f36d631dad9f839a4dee383e53415b06e"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/posters/sem-sobretudo/rupture.webp",
+      "sha256": "f0404d52df6fec8c8afbb5c17c680f62516e32209234ccdaa4bc3fa202498b7c"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/posters/sem-sobretudo/sem-selo.webp",
+      "sha256": "7a032d5d3ec1b9f11e2cd0836fb5cdab775e99636b07e88e63664f0170267a08"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/posters/sem-sobretudo/sobrecarga.webp",
+      "sha256": "74014c12bc05de7e06d865af470f7223a1d178319cbf1ad0d8c1ed973564ada0"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/site-embed.mjs",
+      "sha256": "c555c99cb93159e79fb049575267717609f7862a1fafee6ed9cf2f3e8a3905ac"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/teste-continuidade.mjs",
+      "sha256": "8fa8b617533c8b3e07bbd1e9b4e31651b56720e8aa37c3f2b1ff3d0f5f332e1b"
+    },
+    {
+      "arquivo": "public/modular-v15/corpo/vestimenta-controle.mjs",
+      "sha256": "061a33f4b2742025dfa02c7eb9cd20d33aa5a34e4c875644c4b8eb5c8f9b0f72"
+    },
+    {
+      "arquivo": "src/components/FaceZoomHint.jsx",
+      "sha256": "a03a4898449736724a3b89f5f38371bd28a899b2bc162facda13cc68a7fe9e26"
+    },
+    {
+      "arquivo": "src/components/ModularStage.jsx",
+      "sha256": "d970349e4779f1145d13a66f3b7da5f764e7963be8548d445364289255c0d142"
+    },
+    {
+      "arquivo": "src/styles/desktop.css",
+      "sha256": "d3de7ee3f6ff1e290fd23781683e39822d8913e2938c657825450caa6a542fb8"
+    },
+    {
+      "arquivo": "src/styles/experience.css",
+      "sha256": "806fd45eaa534164b4bfebe6727a1482b8160a725dba7d6edbb377eed61c372c"
+    },
+    {
+      "arquivo": "src/systems/BackgroundFx.js",
+      "sha256": "f79211a0c26655cb3e43df04c84ff1b08b8c63537a5c160bd9d1ccc126589849"
+    },
+    {
+      "arquivo": "tools/test/modular-anatomia-browser.mjs",
+      "sha256": "cc9f82ec828f222cb328f9f9ed1e2071c0066d2c35bde23028dfe4d2fe433010"
+    },
+    {
+      "arquivo": "tools/test/site15-visual-details.test.mjs",
+      "sha256": "8dd44c3bbc1794ad3e3a711b2aa411a4e5fcd06c8dd357786bc441d37034a220"
+    },
+    {
+      "arquivo": "tools/test/vestimenta-browser.mjs",
+      "sha256": "4f90dc0c0a2d5ee438e7a8b0b4d45369858256386fa99841ded9a31c81955d16"
+    },
+    {
+      "arquivo": "tools/test/vestimenta-controle.test.mjs",
+      "sha256": "abbefafb62dea14de2a1cb28dc9b87d111176791dcf3946e79bbb053d1b6fdbc"
+    }
+  ]
+}

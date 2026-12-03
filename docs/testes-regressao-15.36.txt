@@ -1,0 +1,124 @@
+TAP version 13
+# Subtest: 8 x 8 estados: autoridade do site, destino intermediário da Rupture Sobrecarga e estados faciais
+ok 1 - 8 x 8 estados: autoridade do site, destino intermediário da Rupture Sobrecarga e estados faciais
+  ---
+  duration_ms: 8.645592
+  type: 'test'
+  ...
+# Subtest: mobile troca direta sem percurso e conserva correspondência facial
+ok 2 - mobile troca direta sem percurso e conserva correspondência facial
+  ---
+  duration_ms: 0.344199
+  type: 'test'
+  ...
+# Subtest: rolagem desktop: preserva painel que já cabe, aproxima os longos e respeita o limite superior
+ok 3 - rolagem desktop: preserva painel que já cabe, aproxima os longos e respeita o limite superior
+  ---
+  duration_ms: 0.132015
+  type: 'test'
+  ...
+# Subtest: arquivos de execução modular, CSS mobile e entrada condicional presentes
+ok 4 - arquivos de execução modular, CSS mobile e entrada condicional presentes
+  ---
+  duration_ms: 3.172941
+  type: 'test'
+  ...
+# Subtest: somente vestimenta tem abertura independente; transformação recupera painel largo
+ok 5 - somente vestimenta tem abertura independente; transformação recupera painel largo
+  ---
+  duration_ms: 1.737569
+  type: 'test'
+  ...
+# Subtest: expansão de altura sem limite e largura constante em ambos os layouts
+ok 6 - expansão de altura sem limite e largura constante em ambos os layouts
+  ---
+  duration_ms: 2.028799
+  type: 'test'
+  ...
+# Subtest: contrato CSS/JS: detalhes inline fechados não reservam altura; transição usa altura medida
+ok 7 - contrato CSS/JS: detalhes inline fechados não reservam altura; transição usa altura medida
+  ---
+  duration_ms: 0.529684
+  type: 'test'
+  ...
+# Subtest: desktop fecha detalhes por imagem estática e preserva controles internos
+ok 8 - desktop fecha detalhes por imagem estática e preserva controles internos
+  ---
+  duration_ms: 0.307565
+  type: 'test'
+  ...
+# Subtest: tempos de expansão, fechamento e rolagem permanecem sincronizados
+ok 9 - tempos de expansão, fechamento e rolagem permanecem sincronizados
+  ---
+  duration_ms: 1.466307
+  type: 'test'
+  ...
+# Subtest: Rupture é o nome de uso; nome completo reservado à apresentação e à origem
+ok 10 - Rupture é o nome de uso; nome completo reservado à apresentação e à origem
+  ---
+  duration_ms: 10.178769
+  type: 'test'
+  ...
+# Subtest: navegação horizontal mantém a mesma geometria no encaixe dos dois layouts
+ok 11 - navegação horizontal mantém a mesma geometria no encaixe dos dois layouts
+  ---
+  duration_ms: 3.170057
+  type: 'test'
+  ...
+# Subtest: 15.28: seleção antecipada e animação desktop explícita, sem mudar a duração das abas
+ok 12 - 15.28: seleção antecipada e animação desktop explícita, sem mudar a duração das abas
+  ---
+  duration_ms: 0.616672
+  type: 'test'
+  ...
+# Subtest: 15.29: toque em cápsula e renderização facial dimensionada à tela
+ok 13 - 15.29: toque em cápsula e renderização facial dimensionada à tela
+  ---
+  duration_ms: 1.039637
+  type: 'test'
+  ...
+# Subtest: 15.30: dedicated desktop slide uses live panels and two native animations
+ok 14 - 15.30: dedicated desktop slide uses live panels and two native animations
+  ---
+  duration_ms: 3.098321
+  type: 'test'
+  ...
+# Subtest: 15.30: body posters are modular, exclusively shown until matching draw, and mobile keeps renderer temporarily
+ok 15 - 15.30: body posters are modular, exclusively shown until matching draw, and mobile keeps renderer temporarily
+  ---
+  duration_ms: 0.673446
+  type: 'test'
+  ...
+# Subtest: 15.30: optimized facial video preserves the original as a selectable source
+ok 16 - 15.30: optimized facial video preserves the original as a selectable source
+  ---
+  duration_ms: 0.445659
+  type: 'test'
+  ...
+# Subtest: 15.31: desktop uses native first-frame poster and waits for the first body draw before playing
+ok 17 - 15.31: desktop uses native first-frame poster and waits for the first body draw before playing
+  ---
+  duration_ms: 0.406872
+  type: 'test'
+  ...
+# Subtest: 15.35.1: perfis energéticos seguem os oito estados em ambos os layouts
+ok 18 - 15.35.1: perfis energéticos seguem os oito estados em ambos os layouts
+  ---
+  duration_ms: 2.808502
+  type: 'test'
+  ...
+# Subtest: 15.35.4: cadência desktop ampliada, celular preservado e proteção espacial
+ok 19 - 15.35.4: cadência desktop ampliada, celular preservado e proteção espacial
+  ---
+  duration_ms: 0.631463
+  type: 'test'
+  ...
+1..19
+# tests 19
+# suites 0
+# pass 19
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 106.504516

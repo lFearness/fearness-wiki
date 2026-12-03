@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: 340ms in both directions, starts with coat
+ok 1 - 340ms in both directions, starts with coat
+  ---
+  duration_ms: 0.737493
+  type: 'test'
+  ...
+# Subtest: reversal from current progress at 19 possible instants
+ok 2 - reversal from current progress at 19 possible instants
+  ---
+  duration_ms: 0.450981
+  type: 'test'
+  ...
+# Subtest: rapid toggles coexist with all eight states and clocks
+ok 3 - rapid toggles coexist with all eight states and clocks
+  ---
+  duration_ms: 60.498274
+  type: 'test'
+  ...
+# Subtest: reduced motion and new visible stage snap to selected clothing
+ok 4 - reduced motion and new visible stage snap to selected clothing
+  ---
+  duration_ms: 0.215545
+  type: 'test'
+  ...
+# Subtest: button outside frame, shared between mobile and desktop, disabled on loading
+ok 5 - button outside frame, shared between mobile and desktop, disabled on loading
+  ---
+  duration_ms: 0.889613
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 152.038139

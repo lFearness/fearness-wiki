@@ -1,0 +1,487 @@
+{
+  "metodo": "Inspeção de área visual 32x32 nos 16 quadros OpenGL ES de referência da 15.40, redimensionados proporcionalmente; não é teste no navegador.",
+  "amostras": 96,
+  "resultado": "Nenhum pixel abaixo do limiar RGB mínimo 220 na área do ícone.",
+  "medicoes": [
+    {
+      "quadro": "egl40-normal-com.png",
+      "largura_painel": 180,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-normal-sem.png",
+      "largura_painel": 180,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-com.png",
+      "largura_painel": 180,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-sem-selo-com.png",
+      "largura_painel": 180,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-sem-selo-sem.png",
+      "largura_painel": 180,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-sem.png",
+      "largura_painel": 180,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-com.png",
+      "largura_painel": 180,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-reserva-com.png",
+      "largura_painel": 180,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-reserva-sem.png",
+      "largura_painel": 180,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-sem.png",
+      "largura_painel": 180,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-sobrecarga-com.png",
+      "largura_painel": 180,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-sobrecarga-sem.png",
+      "largura_painel": 180,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sem-selo-com.png",
+      "largura_painel": 180,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sem-selo-sem.png",
+      "largura_painel": 180,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sobrecarga-com.png",
+      "largura_painel": 180,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sobrecarga-sem.png",
+      "largura_painel": 180,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-normal-com.png",
+      "largura_painel": 200,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-normal-sem.png",
+      "largura_painel": 200,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-com.png",
+      "largura_painel": 200,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-sem-selo-com.png",
+      "largura_painel": 200,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-sem-selo-sem.png",
+      "largura_painel": 200,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-sem.png",
+      "largura_painel": 200,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-com.png",
+      "largura_painel": 200,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-reserva-com.png",
+      "largura_painel": 200,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-reserva-sem.png",
+      "largura_painel": 200,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-sem.png",
+      "largura_painel": 200,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-sobrecarga-com.png",
+      "largura_painel": 200,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-sobrecarga-sem.png",
+      "largura_painel": 200,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sem-selo-com.png",
+      "largura_painel": 200,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sem-selo-sem.png",
+      "largura_painel": 200,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sobrecarga-com.png",
+      "largura_painel": 200,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sobrecarga-sem.png",
+      "largura_painel": 200,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-normal-com.png",
+      "largura_painel": 230,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-normal-sem.png",
+      "largura_painel": 230,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-com.png",
+      "largura_painel": 230,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-sem-selo-com.png",
+      "largura_painel": 230,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-sem-selo-sem.png",
+      "largura_painel": 230,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-sem.png",
+      "largura_painel": 230,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-com.png",
+      "largura_painel": 230,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-reserva-com.png",
+      "largura_painel": 230,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-reserva-sem.png",
+      "largura_painel": 230,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-sem.png",
+      "largura_painel": 230,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-sobrecarga-com.png",
+      "largura_painel": 230,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-sobrecarga-sem.png",
+      "largura_painel": 230,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sem-selo-com.png",
+      "largura_painel": 230,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sem-selo-sem.png",
+      "largura_painel": 230,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sobrecarga-com.png",
+      "largura_painel": 230,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sobrecarga-sem.png",
+      "largura_painel": 230,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-normal-com.png",
+      "largura_painel": 260,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-normal-sem.png",
+      "largura_painel": 260,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-com.png",
+      "largura_painel": 260,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-sem-selo-com.png",
+      "largura_painel": 260,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-sem-selo-sem.png",
+      "largura_painel": 260,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-sem.png",
+      "largura_painel": 260,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-com.png",
+      "largura_painel": 260,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-reserva-com.png",
+      "largura_painel": 260,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-reserva-sem.png",
+      "largura_painel": 260,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-sem.png",
+      "largura_painel": 260,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-sobrecarga-com.png",
+      "largura_painel": 260,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-sobrecarga-sem.png",
+      "largura_painel": 260,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sem-selo-com.png",
+      "largura_painel": 260,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sem-selo-sem.png",
+      "largura_painel": 260,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sobrecarga-com.png",
+      "largura_painel": 260,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sobrecarga-sem.png",
+      "largura_painel": 260,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-normal-com.png",
+      "largura_painel": 300,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-normal-sem.png",
+      "largura_painel": 300,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-com.png",
+      "largura_painel": 300,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-sem-selo-com.png",
+      "largura_painel": 300,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-sem-selo-sem.png",
+      "largura_painel": 300,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-sem.png",
+      "largura_painel": 300,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-com.png",
+      "largura_painel": 300,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-reserva-com.png",
+      "largura_painel": 300,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-reserva-sem.png",
+      "largura_painel": 300,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-sem.png",
+      "largura_painel": 300,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-sobrecarga-com.png",
+      "largura_painel": 300,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-sobrecarga-sem.png",
+      "largura_painel": 300,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sem-selo-com.png",
+      "largura_painel": 300,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sem-selo-sem.png",
+      "largura_painel": 300,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sobrecarga-com.png",
+      "largura_painel": 300,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sobrecarga-sem.png",
+      "largura_painel": 300,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-normal-com.png",
+      "largura_painel": 340,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-normal-sem.png",
+      "largura_painel": 340,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-com.png",
+      "largura_painel": 340,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-sem-selo-com.png",
+      "largura_painel": 340,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-sem-selo-sem.png",
+      "largura_painel": 340,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-reserva-sem.png",
+      "largura_painel": 340,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-com.png",
+      "largura_painel": 340,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-reserva-com.png",
+      "largura_painel": 340,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-reserva-sem.png",
+      "largura_painel": 340,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-sem.png",
+      "largura_painel": 340,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-sobrecarga-com.png",
+      "largura_painel": 340,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-rupture-sobrecarga-sem.png",
+      "largura_painel": 340,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sem-selo-com.png",
+      "largura_painel": 340,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sem-selo-sem.png",
+      "largura_painel": 340,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sobrecarga-com.png",
+      "largura_painel": 340,
+      "pixels_nao_brancos": 0
+    },
+    {
+      "quadro": "egl40-sobrecarga-sem.png",
+      "largura_painel": 340,
+      "pixels_nao_brancos": 0
+    }
+  ]
+}

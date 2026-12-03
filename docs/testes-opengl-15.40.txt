@@ -1,0 +1,20 @@
+shader 35633 1 
+shader 35632 1 
+LINK 1 
+render normal-com
+render normal-sem
+render reserva-com
+render reserva-sem
+render sobrecarga-com
+render sobrecarga-sem
+render sem-selo-com
+render sem-selo-sem
+render reserva-sem-selo-com
+render reserva-sem-selo-sem
+render rupture-com
+render rupture-sem
+render rupture-reserva-com
+render rupture-reserva-sem
+render rupture-sobrecarga-com
+render rupture-sobrecarga-sem
+render meio

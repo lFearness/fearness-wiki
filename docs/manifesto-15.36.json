@@ -1,0 +1,106 @@
+{
+  "LEIA-ME-15.36.txt": {
+    "sha256": "7724700dccfd7e9912babf267a1804348ccae071328b1dad13342e390e518198",
+    "bytes": 3316
+  },
+  "docs/testes-controlador-15.36.json": {
+    "sha256": "1d34d48789b5e7f2d0e9f21c5f500f7edfab7a2f8708a589925afa244ba9e34c",
+    "bytes": 178
+  },
+  "docs/testes-gerais-15.36.txt": {
+    "sha256": "8db82cb3cd03758ff3e8489e0b89287db66c4054d2b2ed251a3f49a481ab56bb",
+    "bytes": 24351
+  },
+  "docs/testes-regressao-15.36.txt": {
+    "sha256": "28e422e5295734e04521ec34c8b1a5aeec3ea9f31a841ed38e0c74b7e52fa013",
+    "bytes": 4544
+  },
+  "docs/validacao-15.36.txt": {
+    "sha256": "f4bac9bdf22006cfdd012308e72224315c63e849b7593e604fb474792138358b",
+    "bytes": 767
+  },
+  "index.html": {
+    "sha256": "b48791e1f5345140536285ba91c229ec5bdf6cd4e072798a9968c5b2c8f14a06",
+    "bytes": 11349
+  },
+  "public/assets/img/marcas-negras.webp": {
+    "sha256": "50f48d0c62f81d75cfed5af8fc27746fe3540c317dfd9a085a5346aaaf182c78",
+    "bytes": 208130
+  },
+  "public/assets/img/roupa-base.webp": {
+    "sha256": "c86a01d3738f7c50ba50c37997cc74a85160d1822138b13bb696622bde55bc51",
+    "bytes": 178204
+  },
+  "public/modular-v15/corpo/coreografia-fase9.mjs": {
+    "sha256": "67dca0067a428f2330854846e2ebc68a0d2ca1e778039ee4b4c5058c875f054d",
+    "bytes": 6958
+  },
+  "public/modular-v15/corpo/dados/anatomia-uv.f32": {
+    "sha256": "31424520be0b545d5ab1080870aab3942bb734ddb771538d3247e0aca1ed37f7",
+    "bytes": 106384
+  },
+  "public/modular-v15/corpo/dados/ancoragem-facial.f32": {
+    "sha256": "acdb1c9351bc6c8351ee488b393ecf191bb22d5b0c1c62e724c124c2bcd324e9",
+    "bytes": 9568
+  },
+  "public/modular-v15/corpo/elementos/rupture-atlas.png": {
+    "sha256": "3da413b46fcab0c214d1d9969729ac050ded5c121bb53494cd166d0869cf432f",
+    "bytes": 828265
+  },
+  "public/modular-v15/corpo/index.html": {
+    "sha256": "05e7a5641e9a37339d6f7defc06492f0674493af91d436e2a59b97359978099e",
+    "bytes": 9561
+  },
+  "public/modular-v15/corpo/modulacao.mjs": {
+    "sha256": "f39e72751f4ba298026b40f30b5f9d6bc3d4283683880184fb20344998cc8150",
+    "bytes": 2646
+  },
+  "public/modular-v15/corpo/modular-fase10.mjs": {
+    "sha256": "88d35b1ca3a53f8c61fc7fc6a19059475dbbb1595c95340975f0355dc5e8e34d",
+    "bytes": 33208
+  },
+  "public/modular-v15/corpo/motor-fase9.mjs": {
+    "sha256": "beb87b21d3f3c55c823e8cf8a6399befe884c3566f55a52e3d5209d99a62b178",
+    "bytes": 3485
+  },
+  "public/modular-v15/corpo/posters/normal-desktop.png": {
+    "sha256": "80552e594794a4555d808d5d8f5be4754cd70fae3968b43c9d86a8a9c0fba572",
+    "bytes": 1819910
+  },
+  "public/modular-v15/corpo/site-embed.mjs": {
+    "sha256": "c555c99cb93159e79fb049575267717609f7862a1fafee6ed9cf2f3e8a3905ac",
+    "bytes": 4151
+  },
+  "public/modular-v15/corpo/teste-continuidade.mjs": {
+    "sha256": "8fa8b617533c8b3e07bbd1e9b4e31651b56720e8aa37c3f2b1ff3d0f5f332e1b",
+    "bytes": 3251
+  },
+  "src/components/FaceZoomHint.jsx": {
+    "sha256": "a03a4898449736724a3b89f5f38371bd28a899b2bc162facda13cc68a7fe9e26",
+    "bytes": 422
+  },
+  "src/components/ModularStage.jsx": {
+    "sha256": "93b118d7e160cce6f8a97a534526fa27bc2f75fc926c6551d3cf937cc6ddb1c4",
+    "bytes": 8264
+  },
+  "src/styles/desktop.css": {
+    "sha256": "bf6558ddf23b6e424137909961737f562f3edb93260e275e90721f4804cf0487",
+    "bytes": 58814
+  },
+  "src/styles/experience.css": {
+    "sha256": "9b1405b6180d6298d4a8cfe5851b4d119d1ef46fc9687ad48b19f422af1f2783",
+    "bytes": 9130
+  },
+  "src/systems/BackgroundFx.js": {
+    "sha256": "f79211a0c26655cb3e43df04c84ff1b08b8c63537a5c160bd9d1ccc126589849",
+    "bytes": 14132
+  },
+  "tools/test/modular-anatomia-browser.mjs": {
+    "sha256": "cc9f82ec828f222cb328f9f9ed1e2071c0066d2c35bde23028dfe4d2fe433010",
+    "bytes": 2812
+  },
+  "tools/test/site15-visual-details.test.mjs": {
+    "sha256": "8dd44c3bbc1794ad3e3a711b2aa411a4e5fcd06c8dd357786bc441d37034a220",
+    "bytes": 12083
+  }
+}

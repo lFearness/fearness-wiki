@@ -1,0 +1,38 @@
+{
+  "base": "15.42",
+  "duracao_ms": 760,
+  "titulos_neutros": {
+    "comuns": "#DADADD",
+    "romanos": "#FFFFFF",
+    "estados": [
+      0,
+      2,
+      4
+    ]
+  },
+  "mobile": {
+    "Personagem": "character",
+    "Poder": "character",
+    "Transformação": "rupture"
+  },
+  "alterados": [
+    "src/styles/desktop.css",
+    "src/styles/experience.css",
+    "src/styles/mobile.css",
+    "src/systems/StatePalette.js",
+    "tools/test/state-palette.test.mjs"
+  ],
+  "adicionados": [
+    "LEIA-ME-15.43.txt",
+    "docs/testes-controlador-15.43.json",
+    "docs/testes-paleta-15.43.txt",
+    "docs/manifesto-15.43.json"
+  ],
+  "public_intacto": true,
+  "testes": {
+    "paleta": 14,
+    "regressao": 15,
+    "vestimenta": 5
+  },
+  "browser": "pendente"
+}

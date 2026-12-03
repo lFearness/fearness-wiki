@@ -1,0 +1,24 @@
+{
+  "base": "15.43",
+  "marca": {
+    "titulo": "#FFFFFF",
+    "subtitulo": "#B78BFF"
+  },
+  "alterados": [
+    "index.html",
+    "src/styles/desktop.css",
+    "src/styles/mobile.css",
+    "tools/test/state-palette.test.mjs"
+  ],
+  "adicionados": [
+    "LEIA-ME-15.44.txt",
+    "docs/testes-paleta-15.44.txt",
+    "docs/manifesto-15.44.json"
+  ],
+  "testes": {
+    "aprovados": 35,
+    "falhas": 0
+  },
+  "browser": "pendente",
+  "public_intacto": true
+}

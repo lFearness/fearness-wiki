@@ -1,0 +1,184 @@
+TAP version 13
+# Subtest: somente vestimenta tem abertura independente; transformação recupera painel largo
+ok 1 - somente vestimenta tem abertura independente; transformação recupera painel largo
+  ---
+  duration_ms: 2.43318
+  type: 'test'
+  ...
+# Subtest: expansão de altura sem limite e largura constante em ambos os layouts
+ok 2 - expansão de altura sem limite e largura constante em ambos os layouts
+  ---
+  duration_ms: 2.086839
+  type: 'test'
+  ...
+# Subtest: contrato CSS/JS: detalhes inline fechados não reservam altura; transição usa altura medida
+ok 3 - contrato CSS/JS: detalhes inline fechados não reservam altura; transição usa altura medida
+  ---
+  duration_ms: 0.789061
+  type: 'test'
+  ...
+# Subtest: desktop fecha detalhes por imagem estática e preserva controles internos
+ok 4 - desktop fecha detalhes por imagem estática e preserva controles internos
+  ---
+  duration_ms: 0.42405
+  type: 'test'
+  ...
+# Subtest: tempos de expansão, fechamento e rolagem permanecem sincronizados
+ok 5 - tempos de expansão, fechamento e rolagem permanecem sincronizados
+  ---
+  duration_ms: 1.572382
+  type: 'test'
+  ...
+# Subtest: Rupture é o nome de uso; nome completo reservado à apresentação e à origem
+ok 6 - Rupture é o nome de uso; nome completo reservado à apresentação e à origem
+  ---
+  duration_ms: 29.303129
+  type: 'test'
+  ...
+# Subtest: navegação horizontal mantém a mesma geometria no encaixe dos dois layouts
+ok 7 - navegação horizontal mantém a mesma geometria no encaixe dos dois layouts
+  ---
+  duration_ms: 6.369976
+  type: 'test'
+  ...
+# Subtest: 15.28: seleção antecipada e animação desktop explícita, sem mudar a duração das abas
+ok 8 - 15.28: seleção antecipada e animação desktop explícita, sem mudar a duração das abas
+  ---
+  duration_ms: 0.702691
+  type: 'test'
+  ...
+# Subtest: 15.29: toque em cápsula e renderização facial dimensionada à tela
+ok 9 - 15.29: toque em cápsula e renderização facial dimensionada à tela
+  ---
+  duration_ms: 1.415265
+  type: 'test'
+  ...
+# Subtest: 15.30: dedicated desktop slide uses live panels and two native animations
+ok 10 - 15.30: dedicated desktop slide uses live panels and two native animations
+  ---
+  duration_ms: 3.174239
+  type: 'test'
+  ...
+# Subtest: 15.30: body posters are modular, exclusively shown until matching draw, and mobile keeps renderer temporarily
+ok 11 - 15.30: body posters are modular, exclusively shown until matching draw, and mobile keeps renderer temporarily
+  ---
+  duration_ms: 0.76887
+  type: 'test'
+  ...
+# Subtest: 15.30: optimized facial video preserves the original as a selectable source
+ok 12 - 15.30: optimized facial video preserves the original as a selectable source
+  ---
+  duration_ms: 0.32465
+  type: 'test'
+  ...
+# Subtest: 15.31: desktop uses native first-frame poster and waits for the first body draw before playing
+ok 13 - 15.31: desktop uses native first-frame poster and waits for the first body draw before playing
+  ---
+  duration_ms: 0.537811
+  type: 'test'
+  ...
+# Subtest: 15.35.1: perfis energéticos seguem os oito estados em ambos os layouts
+ok 14 - 15.35.1: perfis energéticos seguem os oito estados em ambos os layouts
+  ---
+  duration_ms: 6.433415
+  type: 'test'
+  ...
+# Subtest: 15.35.4: cadência desktop ampliada, celular preservado e proteção espacial
+ok 15 - 15.35.4: cadência desktop ampliada, celular preservado e proteção espacial
+  ---
+  duration_ms: 0.818154
+  type: 'test'
+  ...
+# Subtest: seis paletas nos oito estados aprovados
+ok 16 - seis paletas nos oito estados aprovados
+  ---
+  duration_ms: 1.638532
+  type: 'test'
+  ...
+# Subtest: desktop: alvo corporal, independentemente da aba
+ok 17 - desktop: alvo corporal, independentemente da aba
+  ---
+  duration_ms: 0.303718
+  type: 'test'
+  ...
+# Subtest: mobile: corpo convencional em Personagem/Poder; corpo Rupture em Transformação
+ok 18 - mobile: corpo convencional em Personagem/Poder; corpo Rupture em Transformação
+  ---
+  duration_ms: 0.234054
+  type: 'test'
+  ...
+# Subtest: 760 ms, interpolação gradual e todos os pares de estados
+ok 19 - 760 ms, interpolação gradual e todos os pares de estados
+  ---
+  duration_ms: 8.214664
+  type: 'test'
+  ...
+# Subtest: redirecionamento e reversão iniciam na cor atual, sem espera
+ok 20 - redirecionamento e reversão iniciam na cor atual, sem espera
+  ---
+  duration_ms: 10.552941
+  type: 'test'
+  ...
+# Subtest: troca de aba sem alteração do alvo não reinicia o relógio; modo reduzido é imediato
+ok 21 - troca de aba sem alteração do alvo não reinicia o relógio; modo reduzido é imediato
+  ---
+  duration_ms: 0.229155
+  type: 'test'
+  ...
+# Subtest: contraste dos títulos sobre os cartões e do texto branco sobre preenchimentos ativos
+ok 22 - contraste dos títulos sobre os cartões e do texto branco sobre preenchimentos ativos
+  ---
+  duration_ms: 0.466113
+  type: 'test'
+  ...
+# Subtest: selos não reiniciam uma transição cromática equivalente
+ok 23 - selos não reiniciam uma transição cromática equivalente
+  ---
+  duration_ms: 0.141854
+  type: 'test'
+  ...
+# Subtest: os dois layouts recebem paleta; região branca e marcador permanecem
+ok 24 - os dois layouts recebem paleta; região branca e marcador permanecem
+  ---
+  duration_ms: 1.139509
+  type: 'test'
+  ...
+# Subtest: 340ms in both directions, starts with coat
+ok 25 - 340ms in both directions, starts with coat
+  ---
+  duration_ms: 0.948601
+  type: 'test'
+  ...
+# Subtest: reversal from current progress at 19 possible instants
+ok 26 - reversal from current progress at 19 possible instants
+  ---
+  duration_ms: 0.459133
+  type: 'test'
+  ...
+# Subtest: rapid toggles coexist with all eight states and clocks
+ok 27 - rapid toggles coexist with all eight states and clocks
+  ---
+  duration_ms: 76.978559
+  type: 'test'
+  ...
+# Subtest: reduced motion and new visible stage snap to selected clothing
+ok 28 - reduced motion and new visible stage snap to selected clothing
+  ---
+  duration_ms: 0.19904
+  type: 'test'
+  ...
+# Subtest: icon-only control in the upper-right white area, shared between layouts and hidden in face zoom
+ok 29 - icon-only control in the upper-right white area, shared between layouts and hidden in face zoom
+  ---
+  duration_ms: 1.200972
+  type: 'test'
+  ...
+1..29
+# tests 29
+# suites 0
+# pass 29
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 152.986535

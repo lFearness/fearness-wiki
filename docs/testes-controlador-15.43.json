@@ -1,0 +1,8 @@
+{
+  "routes": 51,
+  "reversals": 236,
+  "redirects": 1715,
+  "phaseChecks": 2700,
+  "assertions": 10587,
+  "resultado": "aprovado em testes de lógica; sem teste visual WebGL"
+}

@@ -1,0 +1,27 @@
+{
+  "base": "15.41",
+  "duracao_ms": 760,
+  "alterados": [
+    "src/styles/desktop.css",
+    "src/styles/experience.css",
+    "src/systems/BackgroundFx.js"
+  ],
+  "adicionados": [
+    "LEIA-ME-15.42.txt",
+    "docs/testes-controlador-15.42.json",
+    "docs/testes-paleta-15.42.txt",
+    "src/App.jsx",
+    "src/context/VisualStateContext.jsx",
+    "src/layouts/desktop/CyclePanel.jsx",
+    "src/styles/mobile.css",
+    "src/systems/StatePalette.js",
+    "tools/test/state-palette.test.mjs"
+  ],
+  "public_intacto": true,
+  "testes": {
+    "paleta": 9,
+    "regressao": 15,
+    "vestimenta": 5
+  },
+  "browser": "pendente"
+}

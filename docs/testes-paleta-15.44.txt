@@ -1,0 +1,220 @@
+TAP version 13
+# Subtest: somente vestimenta tem abertura independente; transformação recupera painel largo
+ok 1 - somente vestimenta tem abertura independente; transformação recupera painel largo
+  ---
+  duration_ms: 3.023251
+  type: 'test'
+  ...
+# Subtest: expansão de altura sem limite e largura constante em ambos os layouts
+ok 2 - expansão de altura sem limite e largura constante em ambos os layouts
+  ---
+  duration_ms: 3.176042
+  type: 'test'
+  ...
+# Subtest: contrato CSS/JS: detalhes inline fechados não reservam altura; transição usa altura medida
+ok 3 - contrato CSS/JS: detalhes inline fechados não reservam altura; transição usa altura medida
+  ---
+  duration_ms: 0.706396
+  type: 'test'
+  ...
+# Subtest: desktop fecha detalhes por imagem estática e preserva controles internos
+ok 4 - desktop fecha detalhes por imagem estática e preserva controles internos
+  ---
+  duration_ms: 0.310328
+  type: 'test'
+  ...
+# Subtest: tempos de expansão, fechamento e rolagem permanecem sincronizados
+ok 5 - tempos de expansão, fechamento e rolagem permanecem sincronizados
+  ---
+  duration_ms: 2.457278
+  type: 'test'
+  ...
+# Subtest: Rupture é o nome de uso; nome completo reservado à apresentação e à origem
+ok 6 - Rupture é o nome de uso; nome completo reservado à apresentação e à origem
+  ---
+  duration_ms: 18.569636
+  type: 'test'
+  ...
+# Subtest: navegação horizontal mantém a mesma geometria no encaixe dos dois layouts
+ok 7 - navegação horizontal mantém a mesma geometria no encaixe dos dois layouts
+  ---
+  duration_ms: 3.97055
+  type: 'test'
+  ...
+# Subtest: 15.28: seleção antecipada e animação desktop explícita, sem mudar a duração das abas
+ok 8 - 15.28: seleção antecipada e animação desktop explícita, sem mudar a duração das abas
+  ---
+  duration_ms: 0.967449
+  type: 'test'
+  ...
+# Subtest: 15.29: toque em cápsula e renderização facial dimensionada à tela
+ok 9 - 15.29: toque em cápsula e renderização facial dimensionada à tela
+  ---
+  duration_ms: 2.024044
+  type: 'test'
+  ...
+# Subtest: 15.30: dedicated desktop slide uses live panels and two native animations
+ok 10 - 15.30: dedicated desktop slide uses live panels and two native animations
+  ---
+  duration_ms: 3.101469
+  type: 'test'
+  ...
+# Subtest: 15.30: body posters are modular, exclusively shown until matching draw, and mobile keeps renderer temporarily
+ok 11 - 15.30: body posters are modular, exclusively shown until matching draw, and mobile keeps renderer temporarily
+  ---
+  duration_ms: 0.48362
+  type: 'test'
+  ...
+# Subtest: 15.30: optimized facial video preserves the original as a selectable source
+ok 12 - 15.30: optimized facial video preserves the original as a selectable source
+  ---
+  duration_ms: 0.56392
+  type: 'test'
+  ...
+# Subtest: 15.31: desktop uses native first-frame poster and waits for the first body draw before playing
+ok 13 - 15.31: desktop uses native first-frame poster and waits for the first body draw before playing
+  ---
+  duration_ms: 0.614036
+  type: 'test'
+  ...
+# Subtest: 15.35.1: perfis energéticos seguem os oito estados em ambos os layouts
+ok 14 - 15.35.1: perfis energéticos seguem os oito estados em ambos os layouts
+  ---
+  duration_ms: 14.631584
+  type: 'test'
+  ...
+# Subtest: 15.35.4: cadência desktop ampliada, celular preservado e proteção espacial
+ok 15 - 15.35.4: cadência desktop ampliada, celular preservado e proteção espacial
+  ---
+  duration_ms: 0.756411
+  type: 'test'
+  ...
+# Subtest: seis paletas nos oito estados aprovados
+ok 16 - seis paletas nos oito estados aprovados
+  ---
+  duration_ms: 2.11438
+  type: 'test'
+  ...
+# Subtest: desktop: alvo corporal, independentemente da aba
+ok 17 - desktop: alvo corporal, independentemente da aba
+  ---
+  duration_ms: 0.395277
+  type: 'test'
+  ...
+# Subtest: mobile: corpo convencional em Personagem/Poder; corpo Rupture em Transformação
+ok 18 - mobile: corpo convencional em Personagem/Poder; corpo Rupture em Transformação
+  ---
+  duration_ms: 0.370479
+  type: 'test'
+  ...
+# Subtest: 760 ms, interpolação gradual e todos os pares de estados
+ok 19 - 760 ms, interpolação gradual e todos os pares de estados
+  ---
+  duration_ms: 12.208569
+  type: 'test'
+  ...
+# Subtest: redirecionamento e reversão iniciam na cor atual, sem espera
+ok 20 - redirecionamento e reversão iniciam na cor atual, sem espera
+  ---
+  duration_ms: 13.151302
+  type: 'test'
+  ...
+# Subtest: troca de aba sem alteração do alvo não reinicia o relógio; modo reduzido é imediato
+ok 21 - troca de aba sem alteração do alvo não reinicia o relógio; modo reduzido é imediato
+  ---
+  duration_ms: 0.280132
+  type: 'test'
+  ...
+# Subtest: contraste dos títulos sobre os cartões e do texto branco sobre preenchimentos ativos
+ok 22 - contraste dos títulos sobre os cartões e do texto branco sobre preenchimentos ativos
+  ---
+  duration_ms: 0.621397
+  type: 'test'
+  ...
+# Subtest: selos não reiniciam uma transição cromática equivalente
+ok 23 - selos não reiniciam uma transição cromática equivalente
+  ---
+  duration_ms: 0.237698
+  type: 'test'
+  ...
+# Subtest: os dois layouts recebem paleta; região branca e marcador permanecem
+ok 24 - os dois layouts recebem paleta; região branca e marcador permanecem
+  ---
+  duration_ms: 1.349496
+  type: 'test'
+  ...
+# Subtest: Normal, Normal sem selo e Rupture Normal: somente títulos neutros
+ok 25 - Normal, Normal sem selo e Rupture Normal: somente títulos neutros
+  ---
+  duration_ms: 0.783513
+  type: 'test'
+  ...
+# Subtest: títulos interpolam no mesmo relógio de 760 ms e revertem sem salto
+ok 26 - títulos interpolam no mesmo relógio de 760 ms e revertem sem salto
+  ---
+  duration_ms: 6.146143
+  type: 'test'
+  ...
+# Subtest: mobile: todos os estados dos dois corpos, selos e abas são independentes
+ok 27 - mobile: todos os estados dos dois corpos, selos e abas são independentes
+  ---
+  duration_ms: 0.441636
+  type: 'test'
+  ...
+# Subtest: mobile: alterar corpo oculto ou trocar Personagem/Poder não reinicia a paleta
+ok 28 - mobile: alterar corpo oculto ou trocar Personagem/Poder não reinicia a paleta
+  ---
+  duration_ms: 0.259581
+  type: 'test'
+  ...
+# Subtest: CSS limita branco aos títulos dos blocos, não aos cabeçalhos nem números romanos
+ok 29 - CSS limita branco aos títulos dos blocos, não aos cabeçalhos nem números romanos
+  ---
+  duration_ms: 0.798394
+  type: 'test'
+  ...
+# Subtest: FEARNESS branco e subtítulo original fixos em ambos os layouts e startup
+ok 30 - FEARNESS branco e subtítulo original fixos em ambos os layouts e startup
+  ---
+  duration_ms: 0.725946
+  type: 'test'
+  ...
+# Subtest: 340ms in both directions, starts with coat
+ok 31 - 340ms in both directions, starts with coat
+  ---
+  duration_ms: 1.038567
+  type: 'test'
+  ...
+# Subtest: reversal from current progress at 19 possible instants
+ok 32 - reversal from current progress at 19 possible instants
+  ---
+  duration_ms: 0.428046
+  type: 'test'
+  ...
+# Subtest: rapid toggles coexist with all eight states and clocks
+ok 33 - rapid toggles coexist with all eight states and clocks
+  ---
+  duration_ms: 70.090668
+  type: 'test'
+  ...
+# Subtest: reduced motion and new visible stage snap to selected clothing
+ok 34 - reduced motion and new visible stage snap to selected clothing
+  ---
+  duration_ms: 0.157258
+  type: 'test'
+  ...
+# Subtest: icon-only control in the upper-right white area, shared between layouts and hidden in face zoom
+ok 35 - icon-only control in the upper-right white area, shared between layouts and hidden in face zoom
+  ---
+  duration_ms: 0.975862
+  type: 'test'
+  ...
+1..35
+# tests 35
+# suites 0
+# pass 35
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 143.114604
