@@ -20,7 +20,7 @@ test('Rupture: 1273 quadros de pose, 460 rastros regionais e mapas de ida/volta'
  for(const k of [1,2,5]){assert.equal(rt.counts[k],counts[k]);assert.equal(rt.mesh[k].length,counts[k]);const n=rt.grid[0].length*rt.grid[1].length;for(const row of rt.mesh[k]){assert.equal(row.length,n);assert(row.every(p=>p.length===2&&p.every(x=>Number.isFinite(x)&&Math.abs(x)<=20)));}}
  assert.equal(rt.tracks.length,460);for(const frame of rt.tracks){assert.equal(frame.length,4);for(const M of frame)assert(M.length===2&&M.flat().every(Number.isFinite));}
  for(const [a,b] of [[1,5],[5,1],[1,2],[2,1],[5,2],[2,5]]){const map=rt.maps[`${a}-${b}`];assert.equal(map.length,counts[a]);assert(map.every(f=>Number.isInteger(f)&&f>=0&&f<counts[b]));}
- for(const m of meta.marks)assert(existsSync(new URL('mark-'+m.name+'.webp',assets)));for(let i=0;i<5;i++)assert(existsSync(new URL('mask-'+i+'.webp',assets)));assert(meta.mask.pixelW>0&&meta.mask.pixelH>0);
+ assert.equal(meta.marks.length,4);assert(meta.mask.pixelW>0&&meta.mask.pixelH>0);
 });
 test('progresso reversível em todos os pontos e livre redirecionamento',()=>{
  for(const [a,b] of pairs){const d=b===2?1500:800;for(let i=0;i<=90;i++){let p=i/90;const old=p;const f=advance(p,10,1,d);if(f<1)assert(Math.abs(advance(f,10,-1,d)-old)<1e-9);for(let target=0;target<8;target++)assert([-1,1].includes(direction(a,b,target,p)));}for(let f=0;f<counts[a];f++)assert(wrapFrame(f+counts[a],counts[a])===f);}

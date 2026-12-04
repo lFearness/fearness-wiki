@@ -1,3 +1,4 @@
+import {retiredMedia} from '../retired-media.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
@@ -21,5 +22,5 @@ test('campo composto inclui a máscara nos 460 quadros e confere com a versão r
  const fetch=globalThis.fetch;try{globalThis.fetch=async()=>new Response(raw);assert.equal((await loadSilhouette('5-rupture')).length,v.length);}finally{globalThis.fetch=fetch;}
 });
 test('mídias aprovadas e campos da terceira rodada correspondem aos hashes acumulados',()=>{
- const files=read('docs/rodada3-fase2-integridade.json');for(const [n,m] of Object.entries(files)){const raw=readFileSync(new URL(n,root));assert.equal(raw.length,m.bytes,n);assert.equal(createHash('sha256').update(raw).digest('hex'),m.sha256,n);}
+ const files=read('docs/rodada3-fase2-integridade.json');for(const [n,m] of Object.entries(files)){if(retiredMedia(n))continue;const raw=readFileSync(new URL(n,root));assert.equal(raw.length,m.bytes,n);assert.equal(createHash('sha256').update(raw).digest('hex'),m.sha256,n);}
 });

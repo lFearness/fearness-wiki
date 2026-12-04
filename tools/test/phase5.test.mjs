@@ -4,13 +4,15 @@ import { mkdtempSync,writeFileSync,rmSync,readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { assetRevision } from '../asset-revision.mjs';
+import {retiredMedia} from '../retired-media.mjs';
+import {existsSync} from 'node:fs';
 import { priorityList } from '../../src/systems/PreloadQueue.js';
 import desktop from '../../src/systems/data/media.desktop.js';
 import mobile from '../../src/systems/data/media.mobile.js';
 import { protectHtml,splitTerms } from '../../src/content/protectedTerms.js';
 for(const [name,media] of [['desktop',desktop],['mobile',mobile]])test('prioridades '+name,()=>{
- const loops=media.bodyVideos.filter(u=>!/-normal-sobrecarga|-sobrecarga-normal/.test(u));
- for(let i=0;i<media.mediaGroups.length;i++){const list=priorityList(media,i);assert.deepEqual(list.slice(0,loops.length),loops);assert.equal(new Set(list).size,list.length);assert(list.includes('assets/img/ciclo-fearness.webp'));assert(list.includes('assets/img/selo-rupture.webp?v=tone1'));assert(list.includes('assets/video/olhos-normal-sobrecarga.mp4?v=seek3'))}
+ const posters=media.mainBodies.map(b=>b.poster);assert.equal(media.bodyVideos.length,0);
+ for(let i=0;i<media.mediaGroups.length;i++){const list=priorityList(media,i);assert.deepEqual(list.slice(0,posters.length),posters);assert.equal(new Set(list).size,list.length);for(const u of list){assert(!retiredMedia(u),u);assert(existsSync(new URL('../../public/'+u.split('?')[0],import.meta.url)),u);}assert(list.includes('assets/img/ciclo-fearness.webp'));assert(list.includes('assets/img/selo-rupture.webp?v=tone1'));assert(list.includes('assets/video/olhos-normal-sobrecarga.mp4?v=seek3'))}
 });
 test('revisão depende dos bytes e do worker',()=>{const d=mkdtempSync(join(tmpdir(),'fearness-'));try{writeFileSync(join(d,'a.mp4'),'one');const a=assetRevision(d,'worker');assert.equal(a,assetRevision(d,'worker'));writeFileSync(join(d,'a.mp4'),'two');assert.notEqual(a,assetRevision(d,'worker'));assert.notEqual(assetRevision(d,'worker'),assetRevision(d,'worker2'))}finally{rmSync(d,{recursive:true,force:true})}});
 test('proteção sem alterar atributos ou texto',()=>{assert.deepEqual(splitTerms('A Forsaken Rupture de Fearness'),['A ','Forsaken Rupture',' de ','Fearness','']);const h=protectHtml('<b title="Fearness">Fearness</b>');assert.equal(h,'<b title="Fearness"><span translate="no" class="notranslate">Fearness</span></b>')});
