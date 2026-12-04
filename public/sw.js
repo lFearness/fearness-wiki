@@ -1,7 +1,7 @@
 /* Fearness — cache de mídia. O Vite injeta a revisão dos arquivos no build. Revisão interna Rupture: invalida os caches anteriores. */
 'use strict';
 const REVISION='__FEARNESS_ASSET_REVISION__';
-const CACHE='fearness-media-individual-v5';
+const CACHE='fearness-media-individual-v6';
 const MANIFEST=/*__ASSET_MANIFEST__*/{};
 const MAX_BYTES=128*1024*1024;
 const MAX_AGE=12*60*60*1000;
