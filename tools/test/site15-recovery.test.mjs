@@ -32,6 +32,6 @@ test('splash desktop independe do quadro WebGL; visita rápida não exibe e lent
  }
 });
 test('recuperação dos quadros e abertura de todos os grupos estão conectadas aos controladores',()=>{
- const b=read('public/modular-v15/corpo/modular-fase10.mjs'),f=read('public/modular-v15/rosto/renderizador-integrado.mjs'),q=read('src/systems/QuadrantGroup.js');
+ const b=read('public/modular-v15/corpo/modular-fase15.47.mjs'),f=read('public/modular-v15/rosto/renderizador-integrado.mjs'),q=read('src/systems/QuadrantGroup.js');
  assert.match(b,/performance\.now\(\)-lastVideoCallback>100/);assert.match(b,/lastVideoProgress>8000/);assert.match(f,/performance\.now\(\)-decodedAt<100/);assert.match(q,/detail:rec\?\.b===b\?rec\.panel:b\.querySelector/);assert.match(q,/record:scrollRecords\.get\(b\)/);
 });
