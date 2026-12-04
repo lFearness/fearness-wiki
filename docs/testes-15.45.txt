@@ -1,0 +1,11 @@
+Dados V9: 31.808.816 bytes restaurados; SHA256 igual à fonte: 8a512fb762d3587091002bb7d10aaf8ae6058a0a9fbe3a508e284a7e1e16f953.
+Vídeo: ffprobe 720x1280, 60/1, 1196 quadros; fonte 1440x2560, 60/1, 1196 quadros.
+Controlador: 51 rotas, 236 reversões, 1715 redirecionamentos, 2700 verificações de fase, 10587 assertivas; 5 testes de vestimenta aprovados.
+Olhos: alteração da primeira edição 15.45 revertida; trecho GLSL conferido por comparação direta com a fase 15.44.
+Browser: ERR_BLOCKED_BY_ADMINISTRATOR. Regressão completa do site indisponível (dependências React e renderizador facial ausentes no pacote incremental).
+
+Testes da edição inicial e vestimenta: 11/11 aprovados (node --test).
+
+Revisao: 11/11 testes de inicializacao e vestimenta aprovados; comparacao do trecho de olhos com 15.44 aprovada.
+
+Revisão 2: CSS mobile idêntico ao 15.44; classe z restaurada; 11/11 testes de inicialização e vestimenta aprovados. Sobreposição durante zoom por rolagem pendente; nenhum teste visual em navegador realizado nesta revisão.

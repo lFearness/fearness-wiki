@@ -1,0 +1,40 @@
+{
+  "base": "15.44",
+  "alterados": [
+    "public/modular-v15/corpo/index.html",
+    "public/modular-v15/corpo/modular-fase10.mjs",
+    "src/components/ModularStage.jsx",
+    "src/styles/experience.css",
+    "tools/test/vestimenta-controle.test.mjs"
+  ],
+  "adicionados": [
+    "LEIA-ME-15.45.txt",
+    "docs/manifesto-15.45.json",
+    "docs/testes-15.45.txt",
+    "public/modular-v15/corpo/dados/vestimenta-v9-movimento-delta-15.45.rgba.gz",
+    "public/modular-v15/corpo/midia/normal-mobile-15.45.mp4",
+    "public/modular-v15/corpo/modular-fase15.45.mjs",
+    "public/modular-v15/corpo/site-15.45.html",
+    "public/modular-v15/corpo/wardrobe-data-15.45.mjs",
+    "tools/test/startup-15.45.test.mjs"
+  ],
+  "substituido_por_delta": [
+    "public/modular-v15/corpo/dados/vestimenta-v9-movimento.rgba.gz"
+  ],
+  "validacao": "controle, hash dos dados, ffprobe; função de olhos original restaurada e comparada; browser e build pendentes",
+  "fonte_mobile": {
+    "bytes": 4538068,
+    "frames": 1196,
+    "fps": 60,
+    "resolucao": [
+      720,
+      1280
+    ]
+  },
+  "docs_anteriores_preservados": true,
+  "revisao": "Revisão 2: retiradas as alterações de olhos e legenda da edição inicial 15.45; preservadas inicialização e vestimenta.",
+  "restaurados_para_15.44": [
+    "src/styles/mobile.css",
+    "classe de zoom por rolagem de ModularStage.jsx"
+  ]
+}
