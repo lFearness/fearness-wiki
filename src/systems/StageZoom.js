@@ -1,4 +1,4 @@
-import {stageZoom} from '../content/stage.js';
+import {stageZoom} from '../content/stage-legacy.js';
 import {playbackHealth} from './playbackHealth.js';
 import {clearVideo} from './MediaLoader.js';
 import {yieldWarm} from './PreloadQueue.js';
