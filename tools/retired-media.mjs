@@ -1,0 +1,2 @@
+// Mídias removidas na 15.47.4, conforme a exclusão acordada.
+export const retiredMedia = value => /^(?:public\/)?(?:assets\/video\/(?:leve\/)?(?:corpo-|rupture-|zoom-rosto-)[^\/?#]+\.mp4|assets\/img\/(?:poster-corpo-|rosto-|zoom-rosto-)[^\/?#]+\.webp|assets\/elements\/(?:flames-(?:normal|rupture)\.png|mark-(?:chest|left|neck|right)\.webp|mask-[0-4]\.webp)|modular-v15\/corpo\/elementos\/iris-reserva\.png)(?:[?#].*)?$/.test(value);
