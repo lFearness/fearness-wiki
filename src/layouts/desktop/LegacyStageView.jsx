@@ -1,4 +1,3 @@
-import FaceZoomHint from '../../components/FaceZoomHint.jsx';
 import {motionAllowed,SETTINGS_EVENT} from '../../systems/preferences.js';
 import {warmAllowed,fullWarmAllowed} from '../../systems/PreloadQueue.js';
 import ProtectedText from '../../components/ProtectedText.jsx';
@@ -9,7 +8,7 @@ import { StageController } from '../../systems/StageController.js';
 import { createStageSurface } from '../../systems/StageSurface.js';
 import { createStageHqRenderer } from '../../systems/StageHqRenderer.js';
 import { useVisualState } from '../../context/VisualStateContext.jsx';
-import { stageCaptions,bodyUrls,bodyPosters } from '../../content/stage.js';
+import { stageCaptions,bodyUrls,bodyPosters } from '../../content/stage-legacy.js';
 import { deriveFxMode } from '../../systems/visualState.js';
 
 // Os vídeos são criados uma única vez e nunca remontados: o React só descreve a estrutura;
@@ -63,7 +62,7 @@ function StageViewImpl({ controllerRef }) {
           ))}
           <button type="button" className="face-hotspot" ref={badgeRef} aria-label="Ampliar rosto" aria-expanded="false" />
         </div>
-        <figcaption id="stcap"><span className="stage-caption-name" aria-live="polite"><ProtectedText>{stageCaptions[presented]}</ProtectedText></span><FaceZoomHint/></figcaption>
+        <figcaption id="stcap" aria-live="polite"><ProtectedText>{stageCaptions[presented]}</ProtectedText></figcaption>
       </figure>
     </aside>
   );

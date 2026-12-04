@@ -22,7 +22,6 @@ import { useEffect } from 'react';
 
 function Desktop() {
   const [state, dispatch] = useVisualState();
-  const controllerRef = useRef(null);
   const navRef = useRef(null), appRef = useRef(null), slide = useRef(null);
   const p0 = useRef(null), p1 = useRef(null), p2 = useRef(null);
   const panelRefs = useMemo(() => [p0, p1, p2], []);
@@ -47,7 +46,7 @@ function Desktop() {
     <>
       <div id="bg" />
       <div id="app" ref={appRef}>
-        <ExperienceBoundary><StageView controllerRef={controllerRef} /></ExperienceBoundary>
+        <ExperienceBoundary><StageView /></ExperienceBoundary>
         <div id="content">
           <h1 translate="no"><span data-startup-title>FEARNESS</span></h1><p className="sub"><span data-startup-subtitle>O Fragmento Funesto</span></p>
           <nav id="nav" ref={navRef} aria-label="Seções de Fearness" role="tablist" onKeyDown={onKeyDown}>
