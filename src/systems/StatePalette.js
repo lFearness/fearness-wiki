@@ -5,13 +5,13 @@ import {motionAllowed,SETTINGS_EVENT} from './preferences.js';
 export const PALETTE_MS=760;
 export const STAGE_PALETTES=Object.freeze([
  ['#08080A','#141416','#C9B1EF'], // Normal
- ['#12091F','#2C1645','#B66AFF'], // Sobrecarga
+ ['#0C0615','#2C1645','#B66AFF'], // Sobrecarga
  ['#050505','#101013','#9880B8'], // Rupture
- ['#0C0812','#1D122D','#B47BFA'], // Reserva
+ ['#08050D','#1D122D','#B47BFA'], // Reserva
  ['#08080A','#141416','#C9B1EF'], // Normal sem selo
- ['#0C0812','#1D122D','#B47BFA'], // Reserva sem selo
- ['#09060E','#190D27','#9B65CF'], // Rupture Reserva
- ['#100719','#241039','#A15BEF'], // Rupture Sobrecarga
+ ['#08050D','#1D122D','#B47BFA'], // Reserva sem selo
+ ['#060409','#190D27','#9B65CF'], // Rupture Reserva
+ ['#0A0411','#241039','#A15BEF'], // Rupture Sobrecarga
 ].map(Object.freeze));
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
