@@ -5,14 +5,16 @@ import {motionAllowed,SETTINGS_EVENT} from './preferences.js';
 export const PALETTE_MS=760;
 export const STAGE_PALETTES=Object.freeze([
  ['#08080A','#141416','#C9B1EF'], // Normal
- ['#0C0615','#2C1645','#B66AFF'], // Sobrecarga
+ ['#0C0615','#1D0E2E','#B66AFF'], // Sobrecarga
  ['#050505','#101013','#9880B8'], // Rupture
- ['#08050D','#1D122D','#B47BFA'], // Reserva
+ ['#08050D','#130B1E','#B47BFA'], // Reserva
  ['#08080A','#141416','#C9B1EF'], // Normal sem selo
- ['#08050D','#1D122D','#B47BFA'], // Reserva sem selo
- ['#060409','#190D27','#9B65CF'], // Rupture Reserva
- ['#0A0411','#241039','#A15BEF'], // Rupture Sobrecarga
+ ['#08050D','#130B1E','#B47BFA'], // Reserva sem selo
+ ['#060409','#11091B','#9B65CF'], // Rupture Reserva
+ ['#0A0411','#180B26','#A15BEF'], // Rupture Sobrecarga
 ].map(Object.freeze));
+// Mantém a referência de contraste original para não alterar a cor dos títulos.
+const TEXT_CONTRAST_PANELS=Object.freeze(['#141416','#2C1645','#101013','#1D122D','#141416','#1D122D','#190D27','#241039']);
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const BLACK=[0,0,0],WHITE=[255,255,255];
@@ -22,7 +24,7 @@ export function resolvePaletteStage(state,layout){
  if(layout==='mobile'){const {character,rupture}=deriveMobileTargets(state);return state.activeTab===2?rupture:character;}
  return deriveStageTarget(state);
 }
-export function paletteForStage(stage){const [bg,panel,accent]=(STAGE_PALETTES[stage]||STAGE_PALETTES[0]).map(rgb);return {bg,panel,accent,neutralBlocks:[[0,2,4].includes(stage)?1:0]};}
+export function paletteForStage(stage){const [bg,panel,accent]=(STAGE_PALETTES[stage]||STAGE_PALETTES[0]).map(rgb);return {bg,panel,accent,textContrastPanel:rgb(TEXT_CONTRAST_PANELS[stage]||TEXT_CONTRAST_PANELS[0]),neutralBlocks:[[0,2,4].includes(stage)?1:0]};}
 export function interpolatePalette(a,b,t){const q=clamp(t),e=q*q*(3-2*q);return Object.fromEntries(Object.keys(a).map(k=>[k,blend(a[k],b[k],e)]));}
 export function createPaletteTween(initial=0){
  let target=initial,from=paletteForStage(initial),to=from,start=0,moving=false;
@@ -39,7 +41,7 @@ export const paletteFxColors=()=>({halo:channels(blend(current.accent,BLACK,.25)
 export function paletteTokens(p){
  // Keep the exact approved accent for strokes and effects; lift text slightly only when contrast requires it.
  const luminance=c=>c.map(x=>{x=x/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);
- const base=luminance(p.panel);let text=p.accent;for(let i=1;(luminance(text)+.05)/(base+.05)<4.65&&i<=20;i++)text=blend(p.accent,WHITE,i*.025);
+ const base=luminance(p.textContrastPanel||p.panel);let text=p.accent;for(let i=1;(luminance(text)+.05)/(base+.05)<4.65&&i<=20;i++)text=blend(p.accent,WHITE,i*.025);
  const neutral=p.neutralBlocks[0];
  const blockTitle=blend(text,[218,218,221],neutral),romanTitle=blend(text,WHITE,neutral);
  return {bg:p.bg,panel:p.panel,accent:p.accent,text,blockTitle,romanTitle,border:blend(p.panel,p.accent,.15),borderStrong:blend(p.panel,p.accent,.29),fill:blend(p.accent,BLACK,.59),halo:blend(p.accent,BLACK,.34),light:blend(p.accent,WHITE,.20)};
