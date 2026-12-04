@@ -40,14 +40,6 @@ html #fx[data-fx-profile="3"]{opacity:.46!important}
 html #fx[data-fx-profile="4"]{opacity:.56!important}
 html #fx[data-fx-profile="5"]{opacity:.62!important}
 
-/* 15.41 — ícone no espaço branco superior direito; área de toque de 44px. */
-.modular-frame > .stage-coat-toggle{position:absolute;top:4px;right:4px;z-index:10;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;margin:0;border:0;border-radius:9px;background:transparent;color:rgb(var(--theme-fill-rgb));cursor:pointer;box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:none;}
-.stage-coat-toggle > svg{display:block;width:32px;height:32px;padding:5px;box-sizing:border-box;border:1px solid rgba(var(--theme-accent-rgb),.48);border-radius:8px;background:#fff;pointer-events:none;}
-.stage-coat-toggle[aria-pressed=true] > svg{color:rgb(var(--theme-fill-rgb));border-color:var(--pu);background:rgba(var(--theme-accent-rgb),.12);}
-@media(hover:hover){.stage-coat-toggle:not(:disabled):hover > svg{color:rgb(var(--theme-fill-rgb));border-color:var(--pu);background:rgba(var(--theme-accent-rgb),.12);}}
-.stage-coat-toggle:focus-visible{outline:2px solid var(--pu);outline-offset:-3px;}
-.stage-coat-toggle:disabled{opacity:.45;cursor:default;}
-
 /* 15.42 — valores iniciais disponíveis antes do React; as variáveis são interpoladas por um único relógio. */
 :root{--theme-bg-rgb:8,8,10;--theme-panel-rgb:20,20,22;--theme-accent-rgb:201,177,239;--theme-text-rgb:201,177,239;--theme-blockTitle-rgb:218,218,221;--theme-romanTitle-rgb:255,255,255;--theme-border-rgb:47,44,55;--theme-borderStrong-rgb:72,66,85;--theme-fill-rgb:82,73,98;--theme-halo-rgb:133,117,158;--theme-light-rgb:212,193,242}
 html[data-palette-moving]{--palette-local-transition:0ms}
