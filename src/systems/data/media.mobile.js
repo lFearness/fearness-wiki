@@ -1,12 +1,5 @@
 export default {
- "bodyVideos": [
-  "assets/video/corpo-frente.mp4",
-  "assets/video/corpo-sobrecarga.mp4",
-  "assets/video/corpo-rupture.mp4",
-  "assets/video/corpo-reserva.mp4",
-  "assets/video/corpo-rupture-estado-reserva.mp4",
-  "assets/video/corpo-rupture-estado-sobrecarga.mp4"
- ],
+ "bodyVideos": [],
  "imageSizes": {
   "assets/img/acessorio-obsidiana.webp": [
    435,
@@ -76,30 +69,6 @@ export default {
    1124,
    840
   ],
-  "assets/img/poster-corpo-frente.webp?v=visual3": [
-   1620,
-   2880
-  ],
-  "assets/img/poster-corpo-rupture.webp?v=rupture5": [
-   1440,
-   2560
-  ],
-  "assets/img/poster-corpo-sobrecarga.webp?v=visual3": [
-   1620,
-   2880
-  ],
-  "assets/img/rosto-frente.webp?v=visual3": [
-   1536,
-   1536
-  ],
-  "assets/img/rosto-rupture.webp?v=visual3": [
-   1536,
-   1536
-  ],
-  "assets/img/rosto-sobrecarga.webp?v=visual3": [
-   1536,
-   1536
-  ],
   "assets/img/roupa-base.webp": [
    936,
    1536
@@ -119,51 +88,10 @@ export default {
   "assets/img/selos-antebraco.webp?v=seal4": [
    1200,
    1311
-  ],
-  "assets/img/zoom-rosto-frente.webp?v=visual3": [
-   1536,
-   1536
-  ],
-  "assets/img/zoom-rosto-rupture.webp?v=visual3": [
-   1536,
-   1536
-  ],
-  "assets/img/poster-corpo-frente.webp": [
-   1152,
-   2048
-  ],
-  "assets/img/poster-corpo-sobrecarga.webp": [
-   1152,
-   2048
-  ],
-  "assets/img/poster-corpo-rupture.webp": [
-   1440,
-   2560
-  ],
-  "assets/img/poster-corpo-reserva.webp": [
-   1152,
-   2048
-  ],
-  "assets/img/poster-corpo-normal-sem-selos.webp": [
-   1152,
-   2048
-  ],
-  "assets/img/poster-corpo-reserva-sem-selos.webp": [
-   1152,
-   2048
-  ],
-  "assets/img/poster-corpo-rupture-estado-reserva.webp": [
-   1440,
-   2560
-  ],
-  "assets/img/poster-corpo-rupture-estado-sobrecarga.webp": [
-   1440,
-   2560
   ]
  },
  "mediaGroups": [
   [
-   "assets/img/rosto-frente.webp?v=visual3",
    "assets/img/lado.webp",
    "assets/img/costas.webp",
    "assets/img/roupa-base.webp",
@@ -171,8 +99,7 @@ export default {
    "assets/img/acessorio-obsidiana.webp",
    "assets/img/selos-antebraco.webp?v=seal4",
    "assets/img/cinto.webp",
-   "assets/img/botas.webp",
-   "assets/img/zoom-rosto-frente.webp?v=visual3"
+   "assets/img/botas.webp"
   ],
   [
    "assets/img/olhos-normal.webp?v=tone1",
@@ -193,7 +120,6 @@ export default {
    "assets/video/selo-sem-selo-inverso.mp4?v=seek3",
    "assets/video/selo-rupture.mp4?v=seek3",
    "assets/video/selo-rupture-inverso.mp4?v=seek3",
-   "assets/img/rosto-sobrecarga.webp?v=visual3",
    "assets/img/mascara-normal.webp?v=tone1",
    "assets/img/mascara-reserva.webp?v=tone1",
    "assets/img/mascara-sobrecarga.webp?v=tone1",
@@ -201,48 +127,39 @@ export default {
    "assets/video/mascara-reserva-normal.mp4?v=seek1",
    "assets/video/mascara-reserva-sobrecarga.mp4?v=seek1",
    "assets/video/mascara-sobrecarga-reserva.mp4?v=seek1",
-   "assets/img/rosto-rupture.webp?v=visual3",
    "assets/img/mascara-ossea.webp",
    "assets/img/marcas-negras.webp",
-   "assets/img/manifestacao-sombria.webp",
-   "assets/img/zoom-rosto-rupture.webp?v=visual3"
+   "assets/img/manifestacao-sombria.webp"
   ]
  ],
  "mainBodies": [
   {
    "tab": 0,
-   "poster": "assets/img/poster-corpo-frente.webp",
-   "video": "assets/video/corpo-frente.mp4"
+   "poster": "modular-v15/corpo/posters/normal.webp"
   },
   {
    "tab": 0,
-   "poster": "assets/img/poster-corpo-sobrecarga.webp",
-   "video": "assets/video/corpo-sobrecarga.mp4"
+   "poster": "modular-v15/corpo/posters/sobrecarga.webp"
   },
   {
    "tab": 2,
-   "poster": "assets/img/poster-corpo-rupture.webp",
-   "video": "assets/video/corpo-rupture.mp4"
+   "poster": "modular-v15/corpo/posters/rupture.webp"
   },
   {
    "tab": 0,
-   "poster": "assets/img/poster-corpo-reserva.webp",
-   "video": "assets/video/corpo-reserva.mp4"
+   "poster": "modular-v15/corpo/posters/reserva.webp"
   },
   {
    "tab": 2,
-   "poster": "assets/img/poster-corpo-rupture-estado-reserva.webp",
-   "video": "assets/video/corpo-rupture-estado-reserva.mp4"
+   "poster": "modular-v15/corpo/posters/rupture-reserva.webp"
   },
   {
    "tab": 2,
-   "poster": "assets/img/poster-corpo-rupture-estado-sobrecarga.webp",
-   "video": "assets/video/corpo-rupture-estado-sobrecarga.mp4"
+   "poster": "modular-v15/corpo/posters/rupture-sobrecarga.webp"
   }
  ],
  "exposedMedia": [
   [
-   "assets/img/rosto-frente.webp?v=visual3",
    "assets/img/lado.webp",
    "assets/img/costas.webp"
   ],
@@ -251,9 +168,7 @@ export default {
    "assets/img/olhos-normal.webp?v=tone1"
   ],
   [
-   "assets/img/rosto-sobrecarga.webp?v=visual3",
    "assets/img/selo.webp?v=tone1",
-   "assets/img/rosto-rupture.webp?v=visual3",
    "assets/img/mascara-normal.webp?v=tone1"
   ]
  ],
@@ -282,12 +197,5 @@ export default {
    "assets/video/mascara-reserva-normal.mp4?v=seek1"
   ]
  ],
- "bodyIndices": [
-  0,
-  1,
-  2,
-  3,
-  6,
-  7
- ]
+ "bodyIndices": []
 };
