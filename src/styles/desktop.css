@@ -814,3 +814,7 @@ html[data-layout] section>h2{text-shadow:0 0 12px rgba(var(--theme-accent-rgb),.
 /* Preenchimentos ativos usam versão profunda do destaque para manter texto branco legível. */
 html[data-layout] nav button.on,html[data-layout] #nav[data-slide-selection]>button.nav-slide-target,html[data-layout] .nd.on,html[data-layout] .tgf.on,html[data-layout] .abtn:hover,html[data-layout] .ctl button:not(:disabled):hover,html[data-layout] #snd.on,html[data-layout] .sg .th,html[data-layout] .sw2.on{background:rgb(var(--theme-fill-rgb));border-color:var(--pu)}
 html[data-layout] #nav[data-slide-selection]>button.on:not(.nav-slide-target){background:transparent;border-color:rgb(var(--theme-border-rgb))}
+
+/* 15.50: inline height is controlled by JS; never combine it with a collapsed grid track. */
+.visual-quadrants > .q > .d, .visual-quadrants > .q.open > .d {display:block;grid-template-rows:none;}
+.visual-detail-clip,.quadrant-inline-clip{display:flow-root;}

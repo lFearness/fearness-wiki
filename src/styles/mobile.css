@@ -743,3 +743,7 @@ html[data-layout=mobile] .rupture-body figure.z:has(> .fr){
 html[data-layout=mobile][data-motion=off] figure.z:has(> .modular-frame),
 html[data-layout=mobile][data-motion=off] figure#bigf.z,
 html[data-layout=mobile][data-motion=off] .rupture-body figure.z:has(> .fr){margin-block-end:0}
+
+/* 15.50: inline height is controlled by JS; never combine it with a collapsed grid track. */
+.visual-quadrants > .q > .d, .visual-quadrants > .q.open > .d {display:block;grid-template-rows:none;}
+.visual-detail-clip,.quadrant-inline-clip{display:flow-root;}
