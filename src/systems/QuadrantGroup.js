@@ -20,54 +20,86 @@ export const configureQuadrants = e => { env = { ...env, ...e }; };
 const pillarClips = [["anulacao", "Animação ilustrativa. A anulação pode ocorrer em qualquer região do corpo, mediante contato direto e ação consciente."], ["absorcao", "Animação ilustrativa do fluxo energético interno decorrente da absorção."], ["conversao", "Animação ilustrativa da distribuição interna de energia para o aprimoramento físico."], ["dissipacao", "Animação ilustrativa. A dissipação não se restringe ao soco, podendo ocorrer por meio de qualquer golpe."]];
 function pillarMarkup(i) {
   const item = pillarClips[i]; if (!item) return '';
-  const [slug, caption] = item, base = new URL('assets/videos/pilares/' + slug, document.baseURI).href;
-  return '<span class="pillar-demo" style="display:block;clear:both;width:100%;max-width:420px;margin:16px auto 2px;text-align:center">' +
-    '<video data-pillar-video src="' + base + '.mp4" poster="' + base + '.jpg" width="960" height="720" muted playsinline loop preload="none" aria-label="' + caption + '" style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:8px;visibility:visible;opacity:1;position:static"></video>' +
-    '<small style="display:block;font:400 .68rem/1.35 sans-serif;letter-spacing:normal;margin-top:5px;color:var(--mut,inherit)">' + caption + '</small></span>';
+  const [slug, caption] = item;
+  const base = new URL('assets/video/pilares/' + slug + '-v3', document.baseURI).href;
+  return '<div class="pillar-demo" data-pillar-base="'+base+'" style="display:block;clear:both;width:100%;max-width:420px;margin:16px auto 2px;text-align:center">' +
+    '<div style="display:block;position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:#fff;border-radius:8px">'+
+    '<video data-pillar-video poster="'+base+'.jpg" width="720" height="540" muted playsinline webkit-playsinline loop preload="none" aria-label="'+caption+'" style="display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff"></video>'+
+    '<img data-pillar-fallback alt="'+caption+'" width="720" height="540" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff">'+
+    '</div><small style="display:block;font:400 .68rem/1.35 sans-serif;letter-spacing:normal;margin-top:5px;color:var(--mut,inherit)">'+caption+'</small>'+ 
+    '<small data-pillar-status role="status" style="display:none;font-size:.72rem;color:var(--mut,inherit)"></small></div>';
 }
 function setupPillarPlayback(g) {
-  const entries = [...g.querySelectorAll('video[data-pillar-video]')].map(video => ({video, card:video.closest('.q'), visible:false}));
-  let disposed = false, lastWidth = -1, raf = 0;
-  const cards = [...g.querySelectorAll(':scope > .q')];
-  // Equaliza somente títulos/resumos, sem incluir a altura do detalhe aberto.
-  const equalize = (force=false) => {
-    if (disposed || !g.clientWidth || (!force && g.clientWidth === lastWidth)) return;
+  const entries = [...g.querySelectorAll('[data-pillar-base]')].map(box => ({box,base:box.dataset.pillarBase,video:box.querySelector('video'),fallback:box.querySelector('img'),status:box.querySelector('[data-pillar-status]'),card:box.closest('.q'),mode:'native',timer:0,pending:false,blob:null,attempt:0}));
+  const cards=[...g.querySelectorAll(':scope > .q')];
+  let disposed=false,lastWidth=-1,raf=0;
+  const ac=new AbortController();
+  const listen=(el,name,fn,opts={})=>el.addEventListener(name,fn,{...opts,signal:ac.signal});
+  function equalize(force=false){
+    if(disposed||!g.clientWidth||(!force&&g.clientWidth===lastWidth))return;
     lastWidth=g.clientWidth;
-    for (const selector of [':scope > b', ':scope > .t']) {
+    for(const selector of [':scope > b',':scope > .t']){
       const nodes=cards.map(c=>c.querySelector(selector)).filter(Boolean);
       nodes.forEach(n=>n.style.minHeight='0px');
       const h=Math.max(0,...nodes.map(n=>n.offsetHeight));
       nodes.forEach(n=>n.style.minHeight=h+'px');
     }
-  };
-  const sync = ({video,card,visible}) => {
-    if (!disposed && card.classList.contains('open') && video.preload === 'none') video.preload = 'metadata';
-    const play = !disposed && visible && card.classList.contains('open') && !document.hidden && env.motion();
-    if (!play) { video.pause(); return; }
-    video.defaultMuted = true; video.playsInline = true;
-    video.muted = true;
-    if (video.paused) video.play().catch(()=>{});
-  };
-  const syncAll = () => entries.forEach(sync);
-  const observer = typeof IntersectionObserver === 'function' ? new IntersectionObserver(changes => {
-    for (const change of changes) {
-      const entry = entries.find(e => e.video === change.target);
-      if (entry) { entry.visible = change.isIntersecting && change.intersectionRatio > 0; sync(entry); }
+  }
+  function active(e){return !disposed&&!document.hidden&&e.card.classList.contains('open')&&(!g.closest('section')||g.closest('section').classList.contains('on'));}
+  function visible(e){const r=e.box.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;}
+  function stop(e){clearTimeout(e.timer);e.timer=0;e.video.pause();if(e.mode==='fallback'){e.fallback.removeAttribute('src');e.fallback.style.display='none';e.video.style.visibility='visible';}}
+  function fallback(e){
+    if(disposed||e.mode==='fallback')return;
+    clearTimeout(e.timer);e.timer=0;e.mode='fallback';e.video.pause();e.video.style.visibility='hidden';
+    if(active(e)&&visible(e)&&env.motion()){e.fallback.src=e.base+'.webp';e.fallback.style.display='block';}
+    else {e.fallback.src=e.base+'.jpg';e.fallback.style.display='block';}
+  }
+  async function retry(e){
+    if(disposed||e.mode==='fallback'||e.pending)return;
+    if(e.mode==='blob'){fallback(e);return;}
+    e.mode='blob';e.pending=true;clearTimeout(e.timer);e.timer=0;
+    try{
+      const response=await fetch(e.base+'.mp4',{signal:ac.signal,cache:'reload'});
+      if(!response.ok||!/video\/mp4|application\/octet-stream/i.test(response.headers.get('content-type')||''))throw Error('MP4 indisponível');
+      const bytes=await response.blob();if(disposed)return;
+      e.blob=URL.createObjectURL(new Blob([bytes],{type:'video/mp4'}));
+      e.video.src=e.blob;e.video.load();
+    }catch(err){if(!disposed)fallback(e);}
+    finally{e.pending=false;if(!disposed)sync(e,true);}
+  }
+  function sync(e,start=false){
+    if(!active(e)){stop(e);return;}
+    if(!e.video.hasAttribute('src')&&e.mode!=='fallback'){
+      e.video.defaultMuted=true;e.video.muted=true;e.video.playsInline=true;
+      e.video.preload='auto';e.video.src=e.base+'.mp4';e.video.load();
     }
-  }, {threshold:[0,.01]}) : null;
-  const checkFallback = () => { if (observer) return; for (const entry of entries) { const r=entry.video.getBoundingClientRect(); entry.visible=r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight; } syncAll(); };
-  const onClick = () => { if (!disposed && !raf) raf=requestAnimationFrame(()=>{raf=0;if(!disposed){equalize();checkFallback();syncAll();}}); };
-  const ro = typeof ResizeObserver==='function' ? new ResizeObserver(onClick) : null;
-  ro?.observe(g);
-  window.addEventListener('resize',onClick,{passive:true});
-  document.fonts?.ready.then(()=>{if(!disposed){equalize(true);onClick();}});
-  onClick();
-  const onClose = () => syncAll();
-  for (const entry of entries) { observer?.observe(entry.video); entry.card.addEventListener('q:closed',onClose); entry.card.addEventListener('q:opened',onClick); }
-  g.addEventListener('click',onClick); document.addEventListener('visibilitychange',syncAll);
-  document.addEventListener('fearness:tab',onClick);
-  if(!observer) window.addEventListener('scroll',checkFallback,{passive:true});
-  return () => { disposed=true; cancelAnimationFrame(raf); ro?.disconnect(); window.removeEventListener('resize',onClick); observer?.disconnect(); g.removeEventListener('click',onClick); document.removeEventListener('visibilitychange',syncAll); document.removeEventListener('fearness:tab',onClick); window.removeEventListener('scroll',checkFallback); for (const entry of entries) { entry.card.removeEventListener('q:closed',onClose); entry.card.removeEventListener('q:opened',onClick); entry.video.pause(); entry.video.removeAttribute('src'); } };
+    if(!env.motion()||(!start&&!visible(e))){stop(e);if(e.mode==='fallback'){e.fallback.src=e.base+'.jpg';e.fallback.style.display='block';}return;}
+    if(e.mode==='fallback'){
+      const url=e.base+'.webp';if(e.fallback.getAttribute('src')!==url)e.fallback.src=url;
+      e.fallback.style.display='block';e.video.style.visibility='hidden';return;
+    }
+    if(e.pending)return;
+    if(e.video.paused){
+      e.video.muted=true;
+      const p=e.video.play();p?.catch(err=>{if(!active(e)||!visible(e)||err.name==='AbortError')return;if(err.name==='NotAllowedError')fallback(e);else retry(e);});
+    }
+    if(e.video.readyState<2&&!e.timer)e.timer=setTimeout(()=>{e.timer=0;if(active(e)&&visible(e)&&e.video.readyState<2)retry(e);},3500);
+  }
+  const refresh=()=>{if(!disposed&&!raf)raf=requestAnimationFrame(()=>{raf=0;equalize();entries.forEach(e=>sync(e));});};
+  const ro=typeof ResizeObserver==='function'?new ResizeObserver(refresh):null;ro?.observe(g);
+  const io=typeof IntersectionObserver==='function'?new IntersectionObserver(refresh):null;
+  for(const e of entries){
+    io?.observe(e.box);
+    listen(e.card,'q:opened',()=>{sync(e,true);refresh();});
+    listen(e.card,'q:closed',()=>stop(e));
+    listen(e.video,'playing',()=>{clearTimeout(e.timer);e.timer=0;});
+    listen(e.video,'error',()=>{if(active(e))retry(e);});
+    listen(e.fallback,'error',()=>{e.fallback.style.display='none';e.video.style.visibility='visible';e.status.textContent='Não foi possível carregar a animação. Verifique os arquivos da atualização.';e.status.style.display='block';});
+  }
+  listen(window,'resize',refresh,{passive:true});listen(window,'scroll',refresh,{passive:true,capture:true});
+  listen(document,'visibilitychange',refresh);listen(document,'fearness:tab',refresh);listen(document,'fearness:preferences',refresh);
+  document.fonts?.ready.then(()=>{if(!disposed){equalize(true);refresh();}});refresh();
+  return()=>{disposed=true;ac.abort();cancelAnimationFrame(raf);ro?.disconnect();io?.disconnect();for(const e of entries){stop(e);e.video.removeAttribute('src');e.video.load();if(e.blob)URL.revokeObjectURL(e.blob);}};
 }
 
 function loadImg(img) {
