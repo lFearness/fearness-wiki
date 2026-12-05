@@ -9,7 +9,9 @@ export const NAMES=['normal','sobrecarga','rupture','reserva','sem-selo','reserv
 export const MODULAR_BODY_POSTERS=NAMES.map(name=>`modular-v15/corpo/v6/posters/com-sobretudo/${name}.webp`);
 export const FACE_POSTERS=['normal','sobrecarga','rupture','reserva','normal','reserva','rupture-reserva','rupture-sobrecarga'].map(name=>`modular-v15/rosto/posters/${name}.webp`);
 let coatVisible=true;
-const COAT_EVENT="fearness:coat-change";
+export const COAT_EVENT="fearness:coat-change";
+export const getCoatVisible=()=>coatVisible;
+export function subscribeCoat(listener){window.addEventListener(COAT_EVENT,listener);return()=>window.removeEventListener(COAT_EVENT,listener);}
 export default function ModularStage({index,mobile=false,primary=false,onFailure}){
  const frame=useRef(null),fig=useRef(null),wanted=useRef({}),timer=useRef(0),failed=useRef(false);
  const [attempt,setAttempt]=useState(0),[staticFallback,setStaticFallback]=useState(false);const retries=useRef(0),retryTimer=useRef(0),generation=useRef(0);
