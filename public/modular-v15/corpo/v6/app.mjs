@@ -9,7 +9,7 @@ const VS=`#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`;
 const FS=`#version 300 es
 precision highp float;precision highp sampler2DArray;
-uniform sampler2DArray layers;uniform sampler2D flames,flow;uniform vec2 anchor,handLeft,handRight;uniform int frame;
+uniform sampler2DArray layers;uniform sampler2D flames,flow;uniform vec2 anchor,handLeft,handRight,cuffLeft,cuffRight;uniform int frame;
 uniform float seal,iris,ov,ms,mk,rr,ro,coat;
 out vec4 outColor;
 const vec2 sz=vec2(540.,960.);
@@ -29,6 +29,12 @@ vec4 over=L(p,15);c=mix(c,over.rgb,over.a*smoothstep(.30,.91,ro));if(p.y<91.||p.
 // never place a second contour on an existing arm.
 vec2 outfitPoint(vec2 p,vec2 d,bool bare){
  if(bare)d*=L(p,17).b;
+ else {
+   // Match the rigid forearm at the cuff, with a smooth local blend into cloth.
+   float xw=p.x<270.?smoothstep(54.,66.,p.x)*(1.-smoothstep(176.,190.,p.x)):smoothstep(333.,347.,p.x)*(1.-smoothstep(458.,472.,p.x));
+   float yw=smoothstep(315.,342.,p.y)*(1.-smoothstep(382.,410.,p.y));
+   d=mix(d,p.x<270.?cuffLeft:cuffRight,xw*yw);
+ }
  d=mix(d,anchor,L(p+anchor,18).b);
  return clamp(p+d,vec2(0.),sz-1.);
 }
@@ -37,11 +43,14 @@ vec4 armSample(vec2 q){
  float m=mk<=0.?0.:mk>=1.?1.:smoothstep(order-.035,order+.035,mk);
  return mix(L(q,23),mix(L(q,24),L(q,25),m),seal);
 }
-vec4 armAt(vec2 p,vec2 d){
+vec4 armAt(vec2 p,vec2 d,bool bare){
  // Same wrist translation over the whole fist, including transparent edge pixels.
  // Smoothly join to the existing upper-arm motion well above the fingers.
  vec2 rigid=p.x<270.?handLeft:handRight;
- vec2 q=clamp(p+mix(d,rigid,smoothstep(395.,480.,p.y)),vec2(0.),sz-1.);
+ // With coat: one translation for every pixel of the forearm and hand.
+ // Without coat: preserve the previously accepted V6 motion.
+ vec2 motion=bare?mix(d,rigid,smoothstep(395.,480.,p.y)):(p.x<270.?cuffLeft:cuffRight);
+ vec2 q=clamp(p+motion,vec2(0.),sz-1.);
  if(q.y<347.||q.y>578.)return vec4(0.);
  vec4 arm=armSample(q);
  if(ov>0.&&ms<1.&&arm.a>0.)arm.rgb*=1.-.965*smoothstep(0.,.55,ov)*skin(arm.rgb/arm.a)*range(q.y,490.,580.)*(1.-ms);
@@ -68,7 +77,7 @@ vec3 compositeOutfit(vec2 p,vec2 d,bool bare,vec4 arm){
  arm*=1.-sleeve;
  return clamp(c*(1.-arm.a)+arm.rgb,0.,1.);
 }
-void main(){vec2 p=vec2(gl_FragCoord.x-.5,sz.y-gl_FragCoord.y-.5);vec2 d=displacement(p);vec4 arm=armAt(p,d);vec3 c;if(coat<=0.)c=compositeOutfit(p,d,false,arm);else if(coat>=1.)c=compositeOutfit(p,d,true,arm);else c=mix(compositeOutfit(p,d,false,arm),compositeOutfit(p,d,true,arm),coat);outColor=vec4(c,1.);}`;
+void main(){vec2 p=vec2(gl_FragCoord.x-.5,sz.y-gl_FragCoord.y-.5);vec2 d=displacement(p);vec3 c;if(coat<=0.)c=compositeOutfit(p,d,false,armAt(p,d,false));else if(coat>=1.)c=compositeOutfit(p,d,true,armAt(p,d,true));else c=mix(compositeOutfit(p,d,false,armAt(p,d,false)),compositeOutfit(p,d,true,armAt(p,d,true)),coat);outColor=vec4(c,1.);}`;
 const compile=(kind,src)=>{const s=gl.createShader(kind);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s};
 const image=async name=>{const r=await fetch('assets/'+name);if(!r.ok)throw Error(name+' indisponível');return createImageBitmap(await r.blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none'});};
 const binary=async name=>{let r=await fetch('assets/'+name);if(!r.ok)throw Error(name+' indisponível');return r.arrayBuffer();};
@@ -96,7 +105,7 @@ let lastMotion=null;
 function sampleField(data,x,y){const gx=x*30/539,gy=y*54/959,ix=Math.floor(gx),iy=Math.floor(gy),a=gx-ix,b=gy-iy;return [0,1].map(c=>{const i=(iy*31+ix)*2+c;return (1-b)*((1-a)*data[i]+a*data[i+2])+b*((1-a)*data[i+62]+a*data[i+64]);});}
 function render(dt){engine.advance(dt);if(!engine.active&&engine.state!==target)requestDesired();coatPos=coatTarget>coatPos?Math.min(coatTarget,coatPos+dt/.34):Math.max(coatTarget,coatPos-dt/.34);const c=engine.controls;elapsed+=dt;clock+=dt*60;const j=Math.floor(clock)%N;const p=motionProfile(c);clocks.set(0,p[0][0]/.75,p[0][1]/.85);clocks.advance(j);clocks.smoothAmps(dt);const b=clocks.phases[0],k=Math.floor(b),q=b-k,delta=((1-q)*br[k]+q*br[(k+1)%N])*clocks.amps[0]-br[j],fade=smooth((j-(N-31))/30);
 for(let i=0;i<K;i++)field[i]=track[j*K+i]/16+br[N+i]*delta-fade*track[(N-1)*K+i]/16;
-gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,31,55,gl.RG,gl.FLOAT,field);const headResp=sampleField(br.subarray(N),260,120);const a=[f[j*2]-f[0]-fade*(f[(N-1)*2]-f[0])+headResp[0]*delta,f[j*2+1]-f[1]-fade*(f[(N-1)*2+1]-f[1])+headResp[1]*delta];const hl=sampleField(field,118,510),hr=sampleField(field,405,510);gl.uniform2f(u('anchor'),...a);gl.uniform2f(u('handLeft'),...hl);gl.uniform2f(u('handRight'),...hr);lastMotion={anchor:a,left:hl,right:hr};gl.uniform1i(u('frame'),Math.floor(elapsed*60)%180);for(const [n,v] of Object.entries({seal:c.seal,iris:c.iris,ov:c.over,ms:c.mask,mk:c.marks,rr:c.rupReserve*(1-c.rupOver),ro:c.rupOver,coat:smooth(coatPos)}))gl.uniform1f(u(n),v);gl.drawArrays(gl.TRIANGLES,0,3);
+gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,31,55,gl.RG,gl.FLOAT,field);const headResp=sampleField(br.subarray(N),260,120);const a=[f[j*2]-f[0]-fade*(f[(N-1)*2]-f[0])+headResp[0]*delta,f[j*2+1]-f[1]-fade*(f[(N-1)*2+1]-f[1])+headResp[1]*delta];const hl=sampleField(field,118,510),hr=sampleField(field,405,510);gl.uniform2f(u('anchor'),...a);gl.uniform2f(u('handLeft'),...hl);gl.uniform2f(u('handRight'),...hr);const cl=sampleField(field,119,359),cr=sampleField(field,405,359);gl.uniform2f(u('cuffLeft'),...cl);gl.uniform2f(u('cuffRight'),...cr);lastMotion={anchor:a,left:hl,right:hr,cuffLeft:cl,cuffRight:cr};gl.uniform1i(u('frame'),Math.floor(elapsed*60)%180);for(const [n,v] of Object.entries({seal:c.seal,iris:c.iris,ov:c.over,ms:c.mask,mk:c.marks,rr:c.rupReserve*(1-c.rupOver),ro:c.rupOver,coat:smooth(coatPos)}))gl.uniform1f(u(n),v);gl.drawArrays(gl.TRIANGLES,0,3);
 reportState();shared.media(j,N,60,Math.floor(elapsed*60)%180);window.fearnessBodyDrawn=true;painted=true;window.siteEmbed?.drawn();}
 window.modularBody={configure,snapshot:()=>shared.snapshot(),stats:()=>({target,active:engine.active,coatProgress:smooth(coatPos),coat:coatTarget===0,sourceFrame:Math.floor(clock)%N,motion:lastMotion,controls:engine.controls,glError:gl.getError()})};
 window.dispatchEvent(new Event('site-body-api-ready'));
