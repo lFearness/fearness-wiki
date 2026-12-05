@@ -22,7 +22,7 @@ vec3 globe(vec2 p,float v,vec2 a,vec2 b,vec2 start,vec2 end){vec2 s=mix(start,en
 vec3 tile(vec2 q){return texture(flames,(vec2(float(frame%12)*288.,float(frame/12)*144.)+clamp(q,vec2(0.),vec2(287.,143.))+.5)/vec2(3996.,2160.)).rgb;}
 vec3 ruptureOverGlow(vec2 p){
  bool left=p.x<261.;
- vec2 px=(p-(left?vec2(238.5,117.):vec2(284.,117.)))*vec2(6.0,5.4)+(left?vec2(575.33,709.24):vec2(864.67,709.24));
+ vec2 px=(p-(left?vec2(238.,117.5):vec2(284.,117.5)))*vec2(6.0,5.4)+(left?vec2(575.33,709.24):vec2(864.67,709.24));
  vec2 src=px+vec2(left?5.:-25.,-7.);
  vec2 fq=(src-(left?vec2(586.,703.):vec2(834.,703.)))/2.10+(left?vec2(85.,88.):vec2(203.,88.));
  if(fq.y<.5||fq.y>143.5||(left?(fq.x<.5||fq.x>140.):(fq.x<148.||fq.x>287.5)))return vec3(0.);
@@ -45,8 +45,8 @@ if(ro>0.){
  vec3 lowerShadow=c+(L(p,k+3).rgb-L(p,k+4).rgb)*sh;
  c=mix(upperShadow,lowerShadow,join);
 }
-float d=min(distance(fp,vec2(636.,312.)),distance(fp,vec2(757.33,312.)));float r=4.+323.*ms;float v=ms>=1.?1.:1.-smoothstep(r-5.,r+5.,d);vec4 bone=L(p,12);c=mix(c,bone.rgb,bone.a*v);vec4 res=L(p,13);c=mix(c,res.rgb,res.a*clamp(rr+ro,0.,1.)*v);if(rr>0.){bool left=fp.x<697.;vec2 q=vec2((fp.x-(left?636.:757.33))/.44+(left?67.:220.),(fp.y-312.)/.37+81.);float valid=range(q.y,.5,143.5)*(left?range(q.x,.5,140.):range(q.x,148.,287.5));vec3 fl=tile(q);float lum=max(max(fl.r,fl.g),fl.b),vi=max(fl.b-max(fl.r,fl.g),0.),ne=min(min(fl.r,fl.g),fl.b);float inten=pow(clamp((lum-.035)/.965,0.,1.),.88)*max(smoothstep(.015,.12,vi),smoothstep(.18,.60,ne));c=mix(c,inten*vec3(83.,5.,166.)/255.,L(p,16).a*rr*(1.-ro)*valid*v);}
-vec4 over=L(p,15);c=mix(c,over.rgb,over.a*smoothstep(.30,.91,ro)*v);if(ro>0.){vec3 energy=ruptureOverGlow(p)*smoothstep(.30,.91,ro)*v;c=1.-(1.-c)*(1.-energy);}if(ro>0.&&ro<1.){c+=(1.-c)*clamp(globe(fp,ro,vec2(636.,312.),vec2(757.33,312.),vec2(26.,21.),vec2(34.,8.5)),0.,1.)*L(p,16).a*v;}}
+float d=min(distance(fp,vec2(636.,312.)),distance(fp,vec2(757.33,312.)));float r=4.+323.*ms;float v=ms>=1.?1.:1.-smoothstep(r-5.,r+5.,d);vec4 bone=L(p,12);c=mix(c,bone.rgb,bone.a*v);vec4 res=L(p,13);c=mix(c,res.rgb,res.a*clamp(rr+ro,0.,1.)*v);if(rr>0.){bool left=fp.x<697.;vec2 q=vec2((fp.x-(left?634.667:757.333))/.44+(left?67.:220.),(fp.y-313.333)/.37+81.);float valid=range(q.y,.5,143.5)*(left?range(q.x,.5,140.):range(q.x,148.,287.5));vec3 fl=tile(q);float lum=max(max(fl.r,fl.g),fl.b),vi=max(fl.b-max(fl.r,fl.g),0.),ne=min(min(fl.r,fl.g),fl.b);float inten=pow(clamp((lum-.035)/.965,0.,1.),.88)*max(smoothstep(.015,.12,vi),smoothstep(.18,.60,ne));c=mix(c,inten*vec3(83.,5.,166.)/255.,L(p,16).a*rr*(1.-ro)*valid*v);}
+vec4 over=L(p,15);c=mix(c,over.rgb,over.a*smoothstep(.30,.91,ro)*v);if(ro>0.){vec3 energy=ruptureOverGlow(p)*smoothstep(.30,.91,ro)*v;c=1.-(1.-c)*(1.-energy);}if(ro>0.&&ro<1.){c+=(1.-c)*clamp(globe(fp,ro,vec2(634.667,313.333),vec2(757.333,313.333),vec2(26.,21.),vec2(34.,8.5)),0.,1.)*L(p,16).a*v;}}
 }return clamp(c,0.,1.);}
 // Independent premultiplied arm layers. Blend the two alternative arm states,
 // never place a second contour on an existing arm.
