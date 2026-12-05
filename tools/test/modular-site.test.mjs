@@ -40,3 +40,19 @@ test('zoom facial respeita vestimenta e seis estados, inclusive fallback estáti
  for(const name of new Set(Object.values(MAP)))assert(existsSync(new URL(base+'posters/sem-sobretudo/'+name+'.webp',root)),name);
  const atlas=readFileSync(new URL(base+'elementos/sem-sobretudo.png',root));assert.equal(atlas.readUInt32BE(16),2880);assert.equal(atlas.readUInt32BE(20),1440);
 });
+
+
+test('fila de pré-carregamento independe de bodyUrls e respeita os índices do manifesto',async()=>{
+ const {nearbyBodyClips}=await import('../../src/systems/PreloadQueue.js');
+ assert.deepEqual(nearbyBodyClips({bodyVideos:['loop'],bodyIndices:[0]},2),[]);
+ assert.deepEqual(nearbyBodyClips({bodyVideos:['clip-16','clip-18','loop'],bodyIndices:[16,18,2]},2),['clip-16']);
+ const source=readFileSync(new URL('../../src/systems/PreloadQueue.js',import.meta.url),'utf8');assert(!source.includes("from '../content/stage.js'"));
+});
+test('vistas acompanham o controle único de vestimenta e esperam a imagem antes da sobreposição',()=>{
+ const read=n=>readFileSync(new URL('../../'+n,import.meta.url),'utf8');
+ const c=read('src/components/WardrobeView.jsx'),css=read('src/styles/wardrobe-views.css'),stage=read('src/components/ModularStage.jsx');
+ assert.match(c,/useSyncExternalStore\(subscribeCoat,getCoatVisible/);assert.match(stage,/export const getCoatVisible=\(\)=>coatVisible/);
+ assert.match(c,/const bare=!coat&&ready/);assert.match(c,/img\?\.complete&&img.naturalWidth>0/);assert.match(c,/img.decode\(\).then\(done/);assert.match(css,/transition:opacity 340ms ease/);assert.match(css,/prefers-reduced-motion:reduce/);
+ for(const layout of ['desktop/Section0.jsx','mobile/MobileLayout.jsx']){const s=read('src/layouts/'+layout);assert.match(s,/<WardrobeView name="lado"/);assert.match(s,/<WardrobeView name="costas"/);}
+ for(const name of ['lado','costas'])assert(existsSync(new URL('../../public/assets/img/'+name+'-sem-sobretudo.webp',import.meta.url)));
+});
