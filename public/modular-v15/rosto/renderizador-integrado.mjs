@@ -1,7 +1,7 @@
 import {stateIndex,nextFlamePhase} from './estados-faciais.mjs';
 import {makeMicro,microGainForProfile} from './microanimacao.mjs';
 import {pack} from './modulacao-facial.mjs';
-import {loadIntegratedModel} from './modelo-integrado.mjs';
+import {loadIntegratedModel} from './modelo-integrado.mjs?v=15.51.9';
 const $=id=>document.getElementById(id),v=$('source'),cv=$('out');
 const bridge=parent.fearnessSync;
 if(!bridge)throw Error('Abra o protótipo integrado pela raiz.');
@@ -21,15 +21,15 @@ try{
    ctx.drawImage(im,0,0,3456,2160,0,0,3456,2160);return cropped;
   }catch(e){return loadImage('elementos/chamas-corpo.png');}
  }
- const [model,microMeta,microImage,appearance,eyes,flames]=await Promise.all([
+ const [model,microMeta,microImage,appearance,eyes,flames,bareAtlas]=await Promise.all([
   loadIntegratedModel(),fetch('dados/microanimacao.json').then(r=>{if(!r.ok)throw Error('Microanimação ausente');return r.json();}),
-  loadImage('dados/micro-mascara.png'),loadImage('elementos/aparencia-facial.png'),loadImage('elementos/olhos-rupture.png'),loadSharedFlames()
+  loadImage('dados/micro-mascara.png'),loadImage('elementos/aparencia-facial.png'),loadImage('elementos/olhos-rupture.png'),loadSharedFlames(),loadImage('elementos/sem-sobretudo.png?v=15.51.9')
  ]);
  const micro=makeMicro(microMeta),m=model.meta,[gw,gh]=m.grid;
- const base=new Float32Array(model.k),delta=new Float32Array(model.k),bufB=new Uint8Array(model.k*2),bufD=new Uint8Array(model.k*2);
+ const base=new Float32Array(model.k),delta=new Float32Array(model.k),bufB=new Uint8Array(model.k*2),bufD=new Uint8Array(model.k*2),resp=new Float32Array(model.k),bufR=new Uint8Array(model.k*2);
  const gl=cv.getContext('webgl',{alpha:false,antialias:false});if(!gl)throw Error('WebGL indisponível');
  function compile(t,s){const x=gl.createShader(t);gl.shaderSource(x,s);gl.compileShader(x);if(!gl.getShaderParameter(x,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(x));return x;}
- const p=gl.createProgram();gl.attachShader(p,compile(gl.VERTEX_SHADER,'attribute vec2 pos;varying vec2 uv;void main(){gl_Position=vec4(pos,0.,1.);uv=vec2((pos.x+1.)*.5,(1.-pos.y)*.5);}'));gl.attachShader(p,compile(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 uv;uniform sampler2D source,baseField,deltaField,microMask;uniform vec4 microMotion;uniform sampler2D appearanceAtlas,eyesAtlas,flamesAtlas;uniform int visualState;uniform float flamePhase;
+ const p=gl.createProgram();gl.attachShader(p,compile(gl.VERTEX_SHADER,'attribute vec2 pos;varying vec2 uv;void main(){gl_Position=vec4(pos,0.,1.);uv=vec2((pos.x+1.)*.5,(1.-pos.y)*.5);}'));gl.attachShader(p,compile(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 uv;uniform sampler2D source,baseField,deltaField,microMask;uniform vec4 microMotion;uniform sampler2D appearanceAtlas,eyesAtlas,flamesAtlas;uniform int visualState;uniform float flamePhase;uniform sampler2D bareAtlas;uniform float bareCoat;
  vec4 patch(sampler2D atlas,vec2 q,vec2 off){return texture2D(atlas,(clamp(q,0.,1.)+off)*.5);}
  vec3 blendLayer(vec3 c,vec4 a){return mix(c,a.rgb,a.a);}
  vec3 flameAt(vec2 q,float j){vec2 tile=vec2(mod(j,12.),floor(j/12.))*vec2(288.,144.);return texture2D(flamesAtlas,(tile+clamp(q,vec2(.5),vec2(287.5,143.5)))/vec2(3456.,2160.)).rgb;}
@@ -38,7 +38,7 @@ try{
  float j=floor(flamePhase);vec3 f=mix(flameAt(fq,j),flameAt(fq,mod(j+1.,180.)),fract(flamePhase));
  if(res){float lum=max(max(f.r,f.g),f.b);float violet=max(f.b-max(f.r,f.g),0.);float neutral=min(min(f.r,f.g),f.b);float intensity=pow(clamp((lum-.035)/.965,0.,1.),.88)*max(smoothstep(.015,.12,violet),smoothstep(.18,.60,neutral));return vec3(83.,5.,166.)/255.*intensity;}
  float chroma=max(f.b-f.g,0.);return clamp(f+chroma*vec3(-.22,-.60,.18*(1.-f.b)),0.,1.);}
-uniform vec2 grid,size;vec2 field(sampler2D s,vec2 q){vec4 d=texture2D(s,(clamp(q,0.,1.)*(grid-1.)+.5)/grid)*255.;return (vec2(d.r*256.+d.g,d.b*256.+d.a)-32768.)/256.;}void main(){vec2 x=uv;vec2 q=x;for(int i=0;i<4;i++){q=clamp(x-(field(baseField,q)+field(deltaField,q))/(size-1.),0.,1.);}vec2 sampleUV=clamp(x-field(deltaField,q)/(size-1.),0.,1.);vec2 weights=texture2D(microMask,q).rg;vec2 values=q.x<.5?microMotion.xy:microMotion.zw;sampleUV=clamp(sampleUV-vec2(0.,dot(weights,values)/(size.y-1.)),0.,1.);vec3 c=texture2D(source,sampleUV).rgb;bool rup=visualState>=3;bool over=visualState==2||visualState==5;vec2 px=q*1440.;
+uniform vec2 grid,size;vec2 field(sampler2D s,vec2 q){vec4 d=texture2D(s,(clamp(q,0.,1.)*(grid-1.)+.5)/grid)*255.;return (vec2(d.r*256.+d.g,d.b*256.+d.a)-32768.)/256.;}vec2 deltaPart(vec2 q,float part){vec2 t=(clamp(q,0.,1.)*(grid-1.)+.5)/grid;vec4 d=texture2D(deltaField,vec2(t.x,(t.y+part)*.5))*255.;return (vec2(d.r*256.+d.g,d.b*256.+d.a)-32768.)/256.;} vec4 barePatch(vec2 q,float part){vec2 h=vec2(0.5/1440.);q=clamp(q,h,vec2(1.)-h);return texture2D(bareAtlas,vec2((q.x+part)*.5,q.y));}void main(){vec2 x=uv;vec2 q=x;for(int i=0;i<4;i++){q=clamp(x-(field(baseField,q)+deltaPart(q,0.))/(size-1.),0.,1.);}vec2 sampleUV=clamp(x-deltaPart(q,0.)/(size-1.),0.,1.);vec2 weights=texture2D(microMask,q).rg;vec2 values=q.x<.5?microMotion.xy:microMotion.zw;sampleUV=clamp(sampleUV-vec2(0.,dot(weights,values)/(size.y-1.)),0.,1.);vec3 c=texture2D(source,sampleUV).rgb;if(bareCoat>0.){vec2 qs=x;for(int i=0;i<4;i++){qs=clamp(x-deltaPart(qs,1.)/(size-1.),0.,1.);}float w=barePatch(q,1.).r;vec3 bare=barePatch(mix(q,qs,w),0.).rgb;float a=barePatch(q,0.).a;c=mix(c,bare,a*bareCoat);}bool rup=visualState>=3;bool over=visualState==2||visualState==5;vec2 px=q*1440.;
  if(visualState==1)c=blendLayer(c,patch(appearanceAtlas,q,vec2(0.,0.)));
  if(rup)c=blendLayer(c,patch(appearanceAtlas,q,vec2(0.,1.)));
  if(over)c*=1.-.965*patch(appearanceAtlas,q,vec2(1.,1.)).a;
@@ -47,11 +47,11 @@ uniform vec2 grid,size;vec2 field(sampler2D s,vec2 q){vec4 d=texture2D(s,(clamp(
  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);const loc=gl.getAttribLocation(p,'pos');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,2,gl.FLOAT,false,0,0);
  const uniform=n=>gl.getUniformLocation(p,n);gl.uniform2f(uniform('grid'),gw,gh);gl.uniform2f(uniform('size'),...m.size);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);
  function tex(i,name,w,h){const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+i);gl.bindTexture(gl.TEXTURE_2D,t);for(const n of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,n,gl.LINEAR);for(const n of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,n,gl.CLAMP_TO_EDGE);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.uniform1i(uniform(name),i);return t;}
- const vt=tex(0,'source',1,1),bt=tex(1,'baseField',gw,gh),dt=tex(2,'deltaField',gw,gh);const mt=tex(3,'microMask',1440,1440);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,microImage);if(gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)<7||gl.getParameter(gl.MAX_TEXTURE_SIZE)<3456)throw Error('GPU não comporta os atlas faciais');for(const [i,n,img] of [[4,'appearanceAtlas',appearance],[5,'eyesAtlas',eyes],[6,'flamesAtlas',flames]]){tex(i,n,1,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);}if(flames instanceof HTMLCanvasElement){flames.width=1;flames.height=1;}const stateU=uniform('visualState'),flameU=uniform('flamePhase');let flamePhase=0;const mu=uniform('microMotion');let frame=-1,dirty=false,ready=false,lastT=0,textureReady=false,profile='normal',gain=1,eyeGain=1,browGain=1;
+ const vt=tex(0,'source',1,1),bt=tex(1,'baseField',gw,gh),dt=tex(2,'deltaField',gw,gh*2);const mt=tex(3,'microMask',1440,1440);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,microImage);if(gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS)<8||gl.getParameter(gl.MAX_TEXTURE_SIZE)<3456)throw Error('GPU não comporta os atlas faciais');for(const [i,n,img] of [[4,'appearanceAtlas',appearance],[5,'eyesAtlas',eyes],[6,'flamesAtlas',flames],[7,'bareAtlas',bareAtlas]]){tex(i,n,1,1);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);}if(flames instanceof HTMLCanvasElement){flames.width=1;flames.height=1;}const stateU=uniform('visualState'),flameU=uniform('flamePhase'),coatU=uniform('bareCoat');let renderedCoat=true;let flamePhase=0;const mu=uniform('microMotion');let frame=-1,dirty=false,ready=false,lastT=0,textureReady=false,profile='normal',gain=1,eyeGain=1,browGain=1;
 
  let enabled=false,raf=null,uploadedFrame=-1,draws=0,uploads=0,needsSeek=true,seenRevision=-1,renderedState='',waiting=false,loaded=false,rvfc=null,decodedTime=null,decodedAt=-Infinity,lastSeekAt=-Infinity;
  const mobile=()=>parent.siteEmbed?.isMobile?.()===true;
- function report(type,message=''){parent.dispatchEvent(new CustomEvent('fearness-face-event',{detail:{type,message,draws,uploads,state:renderedState}}));}
+ function report(type,message=''){parent.dispatchEvent(new CustomEvent('fearness-face-event',{detail:{type,message,draws,uploads,state:renderedState,coat:renderedCoat}}));}
  function hideOutput(){waiting=true;cv.style.visibility='hidden';report('waiting');}
  const wrap=(x,n)=>((x%n)+n)%n;
  const distance=(a,b,n)=>wrap(a-b+n/2,n)-n/2;
@@ -75,15 +75,15 @@ uniform vec2 grid,size;vec2 field(sampler2D s,vec2 q){vec4 d=texture2D(s,(clamp(
   if(f!==uploadedFrame||!textureReady){if(!upload(f)){schedule();return;}}
   adaptRaster(performance.now());
   const gain=microGainForProfile(s.face), offset=distance(f,s.frame,m.frames), phase=wrap(s.phase+offset*s.rate,m.frames);
-  const motionKey=[f,s.face,Math.round(phase*8),Math.round(s.amp*512),Math.floor(s.flame)].join(':');
+  const hasCoat=parent.siteEmbed?.isCoatVisible?.()!==false; const motionKey=[f,s.face,hasCoat,Math.round(phase*8),Math.round(s.amp*512),Math.floor(s.flame)].join(':');
   if(motionKey!==lastDraw||seenRevision!==s.revision||waiting){
    const fieldsKey=[f,Math.round(phase*8),Math.round(s.amp*512)].join(':');
    if(fieldsKey!==lastFields){
-    model.fields(f,phase,s.amp,base,delta);
+    model.fields(f,phase,s.amp,base,delta,resp);
     if(f!==lastBase){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,bt);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gw,gh,gl.RGBA,gl.UNSIGNED_BYTE,pack(base,bufB));lastBase=f;fieldUploads++;}
-    gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,dt);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gw,gh,gl.RGBA,gl.UNSIGNED_BYTE,pack(delta,bufD));fieldUploads++;lastFields=fieldsKey;
+    gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,dt);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,gw,gh,gl.RGBA,gl.UNSIGNED_BYTE,pack(delta,bufD));gl.texSubImage2D(gl.TEXTURE_2D,0,0,gh,gw,gh,gl.RGBA,gl.UNSIGNED_BYTE,pack(resp,bufR));fieldUploads++;lastFields=fieldsKey;
    }
-   gl.uniform4f(mu,...micro.sample(f,gain,gain));gl.uniform1i(stateU,stateIndex(s.face));gl.uniform1f(flameU,s.flame);gl.viewport(0,0,cv.width,cv.height);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);draws++;const announce=waiting||renderedState!==s.face;lastDraw=motionKey;seenRevision=s.revision;renderedState=s.face;cv.style.visibility='visible';waiting=false;if(announce)report('draw');
+   gl.uniform1f(coatU,hasCoat?0:1);gl.uniform4f(mu,...micro.sample(f,gain,gain));gl.uniform1i(stateU,stateIndex(s.face));gl.uniform1f(flameU,s.flame);gl.viewport(0,0,cv.width,cv.height);gl.drawArrays(gl.TRIANGLE_STRIP,0,4);draws++;const announce=waiting||renderedState!==s.face||renderedCoat!==hasCoat;renderedCoat=hasCoat;lastDraw=motionKey;seenRevision=s.revision;renderedState=s.face;cv.style.visibility='visible';waiting=false;if(announce)report('draw');
   }
   if(s.playing)schedule();
  }
@@ -93,7 +93,7 @@ uniform vec2 grid,size;vec2 field(sampler2D s,vec2 q){vec4 d=texture2D(s,(clamp(
  const resizeObserver=new ResizeObserver(()=>{resizePending=true;schedule()});resizeObserver.observe(cv);
  function adaptRaster(t){if(lastTickAt!==null&&t-lastTickAt>23&&t-lastTickAt<150)slowFrames++;else slowFrames=Math.max(0,slowFrames-1);lastTickAt=t;if(slowFrames>=24&&qualityScale>.65){qualityScale=Math.max(.65,qualityScale*.85);resizePending=true;slowFrames=0;}if(resizePending){resizePending=false;resizeRaster();}}
 
- window.faceRenderer={start,stop,stats:()=>({enabled,draws,uploads,fieldUploads,renderedState,rasterSize,qualityScale})};
+ window.faceRenderer={start,stop,refresh:schedule,stats:()=>({enabled,draws,uploads,fieldUploads,renderedState,rasterSize,qualityScale})};
  bridge.subscribe(s=>{if(!enabled)return;if(s.active){stop();return;}schedule();});
  v.addEventListener('error',()=>{if(enabled)report('error','Vídeo facial indisponível');});
  v.addEventListener('seeked',()=>{uploadedFrame=-1;decodedTime=null;schedule();});v.addEventListener('loadeddata',schedule);
