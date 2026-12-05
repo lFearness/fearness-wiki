@@ -1,3 +1,4 @@
+import {installScrollBudget} from '../../systems/interactionBudget.js';
 import ProtectedText from '../../components/ProtectedText.jsx';
 import { characterIntro,powerIntro,overloadIntro,overloadBarNote,ruptureIntro,ruptureBarNote } from '../../content/sections.js';
 import css from '../../styles/mobile.css?inline';
@@ -37,10 +38,10 @@ function Mobile(){
  useEffect(()=>{
   configureQuadrants({isDesktop:()=>false,motion});const metrics=installQuadrantMetrics(mainRef.current),bars=createReserveBars(mainRef.current,{motion});
   const nav=navRef.current,navHeight=()=>document.documentElement.style.setProperty('--nh',nav.offsetHeight+'px');const ro=new ResizeObserver(navHeight);ro.observe(nav);navHeight();
-  const queue=installPreloadQueue(media,{mobile:true});
+  const queue=installPreloadQueue(media,{mobile:true}),scrollBudget=installScrollBudget();
   swipe.current=installMobileSwipe({show,anticipate:i=>queue.anticipate(i),getActive:()=>active.current,getScroll:i=>scrolls.current[i],imageSizes:media.imageSizes,refresh:metrics.refresh});
   const fx=installBackgroundFx({mobile:true}),keys=installContentKeys({show:navigate,count:3,nav}),touch=installTouchZoom(mainRef.current);
-  document.addEventListener('fearness:tab',metrics.refresh);return()=>{document.removeEventListener('fearness:tab',metrics.refresh);swipe.current?.destroy();swipe.current=null;queue.destroy();touch();keys();fx();ro.disconnect();bars.destroy();metrics.destroy()};
+  document.addEventListener('fearness:tab',metrics.refresh);return()=>{document.removeEventListener('fearness:tab',metrics.refresh);swipe.current?.destroy();swipe.current=null;queue.destroy();scrollBudget();touch();keys();fx();ro.disconnect();bars.destroy();metrics.destroy()};
  },[show,navigate,active,scrolls]);
  return <><div id="bg"/><h1 translate="no"><span data-startup-title>FEARNESS</span></h1><p className="sub"><span data-startup-subtitle>O Fragmento Funesto</span></p>
  <nav id="nav" ref={navRef} role="tablist" aria-label="Seções de Fearness" onKeyDown={onKeyDown}>{mobileTabs.map((t,i)=><button key={t} id={'tab'+i} role="tab" aria-controls={'s'+i} aria-selected="false" tabIndex={-1} translate={t==='Poder'?'no':undefined} onClick={()=>swipe.current?swipe.current.navigate(i):navigate(i)}>{t}</button>)}</nav>
