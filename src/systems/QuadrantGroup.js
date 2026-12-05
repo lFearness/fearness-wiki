@@ -15,6 +15,43 @@ const scrollRecords = new WeakMap();
 let env = { isDesktop: () => true, motion: () => true };
 export const configureQuadrants = e => { env = { ...env, ...e }; };
 
+
+// Demonstrações dos pilares: mídias locais, carregadas somente quando visíveis.
+const pillarClips = [["anulacao", "Animação ilustrativa. A anulação pode ocorrer em qualquer região do corpo, mediante contato direto e ação consciente."], ["absorcao", "Animação ilustrativa do fluxo energético interno decorrente da absorção."], ["conversao", "Animação ilustrativa da distribuição interna de energia para o aprimoramento físico."], ["dissipacao", "Animação ilustrativa. A dissipação não se restringe ao soco, podendo ocorrer por meio de qualquer golpe."]];
+function pillarMarkup(i) {
+  const item = pillarClips[i]; if (!item) return '';
+  const [slug, caption] = item, base = 'assets/videos/pilares/' + slug;
+  return '<span class="pillar-demo" style="display:block;clear:both;max-width:420px;margin:16px auto 2px;text-align:center">' +
+    '<video data-pillar-video data-src="' + base + '.mp4" poster="' + base + '.jpg" width="960" height="720" muted playsinline loop preload="none" aria-label="' + caption + '" style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:8px"></video>' +
+    '<small style="display:block;font:400 .68rem/1.35 sans-serif;letter-spacing:normal;margin-top:5px;color:var(--mut,inherit)">' + caption + '</small></span>';
+}
+function setupPillarPlayback(g) {
+  const entries = [...g.querySelectorAll('video[data-pillar-video]')].map(video => ({video, card:video.closest('.q'), visible:false}));
+  let disposed = false;
+  const sync = ({video,card,visible}) => {
+    const play = !disposed && visible && card.classList.contains('open') && !document.hidden && env.motion();
+    if (!play) { video.pause(); return; }
+    if (video.dataset.src) { video.src = video.dataset.src; delete video.dataset.src; }
+    video.muted = true;
+    if (video.paused) video.play().catch(()=>{});
+  };
+  const syncAll = () => entries.forEach(sync);
+  const observer = typeof IntersectionObserver === 'function' ? new IntersectionObserver(changes => {
+    for (const change of changes) {
+      const entry = entries.find(e => e.video === change.target);
+      if (entry) { entry.visible = change.isIntersecting && change.intersectionRatio >= .20; sync(entry); }
+    }
+  }, {threshold:[0,.20]}) : null;
+  const checkFallback = () => { if (observer) return; for (const entry of entries) { const r=entry.video.getBoundingClientRect(); entry.visible=r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight; } syncAll(); };
+  const onClick = () => requestAnimationFrame(()=>{if(!disposed){checkFallback();syncAll();}});
+  const onClose = () => syncAll();
+  for (const entry of entries) { observer?.observe(entry.video); entry.card.addEventListener('q:closed',onClose); }
+  g.addEventListener('click',onClick); document.addEventListener('visibilitychange',syncAll);
+  document.addEventListener('fearness:tab',onClick);
+  if(!observer) window.addEventListener('scroll',checkFallback,{passive:true});
+  return () => { disposed=true; observer?.disconnect(); g.removeEventListener('click',onClick); document.removeEventListener('visibilitychange',syncAll); document.removeEventListener('fearness:tab',onClick); window.removeEventListener('scroll',checkFallback); for (const entry of entries) { entry.card.removeEventListener('q:closed',onClose); entry.video.pause(); entry.video.removeAttribute('src'); } };
+}
+
 function loadImg(img) {
   if (!img.dataset.src) return;
   const url = img.dataset.src, size = imageSizes.imageSizes[url] || imageSizes.imageSizes[url.split('?')[0]];
@@ -168,7 +205,7 @@ export function buildQuadrants(g, id, data) {
     b.className = 'q'; b.id=id+'-card-'+i; b.setAttribute('aria-expanded', 'false');
     const img = d[3] ? '<img class="qi" decoding="async" data-src="' + d[3] + '" alt="' + d[0] + '">' : '';
     const copy = highlight(d[2], d[4]);
-    const content = visual ? '<div class="visual-detail-clip"><div class="visual-detail-content"><div class="visual-detail-copy">' + copy + '</div>' + img + '</div></div>' : '<div class="quadrant-inline-clip"><div class="quadrant-inline-content">' + img + copy + '</div></div>';
+    const content = visual ? '<div class="visual-detail-clip"><div class="visual-detail-content"><div class="visual-detail-copy">' + copy + '</div>' + img + '</div></div>' : '<div class="quadrant-inline-clip"><div class="quadrant-inline-content">' + img + copy + (id === 'q1' ? pillarMarkup(i) : '') + '</div></div>';
     b.innerHTML = (ROMAN.has(id) ? '<span class="n">' + ['I', 'II', 'III'][i] + '</span>' : '') + '<b>' + d[0] + '</b><span class="t">' + d[1] + '</span><i></i><div class="d">' + content + '</div>';
     // Reserva o tamanho intrínseco antes da primeira abertura (inclusive URLs versionadas).
     b.querySelectorAll('img[data-src]').forEach(img => {
@@ -197,7 +234,8 @@ export function buildQuadrants(g, id, data) {
     detail.id = id + '-detail-' + i; detail.setAttribute('aria-hidden', 'true'); detail.inert = true; b.setAttribute('aria-controls', detail.id);
     g.appendChild(b);
   });
-  return () => { const rec = widePanels.get(g); if (rec) wideRestore(rec); g.replaceChildren(); };
+  const cleanupPillars = id === 'q1' ? setupPillarPlayback(g) : () => {};
+  return () => { cleanupPillars(); const rec = widePanels.get(g); if (rec) wideRestore(rec); g.replaceChildren(); };
 }
 
 // Altura intrínseca: CSS iguala apenas os cartões da mesma linha fechada.
