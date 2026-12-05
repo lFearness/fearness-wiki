@@ -10,7 +10,7 @@ html[data-layout=desktop] #stagefig.fearness-immersive>.sf{height:min(72dvh,calc
 /* Fase 15: canvas modular ocupa a mesma caixa do vídeo antigo. O poster permanece até o primeiro quadro. */
 .modular-frame{position:relative;aspect-ratio:9/16;overflow:hidden;background:#fff}
 .modular-frame .modular-poster,.modular-frame .modular-iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:contain;display:block;pointer-events:none}
-.modular-frame .modular-iframe{opacity:0;transition:none}.modular-frame .modular-iframe.ready{opacity:1}
+.modular-frame .modular-iframe{opacity:1;z-index:0;transition:none}.modular-frame .modular-poster{z-index:1}.modular-frame .modular-iframe.ready{opacity:1}
 .modular-mobile-hotspot{position:absolute;top:2%;right:3%;width:36%;aspect-ratio:1;border:0;border-radius:50%;background:transparent;z-index:8;cursor:zoom-in;touch-action:manipulation}.modular-mobile-hotspot.enlarged{width:84%;right:8%;border-radius:12px;cursor:zoom-out}.modular-mobile-hotspot:focus-visible{outline:2px solid var(--pu2);outline-offset:3px}
 .modular-face-fallback{position:absolute;top:2%;right:3%;width:36%;aspect-ratio:1;object-fit:contain;border-radius:50%;border:3px solid var(--pu);pointer-events:none;z-index:6}.modular-face-fallback.full{width:84%;right:8%;border-radius:12px}
 
@@ -40,7 +40,16 @@ html #fx[data-fx-profile="3"]{opacity:.46!important}
 html #fx[data-fx-profile="4"]{opacity:.56!important}
 html #fx[data-fx-profile="5"]{opacity:.62!important}
 
+/* 15.41 — ícone no espaço branco superior direito; área de toque de 44px. */
+
 /* 15.42 — valores iniciais disponíveis antes do React; as variáveis são interpoladas por um único relógio. */
 :root{--theme-bg-rgb:8,8,10;--theme-panel-rgb:20,20,22;--theme-accent-rgb:201,177,239;--theme-text-rgb:201,177,239;--theme-blockTitle-rgb:218,218,221;--theme-romanTitle-rgb:255,255,255;--theme-border-rgb:47,44,55;--theme-borderStrong-rgb:72,66,85;--theme-fill-rgb:82,73,98;--theme-halo-rgb:133,117,158;--theme-light-rgb:212,193,242}
 html[data-palette-moving]{--palette-local-transition:0ms}
 :root{--bg:rgb(var(--theme-bg-rgb));--card:rgb(var(--theme-panel-rgb));--pu:rgb(var(--theme-accent-rgb));--pu2:rgb(var(--theme-text-rgb));--pu-title:var(--pu2);--pu-section:var(--pu2)}
+
+.modular-frame > .stage-coat-toggle{position:absolute;top:4px;right:4px;z-index:10;display:grid;place-items:center;width:44px;height:44px;min-width:44px;min-height:44px;padding:0;margin:0;border:0;border-radius:9px;background:transparent;color:rgb(var(--theme-fill-rgb));cursor:pointer;box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent;box-shadow:none;}
+.stage-coat-toggle > svg{display:block;width:32px;height:32px;padding:5px;box-sizing:border-box;border:1px solid rgba(var(--theme-accent-rgb),.48);border-radius:8px;background:#fff;pointer-events:none;}
+.stage-coat-toggle[aria-pressed=true] > svg{color:rgb(var(--theme-fill-rgb));border-color:var(--pu);background:rgba(var(--theme-accent-rgb),.12);}
+@media(hover:hover){.stage-coat-toggle:not(:disabled):hover > svg{color:rgb(var(--theme-fill-rgb));border-color:var(--pu);background:rgba(var(--theme-accent-rgb),.12);}}
+.stage-coat-toggle:focus-visible{outline:2px solid var(--pu);outline-offset:-3px;}
+.stage-coat-toggle:disabled{opacity:.45;cursor:default;}
