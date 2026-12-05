@@ -35,8 +35,18 @@ vec3 ruptureOverGlow(vec2 p){
 vec3 outfit(vec2 p,int k){vec3 base=L(p,k==0?19:20).rgb,c=base;bool head=p.y<245.&&p.x>=180.&&p.x<345.;
 if(head){vec2 fp=p/.375;float order=fp.y>=510.?.60+.17*clamp((639.-fp.y)/129.,0.,1.):.79+.16*clamp((509.-fp.y)/126.,0.,1.);float nh=mk<=0.?0.:mk>=1.?1.:smoothstep(order-.035,order+.035,mk);c=mix(base,L(p,k+2).rgb,nh);vec4 ir=L(p,14);c=mix(c,ir.rgb,ir.a*iris*(1.-ms));
 if(ov>0.&&ms<1.){c*=1.-.965*smoothstep(0.,.55,ov)*L(p,k+5).r*(1.-ms);vec2 q=(p-vec2(260.61,117.345))*8./3.+vec2(144.,96.);float valid=range(q.x,0.,288.)*range(q.y,0.,144.);vec3 fl=tile(q);float ch=max(fl.b-fl.g,0.);fl=clamp(fl+ch*vec3(-.22,-.6,.18*(1.-fl.b)),0.,1.);vec3 g=fl*valid*smoothstep(.30,.91,ov);g=1.-(1.-g)*(1.-clamp(globe(p,ov,vec2(243.,118.125),vec2(277.875,118.125),vec2(10.,8.),vec2(13.,3.2)),0.,1.));c+=(1.-c)*g*(1.-ms);}
-if(ms>0.){float d=min(distance(fp,vec2(636.,312.)),distance(fp,vec2(757.33,312.)));float r=4.+323.*ms;float v=ms>=1.?1.:1.-smoothstep(r-5.,r+5.,d);vec4 bone=L(p,12);c=mix(c,bone.rgb,bone.a*v);vec4 res=L(p,13);c=mix(c,res.rgb,res.a*clamp(rr+ro,0.,1.)*v);if(rr>0.){bool left=fp.x<697.;vec2 q=vec2((fp.x-(left?636.:757.33))/.44+(left?67.:220.),(fp.y-312.)/.37+81.);float valid=range(q.y,.5,143.5)*(left?range(q.x,.5,140.):range(q.x,148.,287.5));vec3 fl=tile(q);float lum=max(max(fl.r,fl.g),fl.b),vi=max(fl.b-max(fl.r,fl.g),0.),ne=min(min(fl.r,fl.g),fl.b);float inten=pow(clamp((lum-.035)/.965,0.,1.),.88)*max(smoothstep(.015,.12,vi),smoothstep(.18,.60,ne));c=mix(c,inten*vec3(83.,5.,166.)/255.,L(p,16).a*rr*(1.-ro)*valid*v);}
-vec4 over=L(p,15);c=mix(c,over.rgb,over.a*smoothstep(.30,.91,ro)*v);if(p.y>168.)c+=(L(p,k+3).rgb-L(p,k+4).rgb)*smoothstep(.30,.91,ro);if(ro>0.){vec3 energy=ruptureOverGlow(p)*smoothstep(.30,.91,ro)*v;c=1.-(1.-c)*(1.-energy);}if(ro>0.&&ro<1.){c+=(1.-c)*clamp(globe(fp,ro,vec2(636.,312.),vec2(757.33,312.),vec2(26.,21.),vec2(34.,8.5)),0.,1.)*L(p,16).a*v;}}
+if(ms>0.){
+// Shadow exposed skin before adding the new mask. The old mask boundary at y=168
+// left the chin uncovered. Preserve the original lower-neck shading and blend into it.
+if(ro>0.){
+ float sh=smoothstep(.30,.91,ro);
+ float join=smoothstep(168.,174.,p.y);
+ vec3 upperShadow=c*(1.-.965*L(p,k+5).r*sh);
+ vec3 lowerShadow=c+(L(p,k+3).rgb-L(p,k+4).rgb)*sh;
+ c=mix(upperShadow,lowerShadow,join);
+}
+float d=min(distance(fp,vec2(636.,312.)),distance(fp,vec2(757.33,312.)));float r=4.+323.*ms;float v=ms>=1.?1.:1.-smoothstep(r-5.,r+5.,d);vec4 bone=L(p,12);c=mix(c,bone.rgb,bone.a*v);vec4 res=L(p,13);c=mix(c,res.rgb,res.a*clamp(rr+ro,0.,1.)*v);if(rr>0.){bool left=fp.x<697.;vec2 q=vec2((fp.x-(left?636.:757.33))/.44+(left?67.:220.),(fp.y-312.)/.37+81.);float valid=range(q.y,.5,143.5)*(left?range(q.x,.5,140.):range(q.x,148.,287.5));vec3 fl=tile(q);float lum=max(max(fl.r,fl.g),fl.b),vi=max(fl.b-max(fl.r,fl.g),0.),ne=min(min(fl.r,fl.g),fl.b);float inten=pow(clamp((lum-.035)/.965,0.,1.),.88)*max(smoothstep(.015,.12,vi),smoothstep(.18,.60,ne));c=mix(c,inten*vec3(83.,5.,166.)/255.,L(p,16).a*rr*(1.-ro)*valid*v);}
+vec4 over=L(p,15);c=mix(c,over.rgb,over.a*smoothstep(.30,.91,ro)*v);if(ro>0.){vec3 energy=ruptureOverGlow(p)*smoothstep(.30,.91,ro)*v;c=1.-(1.-c)*(1.-energy);}if(ro>0.&&ro<1.){c+=(1.-c)*clamp(globe(fp,ro,vec2(636.,312.),vec2(757.33,312.),vec2(26.,21.),vec2(34.,8.5)),0.,1.)*L(p,16).a*v;}}
 }return clamp(c,0.,1.);}
 // Independent premultiplied arm layers. Blend the two alternative arm states,
 // never place a second contour on an existing arm.
