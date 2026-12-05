@@ -1,3 +1,4 @@
+import {createRenderBudget} from './render-budget.mjs?v=15.51.10';
 import {createSync} from '../../sincronizacao.mjs';
 import {routeTarget} from '../../site-state.mjs';
 import {stableControls} from './assets/coreografia-fase9.mjs';
@@ -13,7 +14,8 @@ uniform sampler2DArray layers;uniform sampler2D flames,flow,tailFlow;uniform vec
 uniform float seal,iris,ov,ms,mk,rr,ro,coat;
 out vec4 outColor;
 const vec2 sz=vec2(540.,960.);
-vec4 L(vec2 p,int i){return texture(layers,vec3((p+.5)/sz,float(i)));}
+// Logical layer numbers stay the same; 0,1,6,7 are never sampled (flattened legacy bodies).
+vec4 L(vec2 p,int i){int physical=i-(i>=8?4:2);return texture(layers,vec3((p+.5)/sz,float(physical)));}
 vec2 displacement(vec2 p){vec2 g=clamp(p/(sz-1.),0.,1.)*vec2(30.,54.);ivec2 a=ivec2(floor(g)),b=min(a+1,ivec2(30,54));vec2 f=fract(g);return mix(mix(texelFetch(flow,a,0).rg,texelFetch(flow,ivec2(b.x,a.y),0).rg,f.x),mix(texelFetch(flow,ivec2(a.x,b.y),0).rg,texelFetch(flow,b,0).rg,f.x),f.y);}
 vec2 tailDisplacement(vec2 p){vec2 g=clamp(p/(sz-1.),0.,1.)*vec2(30.,54.);ivec2 a=ivec2(floor(g)),b=min(a+1,ivec2(30,54));vec2 f=fract(g);return mix(mix(texelFetch(tailFlow,a,0).rg,texelFetch(tailFlow,ivec2(b.x,a.y),0).rg,f.x),mix(texelFetch(tailFlow,ivec2(a.x,b.y),0).rg,texelFetch(tailFlow,b,0).rg,f.x),f.y);}
 float range(float x,float a,float b){return step(a,x)*(1.-step(b,x));}
@@ -121,11 +123,15 @@ let quality=1;
 const image=async name=>{const r=await fetch('assets/'+(quality===2&&name!=='flames.png'?'hd/':'')+name);if(!r.ok)throw Error(name+' indisponível');return createImageBitmap(await r.blob(),{premultiplyAlpha:'none',colorSpaceConversion:'none'});};
 const binary=async name=>{let r=await fetch('assets/'+name);if(!r.ok)throw Error(name+' indisponível');return r.arrayBuffer();};
 function texParams(target){gl.texParameteri(target,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(target,gl.TEXTURE_MAG_FILTER,gl.LINEAR);gl.texParameteri(target,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(target,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);}
-async function main(){if(!gl)throw Error('WebGL2 indisponível neste navegador.');const prog=gl.createProgram();gl.attachShader(prog,compile(gl.VERTEX_SHADER,VS));gl.attachShader(prog,compile(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);const u=n=>gl.getUniformLocation(prog,n);
+async function main(){if(!gl)throw Error('WebGL2 indisponível neste navegador.');const prog=gl.createProgram();gl.attachShader(prog,compile(gl.VERTEX_SHADER,VS));gl.attachShader(prog,compile(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));gl.useProgram(prog);const uniforms=new Map();const u=n=>{if(!uniforms.has(n))uniforms.set(n,gl.getUniformLocation(prog,n));return uniforms.get(n);};
 const pref=new URLSearchParams(location.search).get('quality');const forced=pref==='full'||pref==='hd';quality=pref==='sd'||pref==='lite'?1:forced?2:(navigator.connection?.saveData||((navigator.deviceMemory??4)<4)?1:2);if(gl.getParameter(gl.MAX_TEXTURE_SIZE)<1920)quality=1;
-const canvas=$('out');canvas.width=540*quality;canvas.height=960*quality;gl.viewport(0,0,canvas.width,canvas.height);gl.uniform1f(u('renderScale'),quality);
-const names=[...['0','1'].flatMap(i=>['base','bare','marked','over','rup','skin'].map(n=>`${i}-${n}.png`)),'mask.png','reserve.png','iris.png','over.png','socket.png','weights.png','motion-guards.png','0-arm-under.png','1-arm-under.png','0-arm-front.png','1-arm-front.png','arms-sealed-pm.png','arms-bare-pm.png','arms-marked-pm.png','lower-body-pm.png','coat-center-pm.png','coat-left-pm.png','coat-right-pm.png'];const [ims,fl,buf,breath,face,tailBuf,tailRespBuf]=await Promise.all([Promise.all(names.map(image)),image('flames.png'),binary('malha-corporal.i16.gz').then(b=>new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),binary('modulacao-respiracao.f32'),binary('ancoragem-facial.f32'),binary('malha-caudas.i16.gz').then(b=>new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),binary('modulacao-caudas.f32')]);
-gl.activeTexture(gl.TEXTURE0);const tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D_ARRAY,tex);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,1,gl.RGBA8,540*quality,960*quality,ims.length);texParams(gl.TEXTURE_2D_ARRAY);ims.forEach((im,i)=>{gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,i,540*quality,960*quality,1,gl.RGBA,gl.UNSIGNED_BYTE,im);im.close()});gl.uniform1i(u('layers'),0);
+const canvas=$('out');const budget=createRenderBudget({maxScale:quality,adaptive:!forced});let rasterScale=quality;function resizeRaster(scale){rasterScale=scale;canvas.width=540*scale;canvas.height=960*scale;gl.viewport(0,0,canvas.width,canvas.height);gl.uniform1f(u('renderScale'),scale);}resizeRaster(quality);
+const names=[...['0','1'].flatMap(i=>['marked','over','rup','skin'].map(n=>`${i}-${n}.png`)),'mask.png','reserve.png','iris.png','over.png','socket.png','weights.png','motion-guards.png','0-arm-under.png','1-arm-under.png','0-arm-front.png','1-arm-front.png','arms-sealed-pm.png','arms-bare-pm.png','arms-marked-pm.png','lower-body-pm.png','coat-center-pm.png','coat-left-pm.png','coat-right-pm.png'];const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function waitNavigation(){while(parent!==window&&parent.document.documentElement.hasAttribute('data-interaction-busy'))await wait(60);}
+const tex=gl.createTexture();gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D_ARRAY,tex);gl.texStorage3D(gl.TEXTURE_2D_ARRAY,1,gl.RGBA8,540*quality,960*quality,names.length);texParams(gl.TEXTURE_2D_ARRAY);gl.uniform1i(u('layers'),0);
+async function loadLayers(){for(let i=0;i<names.length;i+=2){await waitNavigation();const batch=await Promise.allSettled(names.slice(i,i+2).map(image));try{for(let j=0;j<batch.length;j++){if(batch[j].status!=='fulfilled')throw batch[j].reason;await waitNavigation();gl.texSubImage3D(gl.TEXTURE_2D_ARRAY,0,0,0,i+j,540*quality,960*quality,1,gl.RGBA,gl.UNSIGNED_BYTE,batch[j].value);}}finally{for(const b of batch)if(b.status==='fulfilled')b.value.close();}await wait(0);}}
+const [fl,buf,breath,face,tailBuf,tailRespBuf]=await Promise.all([image('flames.png'),binary('malha-corporal.i16.gz').then(b=>new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),binary('modulacao-respiracao.f32'),binary('ancoragem-facial.f32'),binary('malha-caudas.i16.gz').then(b=>new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),binary('modulacao-caudas.f32'),loadLayers()]);
+await waitNavigation();
 gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,fl);texParams(gl.TEXTURE_2D);fl.close();gl.uniform1i(u('flames'),1);
 gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texStorage2D(gl.TEXTURE_2D,1,gl.RG32F,31,55);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.uniform1i(u('flow'),2);
 gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texStorage2D(gl.TEXTURE_2D,1,gl.RG32F,31,55);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);gl.uniform1i(u('tailFlow'),3);
@@ -135,14 +141,15 @@ const engine=makeEngine(),clocks=makeClocks(N,60);clocks.sync(0);
 const shared=window.fearnessSync=createSync();window.dispatchEvent(new Event('fearness-sync-ready'));
 let config={target:'normal',visible:false,motion:true,mobile:false,face:'hidden',coat:true},configured=false,painted=false,target='normal',coatPos=0,coatTarget=0,elapsed=0,clock=0,last=performance.now(),raf=0;
 const smooth=x=>{x=Math.min(1,Math.max(0,x));return x*x*(3-2*x)};
-const running=()=>config.visible&&!document.hidden&&config.motion;
+const running=()=>config.visible&&!document.hidden&&config.motion&&!config.suspended;
 const reportState=()=>shared.state(engine.state,engine.active,engine.controls);
 function requestDesired(){const t=routeTarget(target,ruptureReady(engine.controls));if(engine.route?.target===t||(!engine.active&&engine.state===t))return;engine.request(t);reportState();}
 function wake(){if(!raf)raf=requestAnimationFrame(tick);}
-function tick(now){raf=0;const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;if(!config.visible||document.hidden)return;render(running()?dt:0);if(running())wake();}
+let drawDeadline=0;
+function tick(now){raf=0;if(!running())return;if(drawDeadline&&now+1<drawDeadline){wake();return;}const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;drawDeadline=drawDeadline?Math.max(now,drawDeadline+1000/60):now+1000/60;const scale=budget.frame(now,config.mobile&&!engine.active&&config.face==='hidden'&&coatPos===coatTarget);if(scale!==rasterScale)resizeRaster(scale);render(dt);if(running())wake();}
 function configure(next){const old=config;config={...config,...next};target=Object.hasOwn(STABLE_STATES,config.target)?config.target:'normal';coatTarget=config.coat===false?1:0;const first=!configured||!painted;configured=true;
  if(first||!config.motion||!config.visible){engine.manual(stableControls(target));coatPos=coatTarget;reportState();}else if(old.target!==target){requestDesired();}
- shared.play(running());if(!running()&&raf){cancelAnimationFrame(raf);raf=0;}last=performance.now();if(painted&&(first||!config.motion||config.visible&&!old.visible))render(0);if(running())wake();
+ shared.play(running());if(!running()&&raf){cancelAnimationFrame(raf);raf=0;}if(old.suspended!==config.suspended||old.visible!==config.visible||old.motion!==config.motion){budget.reset();drawDeadline=0;last=performance.now();}if(painted&&!config.suspended&&(first||!config.motion||config.visible&&!old.visible))render(0);if(running())wake();
 }
 let lastMotion=null;
 function sampleField(data,x,y){const gx=x*30/539,gy=y*54/959,ix=Math.floor(gx),iy=Math.floor(gy),a=gx-ix,b=gy-iy;return [0,1].map(c=>{const i=(iy*31+ix)*2+c;return (1-b)*((1-a)*data[i]+a*data[i+2])+b*((1-a)*data[i+62]+a*data[i+64]);});}
@@ -151,9 +158,9 @@ for(let i=0;i<K;i++)field[i]=track[j*K+i]/16+br[N+i]*delta-fade*track[(N-1)*K+i]
 const tj=(j+1)%N, tf=clock-Math.floor(clock);for(let i=0;i<K;i++)tailField[i]=((1-tf)*tailTrack[j*K+i]+tf*tailTrack[tj*K+i])/32+tailResp[i]*delta;
 gl.activeTexture(gl.TEXTURE3);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,31,55,gl.RG,gl.FLOAT,tailField);gl.activeTexture(gl.TEXTURE2);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,31,55,gl.RG,gl.FLOAT,field);const headResp=sampleField(br.subarray(N),260,120);const a=[f[j*2]-f[0]-fade*(f[(N-1)*2]-f[0])+headResp[0]*delta,f[j*2+1]-f[1]-fade*(f[(N-1)*2+1]-f[1])+headResp[1]*delta];const hl=sampleField(field,118,510),hr=sampleField(field,405,510);gl.uniform2f(u('anchor'),...a);gl.uniform2f(u('handLeft'),...hl);gl.uniform2f(u('handRight'),...hr);const cl=sampleField(field,119,359),cr=sampleField(field,405,359);gl.uniform2f(u('cuffLeft'),...cl);gl.uniform2f(u('cuffRight'),...cr);lastMotion={anchor:a,left:hl,right:hr,cuffLeft:cl,cuffRight:cr};gl.uniform1i(u('frame'),Math.floor(elapsed*60)%180);for(const [n,v] of Object.entries({seal:c.seal,iris:c.iris,ov:c.over,ms:c.mask,mk:c.marks,rr:c.rupReserve*(1-c.rupOver),ro:c.rupOver,coat:smooth(coatPos)}))gl.uniform1f(u(n),v);gl.drawArrays(gl.TRIANGLES,0,3);
 reportState();shared.media(j,N,60,Math.floor(elapsed*60)%180);window.fearnessBodyDrawn=true;painted=true;window.siteEmbed?.drawn();}
-window.modularBody={configure,snapshot:()=>shared.snapshot(),stats:()=>({quality:quality===2?'hd':'sd',raster:[canvas.width,canvas.height],target,active:engine.active,coatProgress:smooth(coatPos),coat:coatTarget===0,sourceFrame:Math.floor(clock)%N,motion:lastMotion,controls:engine.controls,glError:gl.getError()})};
+window.modularBody={configure,snapshot:()=>shared.snapshot(),stats:()=>({quality:quality===2?'hd':'sd',rasterScale,renderFps:budget.fps,suspended:!!config.suspended,raster:[canvas.width,canvas.height],target,active:engine.active,coatProgress:smooth(coatPos),coat:coatTarget===0,sourceFrame:Math.floor(clock)%N,motion:lastMotion,controls:engine.controls,glError:gl.getError()})};
 window.dispatchEvent(new Event('site-body-api-ready'));
 render(0);if(gl.getError()!==gl.NO_ERROR)throw Error('Falha na primeira renderização WebGL');
-document.addEventListener('visibilitychange',()=>{shared.play(running());last=performance.now();if(running())wake();else if(raf){cancelAnimationFrame(raf);raf=0;}});if(running())wake();
+document.addEventListener('visibilitychange',()=>{shared.play(running());budget.reset();drawDeadline=0;last=performance.now();if(running())wake();else if(raf){cancelAnimationFrame(raf);raf=0;}});if(running())wake();
 }
 main().catch(e=>{console.error(e);window.siteEmbed?.fail(e.message);});
