@@ -747,3 +747,6 @@ html[data-layout=mobile][data-motion=off] .rupture-body figure.z:has(> .fr){marg
 /* 15.50: inline height is controlled by JS; never combine it with a collapsed grid track. */
 .visual-quadrants > .q > .d, .visual-quadrants > .q.open > .d {display:block;grid-template-rows:none;}
 .visual-detail-clip,.quadrant-inline-clip{display:flow-root;}
+
+/* Preserve last composited frame during active scrolling/swipe. Resume at the same phase. */
+html[data-interaction-busy] #bg,html[data-interaction-busy] #bg *,html[data-interaction-busy] section .ring,html[data-interaction-busy] section .bar,html[data-interaction-busy] section .bar *{animation-play-state:paused!important}
