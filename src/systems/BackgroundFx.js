@@ -1,3 +1,4 @@
+import {interactionBusy,INTERACTION_EVENT} from './interactionBudget.js';
 import {paletteFxColors} from './StatePalette.js';
 import {motionAllowed,getPreferences,activeQuality,SETTINGS_EVENT} from './preferences.js';
 // Uma única correspondência de estados para os dois layouts. Estado 4 = normal sem selos.
@@ -101,6 +102,7 @@ function draw(b){const age=clock-b.t0,g=Math.min(1,age/b.grow),fade=Math.max(0,1
 function clearFX(){bolts=[];x.clearRect(0,0,W,H);delete cv.dataset.fxAnimated;}
 function wakeFX(delay=0){clearTimeout(fxTimer);if(fxFrame)cancelAnimationFrame(fxFrame);fxFrame=0;if(document.hidden||!ambientMotion()){clearFX();return;}if(delay>0)fxTimer=setTimeout(()=>{fxFrame=requestAnimationFrame(f)},delay);else fxFrame=requestAnimationFrame(f)}
 function f(t){fxFrame=0;if(document.hidden||!ambientMotion()){clearFX();last=0;return}
+ if(interactionBusy()){last=0;lastDraw=0;return;}
  const mode=modeNow(),p=profiles[mode],soft=softMotion();
  if(mode!==fxTab){
   // Nunca deixar um raio convencional sobreviver à entrada na Rupture, nem qualquer efeito no Normal.
@@ -136,6 +138,7 @@ function fxVisibility(){last=0;lastDraw=0;if(document.hidden||!ambientMotion()){
 // Atributos dos corpos são alterados pelo React e pelo renderizador; ler apenas quando necessário.
 let activeProfile=modeNow();const profileObserver=new MutationObserver(()=>{const mode=modeNow();if(mode!==activeProfile){activeProfile=mode;if(!mode||profiles[mode].flame!==profiles[fxTab]?.flame)clearFX();wakeFX(0)}});
 profileObserver.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['data-st','data-state','data-presented','data-modular-ready','data-t']});
+listen(document,INTERACTION_EVENT,e=>{if(e.detail){clearTimeout(fxTimer);cancelAnimationFrame(fxFrame);fxFrame=0;last=0;lastDraw=0;}else wakeFX(0);});
 listen(document,SETTINGS_EVENT,()=>{const d=Math.min(devicePixelRatio||1,mobileFX||activeQuality()==='performance'?1:1.5);if(cv.width!==Math.round(W*d)||cv.height!==Math.round(H*d))rs();fxVisibility()});listen(document,'visibilitychange',fxVisibility);listen(reduced,'change',fxVisibility);listen(desktopMotion,'change',fxVisibility);listen(document,'fearness:tab',()=>{last=0;wakeFX(0)});wakeFX(0);
 return ()=>{profileObserver.disconnect();ac.abort();clearTimeout(rsT);clearTimeout(fxTimer);cancelAnimationFrame(fxFrame);cv.remove();};
 }

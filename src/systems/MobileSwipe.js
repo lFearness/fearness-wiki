@@ -1,3 +1,4 @@
+import {setNavigationBusy} from './interactionBudget.js';
 import {motionAllowed} from './preferences.js';
 import {stopQuadrantScroll} from './QuadrantScroll.js';
 export const TAB_SLIDE_MS=450;
@@ -6,8 +7,9 @@ export function installMobileSwipe({show,getActive,getScroll,anticipate=()=>{},r
  const $=s=>document.querySelector(s), tabs=[0,1,2], reduced=matchMedia('(prefers-reduced-motion: reduce)'),dq=matchMedia('(min-width:1000px)'),nav=$('#nav');
 
  const ac=new AbortController();const listen=(target,event,fn,options={})=>target.addEventListener(event,fn,{...(typeof options==='boolean'?{capture:options}:options),signal:ac.signal});
+ const blockTouch=e=>{if(visual?.click&&e.touches.length===1)e.preventDefault()};
  const drain=()=>{const pending=queued;queued=null;if(pending!==null)navigate(pending)};
- const commitTab=(i,opts)=>{document.documentElement.classList.add('nav-swipe-commit');clearVisual();show(i,opts);commitFrame=requestAnimationFrame(()=>{commitFrame=requestAnimationFrame(()=>{commitFrame=0;document.documentElement.classList.remove('nav-swipe-commit');drain()})})};
+ const commitTab=(i,opts)=>{if(!desktop)setNavigationBusy(true);document.documentElement.classList.add('nav-swipe-commit');clearVisual();show(i,opts);commitFrame=requestAnimationFrame(()=>{commitFrame=requestAnimationFrame(()=>{commitFrame=0;document.documentElement.classList.remove('nav-swipe-commit');if(!desktop)setNavigationBusy(false);drain()})})};
  const main=document.querySelector('main'),fingers=new Set();let gesture=null,visual=null,suppressUntil=0,queued=null;
  const edge=24,chrome=[document.querySelector('#root h1'),document.querySelector(desktop?'#content>.sub':'#root>.sub'),nav].filter(Boolean);
  let pendingFrame=0,commitFrame=0,desktopFrame=0;
@@ -15,8 +17,8 @@ export function installMobileSwipe({show,getActive,getScroll,anticipate=()=>{},r
  // A seleção visual não altera o painel ativo nem os controles até o encaixe.
  function previewSelection(next){nav.dataset.slideSelection=String(next);[...nav.children].forEach((b,i)=>b.classList.toggle('nav-slide-target',i===next));}
  function clearSelection(){delete nav.dataset.slideSelection;[...nav.children].forEach(b=>b.classList.remove('nav-slide-target'));}
- function clearVisual(){if(pendingFrame){cancelAnimationFrame(pendingFrame);pendingFrame=0}if(desktopFrame){cancelAnimationFrame(desktopFrame);desktopFrame=0}if(!visual)return;clearSelection();for(const animation of visual.animations||[])animation.cancel();clearTimeout(visual.timer);if(visual.endNode&&visual.onEnd)visual.endNode.removeEventListener('transitionend',visual.onEnd);document.documentElement.style.removeProperty('--swipe-ms');for(const p of [visual.out,visual.in,...chrome])if(p){p.classList.remove('nav-swipe-out','nav-swipe-preview','nav-swipe-settle','nav-swipe-chrome');for(const prop of ['transform','left','top','width','clip-path'])p.style.removeProperty(prop)}document.documentElement.classList.remove('nav-swiping');visual=null}
- const stopSwipe=()=>{gesture=null;queued=null;clearVisual();if(commitFrame){cancelAnimationFrame(commitFrame);commitFrame=0;document.documentElement.classList.remove('nav-swipe-commit')}};
+ function clearVisual(){document.removeEventListener('touchmove',blockTouch);if(pendingFrame){cancelAnimationFrame(pendingFrame);pendingFrame=0}if(desktopFrame){cancelAnimationFrame(desktopFrame);desktopFrame=0}if(!visual){if(!desktop&&!document.documentElement.classList.contains('nav-swipe-commit'))setNavigationBusy(false);return;}clearSelection();for(const animation of visual.animations||[])animation.cancel();clearTimeout(visual.timer);if(visual.endNode&&visual.onEnd)visual.endNode.removeEventListener('transitionend',visual.onEnd);document.documentElement.style.removeProperty('--swipe-ms');for(const p of [visual.out,visual.in,...chrome])if(p){p.classList.remove('nav-swipe-out','nav-swipe-preview','nav-swipe-settle','nav-swipe-chrome');for(const prop of ['transform','left','top','width','clip-path'])p.style.removeProperty(prop)}document.documentElement.classList.remove('nav-swiping');visual=null;if(!desktop&&!document.documentElement.classList.contains('nav-swipe-commit'))setNavigationBusy(false);}
+ const stopSwipe=()=>{gesture=null;queued=null;clearVisual();if(commitFrame){cancelAnimationFrame(commitFrame);commitFrame=0;document.documentElement.classList.remove('nav-swipe-commit')}if(!desktop)setNavigationBusy(false);};
  function place(v,move){
   v.move=move;v.out.style.transform='translate3d('+move+'px,0,0)';
   if(v.in){v.in.style.transform='translate3d('+(move+v.dir*v.W)+'px,0,0)';chromeAt(v,Math.min(1,Math.abs(move)/v.W));}
@@ -28,12 +30,13 @@ export function installMobileSwipe({show,getActive,getScroll,anticipate=()=>{},r
   if(!motionAllowed()||reduced.matches){anticipate(next);return}
   if(visual&&(visual.next!==next||visual.dir!==dir))clearVisual();
   if(!visual){
+   if(!desktop)setNavigationBusy(true);
    const out=$('#s'+g.tab),r=out.getBoundingClientRect(),incoming=next>=0&&next<tabs.length?$('#s'+next):null,fromY=scrollY;
    const base=main.getBoundingClientRect().top+fromY+(parseFloat(getComputedStyle(main).paddingTop)||0),navNatural=main.getBoundingClientRect().top+fromY-nav.offsetHeight,sticky=parseFloat(getComputedStyle(nav).top)||0;
    const navTop=nav.getBoundingClientRect().top,tail=Math.max(0,document.documentElement.scrollHeight-(r.bottom+fromY));
    const bounds=main.getBoundingClientRect();
    visual={out,in:incoming,next,dir,W,timer:0,fromY,targetY:fromY,navDelta:0,left:r.left,right:r.right,clipLeft:bounds.left,clipRight:bounds.right,outTop:r.top,inTop:0,click:requested!==null};
-   document.documentElement.classList.add('nav-swiping');out.classList.add('nav-swipe-out');
+   document.documentElement.classList.add('nav-swiping');out.classList.add('nav-swipe-out');if(visual.click)document.addEventListener('touchmove',blockTouch,{passive:false});
    if(incoming){
     // Reservar a geometria das imagens antes de medir a prévia, mesmo sem rede.
     incoming.querySelectorAll('img[data-src]').forEach(im=>{const sz=imageSizes[im.dataset.src];if(sz){im.width=sz[0];im.height=sz[1]}});
@@ -48,7 +51,7 @@ export function installMobileSwipe({show,getActive,getScroll,anticipate=()=>{},r
  }
  function settle(commit,next){
   if(pendingFrame){cancelAnimationFrame(pendingFrame);pendingFrame=0}
-  const v=visual;if(!v){if(commit)commitTab(next,{swipe:true});return}if(!motionAllowed()||reduced.matches){clearVisual();if(commit)commitTab(next,{swipe:true});return}
+  const v=visual;if(!v){if(commit)commitTab(next,{swipe:true});else if(!desktop)setNavigationBusy(false);return}if(!motionAllowed()||reduced.matches){clearVisual();if(commit)commitTab(next,{swipe:true});return}
   if(commit){previewSelection(next);if(!desktop&&nav.contains(document.activeElement)&&document.activeElement!==nav.children[next]&&nav.dataset.input==='pointer')document.activeElement.blur();}
   const distance=Math.abs((commit?-v.dir*v.W:0)-(v.move||0));
   if(distance<1){if(commit)commitTab(next,{swipe:true,targetY:v.targetY});else{clearVisual();drain()}return}
@@ -81,7 +84,6 @@ export function installMobileSwipe({show,getActive,getScroll,anticipate=()=>{},r
  }
  listen(window,'wheel',e=>{if(visual?.click)e.preventDefault()},{passive:false});
  listen(window,'keydown',e=>{if(visual?.click&&!e.target.closest?.('button,input,select,textarea,[contenteditable]')&&['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key))e.preventDefault()},{capture:true});
- listen(document,'touchmove',e=>{if(visual?.click&&e.touches.length===1)e.preventDefault()},{passive:false});
  listen(document,'pointerdown',e=>{
   suppressUntil=0;if(!desktop)nav.dataset.input='pointer';if(desktop||e.pointerType!=='touch'||visual?.endNode||commitFrame)return;fingers.add(e.pointerId);
   if(fingers.size!==1){stopSwipe();return}if(visual)clearVisual();gesture=null;
@@ -91,7 +93,7 @@ export function installMobileSwipe({show,getActive,getScroll,anticipate=()=>{},r
   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,tab:getActive(),locked:false};
  },{capture:true,passive:true});
  listen(nav,'keydown',()=>{nav.dataset.input='keyboard'},{capture:true});
- listen(document,'pointermove',e=>{const g=gesture;if(!g||g.id!==e.pointerId)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;if(!g.locked){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)*1.1){gesture=null;return}if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.5)return;g.locked=true}g.dx=dx;if(!pendingFrame)pendingFrame=requestAnimationFrame(()=>{pendingFrame=0;if(gesture===g)render(g,g.dx)})},{passive:true});
+ listen(document,'pointermove',e=>{const g=gesture;if(!g||g.id!==e.pointerId)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;if(!g.locked){if(Math.abs(dy)>12&&Math.abs(dy)>Math.abs(dx)*1.1){gesture=null;return}if(Math.abs(dx)<12||Math.abs(dx)<Math.abs(dy)*1.5)return;g.locked=true;setNavigationBusy(true)}g.dx=dx;if(!pendingFrame)pendingFrame=requestAnimationFrame(()=>{pendingFrame=0;if(gesture===g)render(g,g.dx)})},{passive:true});
  function finish(e){if(e.pointerType!=='touch')return;fingers.delete(e.pointerId);const g=gesture;if(!g||g.id!==e.pointerId)return;gesture=null;const dx=e.clientX-g.x,dy=e.clientY-g.y,next=g.tab+(dx<0?1:-1),threshold=Math.max(60,Math.min(100,innerWidth*.13));const moved=g.locked||Math.abs(dx)>=threshold&&Math.abs(dx)>Math.abs(dy)*1.65;const commit=e.type==='pointerup'&&!fingers.size&&getActive()===g.tab&&Math.abs(dx)>=threshold&&Math.abs(dx)>Math.abs(dy)*1.45&&next>=0&&next<tabs.length;
   if(moved)suppressUntil=performance.now()+450;if(g.locked&&Number.isFinite(g.dx)&&pendingFrame)render(g,g.dx);if(commit&&(!visual||visual.next!==next))render(g,dx);settle(commit,next);
  }

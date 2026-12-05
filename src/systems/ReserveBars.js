@@ -1,3 +1,4 @@
+import {interactionBusy,INTERACTION_EVENT} from './interactionBudget.js';
 import {SETTINGS_EVENT} from './preferences.js';
 // Barras de energia (reserva, reserva × limite, reserva da Rupture e as três de encerramento).
 // Sistema imperativo e independente do React: o relógio de cada barra só corre enquanto ela está visível.
@@ -132,13 +133,13 @@ export function createReserveBars(root, { motion = () => true } = {}) {
   const configs = [[p1, null], [p2, overloadState], [p3, activationState], ...endBars.map((p, i) => [p, [voluntaryState, ruptureOverloadState, metabolicState][i]])];
   const byElement = new Map(configs.map(([p, state]) => { clocks.set(p, { state, t: 0 }); return [p.w, p]; }));
   function run(t) {
-    frame = 0; if (document.hidden || !visible.size) return;
+    frame = 0; if (document.hidden || interactionBusy() || !visible.size) return;
     const dt = last ? t - last : 0; last = t;
     for (const p of visible) { const c = clocks.get(p); if (!c || p === p1) continue; if (motion()) c.t = advanceReserveClock(c.t, dt); paintReserve(p, ...c.state(c.t)); }
     if (motion() && [...visible].some(p => p !== p1)) frame = requestAnimationFrame(run);
   }
   function sync() {
-    if (document.hidden || !visible.size) { if (frame) cancelAnimationFrame(frame); frame = 0; last = 0; return; }
+    if (document.hidden || interactionBusy() || !visible.size) { if (frame) cancelAnimationFrame(frame); frame = 0; last = 0; return; }
     if (!frame && [...visible].some(p => p !== p1)) { last = 0; frame = requestAnimationFrame(run); }
   }
   const io = new IntersectionObserver(entries => {
@@ -153,6 +154,7 @@ export function createReserveBars(root, { motion = () => true } = {}) {
   for (const [p, state] of configs) { io.observe(p.w); if (state) paintReserve(p, ...state(0)); }
   // Revalidar na troca de aba, rolagem e redimensionamento: o observador sozinho pode manter o estado anterior.
   const refresh = raf1(() => {
+    if(interactionBusy())return;
     for (const [p] of configs) {
       let on = isVisible(p.w); const end = detailOwner(p.w);
       if (end) { const d = document.getElementById(end.getAttribute('aria-controls')), r = p.w.getBoundingClientRect(), dr = d.getBoundingClientRect(); on = on && end.classList.contains('open') && r.bottom > dr.top && r.top < dr.bottom; }
@@ -165,6 +167,7 @@ export function createReserveBars(root, { motion = () => true } = {}) {
   const onClosed = () => {
     if (!q('#q3 .end-quad.open')) { for (const p of endBars) { clocks.get(p).t = 0; visible.delete(p); p.w.classList.remove('running'); paintReserve(p, ...clocks.get(p).state(0)); } sync(); }
   };
+  const onInteraction=()=>{if(interactionBusy())sync();else refresh();};document.addEventListener(INTERACTION_EVENT,onInteraction);
   document.addEventListener('fearness:tab', refresh); addEventListener('scroll', refresh, { passive: true }); addEventListener('resize', refresh, { passive: true });
   document.addEventListener('visibilitychange', onVis); endQuad.addEventListener('q:closed', onClosed);
   const mqReduced = matchMedia('(prefers-reduced-motion: reduce)'); mqReduced.addEventListener('change', sync);document.addEventListener(SETTINGS_EVENT,sync);
@@ -172,7 +175,7 @@ export function createReserveBars(root, { motion = () => true } = {}) {
     refresh,
     destroy() {
       io.disconnect(); cancelAnimationFrame(frame);
-      document.removeEventListener('fearness:cycle', onCycle); document.removeEventListener('fearness:tab', refresh);
+      document.removeEventListener(INTERACTION_EVENT,onInteraction);document.removeEventListener('fearness:cycle', onCycle); document.removeEventListener('fearness:tab', refresh);
       removeEventListener('scroll', refresh); removeEventListener('resize', refresh); document.removeEventListener('visibilitychange', onVis);
       endQuad.removeEventListener('q:closed', onClosed); mqReduced.removeEventListener('change', sync);document.removeEventListener(SETTINGS_EVENT,sync); endGroup.remove(); endQuad.classList.remove('end-quad');
     }
