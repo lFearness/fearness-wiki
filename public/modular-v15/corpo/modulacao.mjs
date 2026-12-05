@@ -2,27 +2,13 @@
 export const GROUPS=['respiracao','cabelo','pelagem'];
 export const PRESETS={normal:[[.75,.85],[1,1],[1,1]],sobrecarga:[[1.5,.85],[1,1],[1,1]],rupture:[[.75,1.2],[1,1],[1,1]],'rupture-sobrecarga':[[1.5,1.2],[1,1],[1,1]]};
 export const wrap=(x,n)=>((x%n)+n)%n;
-// The measured source has a shallow turnaround at the 1196-frame seam.
-// Correct only the desired respiration, not the source tracking/subtraction.
-// C2 compact bump: zero value, slope and curvature at the untouched edges.
-export function correctedBreath(signal){
- const n=signal.length,out=new Float32Array(signal);
- if(n!==1196)return out; // calibrated only for the current body source
- const center=3,radius=130,target=-1.38,depth=Math.max(0,signal[center]-target);
- for(let i=0;i<n;i++){
-   const d=wrap(i-center+n/2,n)-n/2;
-   const u=Math.max(0,1-(d/radius)**2);
-   out[i]=signal[i]-depth*u*u*u;
- }
- return out;
-}
 export function makeModel(meta,body,residual){
  const n=meta.frames,[gw,gh]=meta.grid,k=gw*gh*2;
  if(body.length!==n+k||residual.length!==2*n*k)throw Error('Dimensões da modulação incompatíveis');
- const signal=body.subarray(0,n),field=body.subarray(n),breath=correctedBreath(signal);
+ const signal=body.subarray(0,n),field=body.subarray(n);
  const sample=(a,t,stride,j=0,off=0)=>{t=wrap(t,n);const i=Math.floor(t),q=t-i;return a[off+i*stride+j]*(1-q)+a[off+((i+1)%n)*stride+j]*q;};
- return {n,gw,gh,k,signal,breath,field,residual,delta(source,phases,amps,out=new Float32Array(k)){
-   const b=sample(breath,phases[0],1)*amps[0]-sample(signal,source,1);
+ return {n,gw,gh,k,signal,field,residual,delta(source,phases,amps,out=new Float32Array(k)){
+   const b=sample(signal,phases[0],1)*amps[0]-sample(signal,source,1);
    for(let j=0;j<k;j++){let v=field[j]*b;for(let g=0;g<2;g++){const off=g*n*k;v+=sample(residual,phases[g+1],k,j,off)*amps[g+1]-sample(residual,source,k,j,off);}out[j]=v;}
    return out;
  }};

@@ -1,9 +1,9 @@
-import {allowPrewarm,createPrewarm} from '../desempenho-conjunto.mjs';
+import {allowPrewarm,createPrewarm} from '../../desempenho-conjunto.mjs';
 const $=id=>document.getElementById(id),box=$('site-face'),face=$('site-face-view'),canvas=$('out');
 let config={target:'normal',visible:false,motion:true,mobile:false,face:'hidden'},loaded=false,ready=false,shown=false,firstDraw=false,failed=false,lastDrawState='',lastReport='',reportedBody='',faceFailed=false,faceTimer=0,faceRetries=0,reportedFace='',retryFaceTimer=0;
 const send=(type,data={})=>parent.dispatchEvent(new CustomEvent('fearness:modular',{detail:{source:window,type,...data}}));
 const renderer=()=>face.contentWindow?.faceRenderer;
-function load(){if(loaded)return;loaded=true;ready=false;const width=(canvas.clientWidth||0)*.84*Math.min(2,window.devicePixelRatio||1);face.src='../rosto/integrado.html?v=15.30&lite='+(width>960?'0':'1')+'&attempt='+faceRetries;}
+function load(){if(loaded)return;loaded=true;ready=false;const width=(canvas.clientWidth||0)*.84*Math.min(2,window.devicePixelRatio||1);face.src='../../rosto/integrado.html?v=15.30&lite='+(width>960?'0':'1')+'&attempt='+faceRetries;}
 const warm=createPrewarm({idle:cb=>typeof requestIdleCallback==='function'?requestIdleCallback(cb):setTimeout(cb,900),cancel:id=>typeof cancelIdleCallback==='function'?cancelIdleCallback(id):clearTimeout(id),canRun:()=>config.visible&&!config.mobile&&allowPrewarm({saveData:navigator.connection?.saveData,memory:navigator.deviceMemory,hidden:document.hidden,enabled:true})&&!window.fearnessSync?.snapshot().active,load});
 function pendingFace(){if(reportedFace){reportedFace='';send('face-pending');}}
 function faceError(message){if(faceFailed)return;faceFailed=true;clearTimeout(faceTimer);faceTimer=0;shown=false;pendingFace();renderer()?.stop();box.hidden=true;face.hidden=true;if(faceRetries<2){faceRetries++;ready=false;loaded=false;lastDrawState='';faceFailed=false;face.src='about:blank';retryFaceTimer=setTimeout(()=>{retryFaceTimer=0;if(config.visible&&config.face!=='hidden'){load();update();}},500*faceRetries);}else send('face-error',{message});}
@@ -20,4 +20,4 @@ window.siteEmbed={isMobile:()=>config.mobile,configure(next){config={...config,.
 window.addEventListener('site-body-api-ready',()=>{window.modularBody.configure(config);send('api');window.fearnessSync.subscribe(update);});
 window.addEventListener('fearness-face-event',e=>{const d=e.detail;if(d.type==='ready'){if(!renderer())return;ready=true;update();}else if(d.type==='draw'&&shown){lastDrawState=d.state;clearTimeout(faceTimer);faceTimer=0;update();}else if(d.type==='waiting'){if(!config.mobile)box.hidden=true;lastDrawState='';pendingFace();}else if(d.type==='error'){faceError(d.message);}});
 canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();window.siteEmbed.fail('Contexto gráfico perdido');});
-$('source').addEventListener('error',()=>window.siteEmbed.fail('Vídeo-base indisponível'));
+
