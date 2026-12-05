@@ -2,7 +2,7 @@ import FaceZoomHint from './FaceZoomHint.jsx';
 import {yieldWarm} from '../systems/PreloadQueue.js';
 import {useEffect,useRef,useState} from 'react';
 import {motionAllowed,SETTINGS_EVENT} from '../systems/preferences.js';
-import {stageCaptions,stageZoom} from '../content/stage.js';
+import {stageCaptions} from '../content/stage.js';
 import ProtectedText from './ProtectedText.jsx';
 export const NAMES=['normal','sobrecarga','rupture','reserva','sem-selo','reserva-sem-selo','rupture-reserva','rupture-sobrecarga'];
 export const MODULAR_BODY_POSTERS=NAMES.map(name=>`modular-v15/corpo/v6/posters/com-sobretudo/${name}.webp`);
@@ -11,8 +11,8 @@ let coatVisible=true;
 const COAT_EVENT="fearness:coat-change";
 export default function ModularStage({index,mobile=false,primary=false,onFailure}){
  const frame=useRef(null),fig=useRef(null),wanted=useRef({}),timer=useRef(0),failed=useRef(false);
- const [attempt,setAttempt]=useState(0);const retries=useRef(0),retryTimer=useRef(0),generation=useRef(0);
- const recover=message=>{if(failed.current)return;failed.current=true;const node=fig.current;if(node){node.dataset.modularError=String(message);node.dataset.modularStatus='recovering';}console.warn('Fearness: falha modular',message);reportReady();if(retries.current<2){retries.current++;setReady(false);setBodyPresented(null);setBusy(false);setFaceFailed(false);setFacePresented(null);setLoaded(false);const gen=++generation.current;clearTimeout(retryTimer.current);retryTimer.current=setTimeout(()=>{if(gen!==generation.current)return;failed.current=false;setAttempt(x=>x+1);setLoaded(true)},1000*retries.current);}else{if(node)node.dataset.modularStatus='fallback';onFailure?.(message);}};
+ const [attempt,setAttempt]=useState(0),[staticFallback,setStaticFallback]=useState(false);const retries=useRef(0),retryTimer=useRef(0),generation=useRef(0);
+ const recover=message=>{if(failed.current)return;failed.current=true;const node=fig.current;if(node){node.dataset.modularError=String(message);node.dataset.modularStatus='recovering';}console.warn('Fearness: falha modular',message);reportReady();if(retries.current<2){retries.current++;setReady(false);setBodyPresented(null);setBusy(false);setFaceFailed(false);setFacePresented(null);setLoaded(false);const gen=++generation.current;clearTimeout(retryTimer.current);retryTimer.current=setTimeout(()=>{if(gen!==generation.current)return;failed.current=false;setAttempt(x=>x+1);setLoaded(true)},1000*retries.current);}else{setStaticFallback(true);setReady(false);setLoaded(false);setBodyPresented(null);setBusy(false);setFacePresented(null);setFaceFailed(true);if(node)node.dataset.modularStatus='fallback';onFailure?.(message);}};
  const [coat,setCoat]=useState(()=>coatVisible);
  useEffect(()=>{const sync=()=>setCoat(coatVisible);window.addEventListener(COAT_EVENT,sync);sync();return()=>window.removeEventListener(COAT_EVENT,sync);},[]);
  const toggleCoat=e=>{e.stopPropagation();coatVisible=!coatVisible;setCoat(coatVisible);window.dispatchEvent(new Event(COAT_EVENT));};
@@ -42,24 +42,24 @@ export default function ModularStage({index,mobile=false,primary=false,onFailure
  const close=()=>{setFacePresented(null);setOpen(false);};
  const onKeyDown=e=>{if(e.key==='Escape'){close();e.preventDefault();}};
  const bodyMatches=bodyPresented!==null;
- const showBody=ready&&bodyMatches;
+ const showBody=!staticFallback&&ready&&bodyMatches;
  const posterIndex=mobile?index:(ready?presented:index);
  const bodyPoster=coat?MODULAR_BODY_POSTERS[posterIndex]:`modular-v15/corpo/v6/posters/sem-sobretudo/${NAMES[posterIndex]}.webp`;
- const faceIndex=ready?presented:index;
+ const faceIndex=ready&&!staticFallback?presented:index;
  const faceMatches=facePresented===NAMES[faceIndex];
- const waitingBody=visible&&!showBody&&motionAllowed();
- const waitingFace=visible&&open&&!faceFailed&&(!ready||!faceMatches)&&motionAllowed();
- const caption=mobile&&open?'Rosto':stageCaptions[presented];
- const figure=<figure id={mobile?(primary?'bigf':undefined):'stagefig'} className={(mobile?'z'+(primary?' big':''):'')+(open?' face-zoom-open':'')} ref={fig} data-state={index} data-st={index} data-presented={presented} data-modular-ready={String(ready)} data-modular-attempt={attempt} aria-busy={busy||undefined} onClick={mobile?close:undefined}>
+ const waitingBody=visible&&!staticFallback&&!showBody&&motionAllowed();
+ const waitingFace=visible&&open&&!staticFallback&&!faceFailed&&(!ready||!faceMatches)&&motionAllowed();
+ const shownIndex=staticFallback?index:presented;
+ const caption=mobile&&open?'Rosto':stageCaptions[shownIndex];
+ const figure=<figure id={mobile?(primary?'bigf':undefined):'stagefig'} className={(mobile?'z'+(primary?' big':''):'')+(open?' face-zoom-open':'')} ref={fig} data-state={index} data-st={index} data-presented={shownIndex} data-static-fallback={String(staticFallback)} data-modular-ready={String(ready)} data-modular-attempt={attempt} aria-busy={busy||undefined} onClick={mobile?close:undefined}>
   <div className={mobile?'fr modular-frame':'fr sf modular-frame'}>
    <img className="modular-poster" src={bodyPoster} style={{visibility:showBody?'hidden':'visible'}} alt="" aria-hidden="true"/>
-   {loaded&&<iframe ref={frame} className={'modular-iframe'+(showBody?' ready':'')} key={attempt} src={`modular-v15/corpo/v6/index.html?v=15.51&attempt=${attempt}${new URLSearchParams(window.location.search).get('quality')==='full'?'&quality=full':''}`} title="Animação de Fearness" allow="autoplay" tabIndex={-1} onLoad={send}/>}
-   {visible&&open&&!faceFailed&&(!ready||!faceMatches)&&<img key={FACE_POSTERS[faceIndex]} className={mobile?'modular-mobile-face-preview':'modular-desktop-face-preview'} src={FACE_POSTERS[faceIndex]} alt="Rosto de Fearness" decoding="async"/>}
-   {visible&&faceFailed&&open&&<video className={'modular-face-fallback '+(open?'full':'')} src={stageZoom[presented].vid} poster={FACE_POSTERS[faceIndex]} autoPlay={motionAllowed()&&visible} muted loop playsInline aria-label="Rosto de Fearness"/>}
+   {loaded&&!staticFallback&&<iframe ref={frame} className={'modular-iframe'+(showBody?' ready':'')} key={attempt} src={`modular-v15/corpo/v6/index.html?v=15.51.1&attempt=${attempt}${new URLSearchParams(window.location.search).get('quality')==='full'?'&quality=full':''}`} title="Animação de Fearness" allow="autoplay" tabIndex={-1} onLoad={send}/>}
+   {visible&&open&&(staticFallback||faceFailed||!ready||!faceMatches)&&<img key={FACE_POSTERS[faceIndex]} className={mobile?'modular-mobile-face-preview':'modular-desktop-face-preview'} src={FACE_POSTERS[faceIndex]} alt="Rosto de Fearness" decoding="async"/>}
    {waitingBody&&!waitingFace&&<span className="modular-local-loading body-loading" role="status" aria-label="Preparando animação corporal"/>}
    {waitingFace&&<span className="modular-local-loading face-loading" role="status" aria-label="Preparando animação facial"/>}
    {mobile?<button type="button" className={'modular-mobile-hotspot'+(open?' enlarged':'')} aria-label={open?'Fechar rosto':'Ampliar rosto'} aria-expanded={open} onClick={e=>{e.stopPropagation();toggle()}} onKeyDown={onKeyDown}/>:<button type="button" className="face-hotspot" aria-label="Ampliar rosto" aria-expanded={open} onMouseEnter={()=>setOpen(true)} onMouseLeave={close} onBlur={close} onClick={()=>setOpen(true)} onKeyDown={e=>{onKeyDown(e);if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}}}/>}
-   {!open&&<button type="button" className="stage-coat-toggle" disabled={!ready} aria-pressed={!coat} aria-label={coat?'Retirar sobretudo':'Recolocar sobretudo'} onClick={toggleCoat}>
+   {!open&&<button type="button" className="stage-coat-toggle" disabled={!ready&&!staticFallback} aria-pressed={!coat} aria-label={coat?'Retirar sobretudo':'Recolocar sobretudo'} onClick={toggleCoat}>
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round">
      <path d="M9 3.5 5 5.2 2.5 12.5 6 14l1.1-3.8L6 21h12l-1.1-10.8L18 14l3.5-1.5L19 5.2 15 3.5l-3 2.7L9 3.5Z"/>
      <path d="m9 3.5 1.2 6 1.8-3.3 1.8 3.3L15 3.5M12 9.5V21M8 14.5h2M14 14.5h2"/>
@@ -67,7 +67,7 @@ export default function ModularStage({index,mobile=false,primary=false,onFailure
     </svg>
    </button>}
   </div>
-  <figcaption id={mobile?undefined:'stcap'}><span className="stage-caption-name" aria-live="polite"><span className="stage-caption-transition" key={caption}><ProtectedText>{mobile&&open?'Rosto':stageCaptions[presented]}</ProtectedText></span></span><FaceZoomHint mobile={mobile} open={open}/></figcaption>
+  <figcaption id={mobile?undefined:'stcap'}><span className="stage-caption-name" aria-live="polite"><span className="stage-caption-transition" key={caption}><ProtectedText>{caption}</ProtectedText></span></span><FaceZoomHint mobile={mobile} open={open}/></figcaption>
  </figure>;
  return mobile?figure:<aside id="stage" aria-label="Fearness em destaque">{figure}</aside>;
 }
