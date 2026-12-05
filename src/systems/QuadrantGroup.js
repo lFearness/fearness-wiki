@@ -20,18 +20,31 @@ export const configureQuadrants = e => { env = { ...env, ...e }; };
 const pillarClips = [["anulacao", "Animação ilustrativa. A anulação pode ocorrer em qualquer região do corpo, mediante contato direto e ação consciente."], ["absorcao", "Animação ilustrativa do fluxo energético interno decorrente da absorção."], ["conversao", "Animação ilustrativa da distribuição interna de energia para o aprimoramento físico."], ["dissipacao", "Animação ilustrativa. A dissipação não se restringe ao soco, podendo ocorrer por meio de qualquer golpe."]];
 function pillarMarkup(i) {
   const item = pillarClips[i]; if (!item) return '';
-  const [slug, caption] = item, base = 'assets/videos/pilares/' + slug;
-  return '<span class="pillar-demo" style="display:block;clear:both;max-width:420px;margin:16px auto 2px;text-align:center">' +
-    '<video data-pillar-video data-src="' + base + '.mp4" poster="' + base + '.jpg" width="960" height="720" muted playsinline loop preload="none" aria-label="' + caption + '" style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:8px"></video>' +
+  const [slug, caption] = item, base = new URL('assets/videos/pilares/' + slug, document.baseURI).href;
+  return '<span class="pillar-demo" style="display:block;clear:both;width:100%;max-width:420px;margin:16px auto 2px;text-align:center">' +
+    '<video data-pillar-video src="' + base + '.mp4" poster="' + base + '.jpg" width="960" height="720" muted playsinline loop preload="none" aria-label="' + caption + '" style="display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:contain;background:#fff;border-radius:8px;visibility:visible;opacity:1;position:static"></video>' +
     '<small style="display:block;font:400 .68rem/1.35 sans-serif;letter-spacing:normal;margin-top:5px;color:var(--mut,inherit)">' + caption + '</small></span>';
 }
 function setupPillarPlayback(g) {
   const entries = [...g.querySelectorAll('video[data-pillar-video]')].map(video => ({video, card:video.closest('.q'), visible:false}));
-  let disposed = false;
+  let disposed = false, lastWidth = -1, raf = 0;
+  const cards = [...g.querySelectorAll(':scope > .q')];
+  // Equaliza somente títulos/resumos, sem incluir a altura do detalhe aberto.
+  const equalize = (force=false) => {
+    if (disposed || !g.clientWidth || (!force && g.clientWidth === lastWidth)) return;
+    lastWidth=g.clientWidth;
+    for (const selector of [':scope > b', ':scope > .t']) {
+      const nodes=cards.map(c=>c.querySelector(selector)).filter(Boolean);
+      nodes.forEach(n=>n.style.minHeight='0px');
+      const h=Math.max(0,...nodes.map(n=>n.offsetHeight));
+      nodes.forEach(n=>n.style.minHeight=h+'px');
+    }
+  };
   const sync = ({video,card,visible}) => {
+    if (!disposed && card.classList.contains('open') && video.preload === 'none') video.preload = 'metadata';
     const play = !disposed && visible && card.classList.contains('open') && !document.hidden && env.motion();
     if (!play) { video.pause(); return; }
-    if (video.dataset.src) { video.src = video.dataset.src; delete video.dataset.src; }
+    video.defaultMuted = true; video.playsInline = true;
     video.muted = true;
     if (video.paused) video.play().catch(()=>{});
   };
@@ -39,17 +52,22 @@ function setupPillarPlayback(g) {
   const observer = typeof IntersectionObserver === 'function' ? new IntersectionObserver(changes => {
     for (const change of changes) {
       const entry = entries.find(e => e.video === change.target);
-      if (entry) { entry.visible = change.isIntersecting && change.intersectionRatio >= .20; sync(entry); }
+      if (entry) { entry.visible = change.isIntersecting && change.intersectionRatio > 0; sync(entry); }
     }
-  }, {threshold:[0,.20]}) : null;
+  }, {threshold:[0,.01]}) : null;
   const checkFallback = () => { if (observer) return; for (const entry of entries) { const r=entry.video.getBoundingClientRect(); entry.visible=r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight; } syncAll(); };
-  const onClick = () => requestAnimationFrame(()=>{if(!disposed){checkFallback();syncAll();}});
+  const onClick = () => { if (!disposed && !raf) raf=requestAnimationFrame(()=>{raf=0;if(!disposed){equalize();checkFallback();syncAll();}}); };
+  const ro = typeof ResizeObserver==='function' ? new ResizeObserver(onClick) : null;
+  ro?.observe(g);
+  window.addEventListener('resize',onClick,{passive:true});
+  document.fonts?.ready.then(()=>{if(!disposed){equalize(true);onClick();}});
+  onClick();
   const onClose = () => syncAll();
-  for (const entry of entries) { observer?.observe(entry.video); entry.card.addEventListener('q:closed',onClose); }
+  for (const entry of entries) { observer?.observe(entry.video); entry.card.addEventListener('q:closed',onClose); entry.card.addEventListener('q:opened',onClick); }
   g.addEventListener('click',onClick); document.addEventListener('visibilitychange',syncAll);
   document.addEventListener('fearness:tab',onClick);
   if(!observer) window.addEventListener('scroll',checkFallback,{passive:true});
-  return () => { disposed=true; observer?.disconnect(); g.removeEventListener('click',onClick); document.removeEventListener('visibilitychange',syncAll); document.removeEventListener('fearness:tab',onClick); window.removeEventListener('scroll',checkFallback); for (const entry of entries) { entry.card.removeEventListener('q:closed',onClose); entry.video.pause(); entry.video.removeAttribute('src'); } };
+  return () => { disposed=true; cancelAnimationFrame(raf); ro?.disconnect(); window.removeEventListener('resize',onClick); observer?.disconnect(); g.removeEventListener('click',onClick); document.removeEventListener('visibilitychange',syncAll); document.removeEventListener('fearness:tab',onClick); window.removeEventListener('scroll',checkFallback); for (const entry of entries) { entry.card.removeEventListener('q:closed',onClose); entry.card.removeEventListener('q:opened',onClick); entry.video.pause(); entry.video.removeAttribute('src'); } };
 }
 
 function loadImg(img) {
@@ -202,7 +220,7 @@ export function buildQuadrants(g, id, data) {
   g.classList.toggle('visual-quadrants', visual);
   data.forEach((d, i) => {
     const b = document.createElement('button');
-    b.className = 'q'; b.id=id+'-card-'+i; b.setAttribute('aria-expanded', 'false');
+    b.className = 'q'; b.id=id+'-card-'+i; if(id==='q1'){b.style.minWidth='0';b.style.alignSelf='start';} b.setAttribute('aria-expanded', 'false');
     const img = d[3] ? '<img class="qi" decoding="async" data-src="' + d[3] + '" alt="' + d[0] + '">' : '';
     const copy = highlight(d[2], d[4]);
     const content = visual ? '<div class="visual-detail-clip"><div class="visual-detail-content"><div class="visual-detail-copy">' + copy + '</div>' + img + '</div></div>' : '<div class="quadrant-inline-clip"><div class="quadrant-inline-content">' + img + copy + (id === 'q1' ? pillarMarkup(i) : '') + '</div></div>';
@@ -218,7 +236,7 @@ export function buildQuadrants(g, id, data) {
       stopQuadrantScroll(); const before={offset:b.getBoundingClientRect().top};
       if (visual) { if (o) qClose(b, true); }
       else g.querySelectorAll('.q').forEach(card=>qClose(card,o&&card===b));
-      if (!o) { b.querySelectorAll('img[data-src]').forEach(loadImg); qOpen(b); const rec=widePanels.get(g);{scrollRecords.set(b,before);if(rec?.b===b)rec.scrollRecord=before;followQuadrant(b,{opening:true,detail:rec?.b===b?rec.panel:b.querySelector('.d'),record:before,motion:env.motion(),mobile:!env.isDesktop()});} }
+      if (!o) { b.querySelectorAll('img[data-src]').forEach(loadImg); qOpen(b); b.dispatchEvent(new Event('q:opened')); const rec=widePanels.get(g);{scrollRecords.set(b,before);if(rec?.b===b)rec.scrollRecord=before;followQuadrant(b,{opening:true,detail:rec?.b===b?rec.panel:b.querySelector('.d'),record:before,motion:env.motion(),mobile:!env.isDesktop()});} }
     };
     const detail = b.querySelector('.d');
     detail.addEventListener('click', e => {
