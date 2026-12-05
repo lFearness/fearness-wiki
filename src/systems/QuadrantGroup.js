@@ -17,7 +17,7 @@ export const configureQuadrants = e => { env = { ...env, ...e }; };
 
 function loadImg(img) {
   if (!img.dataset.src) return;
-  const url = img.dataset.src, size = imageSizes.imageSizes[url];
+  const url = img.dataset.src, size = imageSizes.imageSizes[url] || imageSizes.imageSizes[url.split('?')[0]];
   if (size) { img.width = size[0]; img.height = size[1]; }
   img.decoding = 'async'; img.src = url; delete img.dataset.src;
 }
@@ -39,14 +39,17 @@ function animateInline(b, opening) {
   void d.offsetHeight;
   b.classList.toggle('open', opening); b.setAttribute('aria-expanded', String(opening));
   d.setAttribute('aria-hidden', String(!opening)); d.inert = !opening;
-  const target = opening ? d.scrollHeight : 0;
+  // Measure the natural content, not the collapsed/clipped wrapper.
+  const inner = d.querySelector('.visual-detail-content,.quadrant-inline-content');
+  const natural = inner ? Math.ceil(inner.getBoundingClientRect().height + (parseFloat(getComputedStyle(inner).marginTop)||0) + (parseFloat(getComputedStyle(inner).marginBottom)||0)) : 0;
+  const target = opening ? Math.max(d.scrollHeight,natural) : 0;
   const settle = () => {
     inlineTimers.delete(d); delete d.dataset.heightAnimating;
     if (opening && b.classList.contains('open')) { d.style.height = ''; d.dataset.heightSettled = ''; }
     else { d.style.height = '0px'; delete d.dataset.heightSettled; }
   };
   if (!env.motion()) { settle(); return; }
-  d.style.height = `${target}px`;
+  requestAnimationFrame(() => { if (d.hasAttribute('data-height-animating') && b.classList.contains('open') === opening) d.style.height = `${target}px`; });
   inlineTimers.set(d, setTimeout(settle, QUADRANT_DURATION + 40));
 }
 function qOpenInline(b) { animateInline(b, true); }
