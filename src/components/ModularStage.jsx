@@ -14,8 +14,8 @@ export default function ModularStage({index,mobile=false,primary=false,onFailure
  const [attempt,setAttempt]=useState(0),[staticFallback,setStaticFallback]=useState(false);const retries=useRef(0),retryTimer=useRef(0),generation=useRef(0);
  const recover=message=>{if(failed.current)return;failed.current=true;const node=fig.current;if(node){node.dataset.modularError=String(message);node.dataset.modularStatus='recovering';}console.warn('Fearness: falha modular',message);reportReady();if(retries.current<2){retries.current++;setReady(false);setBodyPresented(null);setBusy(false);setFaceFailed(false);setFacePresented(null);setLoaded(false);const gen=++generation.current;clearTimeout(retryTimer.current);retryTimer.current=setTimeout(()=>{if(gen!==generation.current)return;failed.current=false;setAttempt(x=>x+1);setLoaded(true)},1000*retries.current);}else{setStaticFallback(true);setReady(false);setLoaded(false);setBodyPresented(null);setBusy(false);setFacePresented(null);setFaceFailed(true);if(node)node.dataset.modularStatus='fallback';onFailure?.(message);}};
  const [coat,setCoat]=useState(()=>coatVisible);
- useEffect(()=>{const sync=()=>setCoat(coatVisible);window.addEventListener(COAT_EVENT,sync);sync();return()=>window.removeEventListener(COAT_EVENT,sync);},[]);
- const toggleCoat=e=>{e.stopPropagation();coatVisible=!coatVisible;setCoat(coatVisible);window.dispatchEvent(new Event(COAT_EVENT));};
+ useEffect(()=>{const sync=()=>{setCoat(coatVisible);setFacePresented(null);};window.addEventListener(COAT_EVENT,sync);sync();return()=>window.removeEventListener(COAT_EVENT,sync);},[]);
+ const toggleCoat=e=>{e.stopPropagation();coatVisible=!coatVisible;setFacePresented(null);setCoat(coatVisible);window.dispatchEvent(new Event(COAT_EVENT));};
  const [facePresented,setFacePresented]=useState(null);
  const [bodyPresented,setBodyPresented]=useState(null);
  const [loaded,setLoaded]=useState(!mobile),[ready,setReady]=useState(false),[visible,setVisible]=useState(!mobile),[open,setOpen]=useState(false),[presented,setPresented]=useState(index),[busy,setBusy]=useState(false),[faceFailed,setFaceFailed]=useState(false);
@@ -46,6 +46,7 @@ export default function ModularStage({index,mobile=false,primary=false,onFailure
  const posterIndex=mobile?index:(ready?presented:index);
  const bodyPoster=coat?MODULAR_BODY_POSTERS[posterIndex]:`modular-v15/corpo/v6/posters/sem-sobretudo/${NAMES[posterIndex]}.webp`;
  const faceIndex=ready&&!staticFallback?presented:index;
+ const facePoster=coat?FACE_POSTERS[faceIndex]:FACE_POSTERS[faceIndex].replace('/posters/','/posters/sem-sobretudo/');
  const faceMatches=facePresented===NAMES[faceIndex];
  const waitingBody=visible&&!staticFallback&&!showBody&&motionAllowed();
  const waitingFace=visible&&open&&!staticFallback&&!faceFailed&&(!ready||!faceMatches)&&motionAllowed();
@@ -54,8 +55,8 @@ export default function ModularStage({index,mobile=false,primary=false,onFailure
  const figure=<figure id={mobile?(primary?'bigf':undefined):'stagefig'} className={(mobile?'z'+(primary?' big':''):'')+(open?' face-zoom-open':'')} ref={fig} data-state={index} data-st={index} data-presented={shownIndex} data-static-fallback={String(staticFallback)} data-modular-ready={String(ready)} data-modular-attempt={attempt} aria-busy={busy||undefined} onClick={mobile?close:undefined}>
   <div className={mobile?'fr modular-frame':'fr sf modular-frame'}>
    <img className="modular-poster" src={bodyPoster} style={{visibility:showBody?'hidden':'visible'}} alt="" aria-hidden="true"/>
-   {loaded&&!staticFallback&&<iframe ref={frame} className={'modular-iframe'+(showBody?' ready':'')} key={attempt} src={`modular-v15/corpo/v6/index.html?v=15.51.8&attempt=${attempt}${['full','hd','sd','lite'].includes(new URLSearchParams(window.location.search).get('quality'))?'&quality='+new URLSearchParams(window.location.search).get('quality'):''}`} title="Animação de Fearness" allow="autoplay" tabIndex={-1} onLoad={send}/>}
-   {visible&&open&&(staticFallback||faceFailed||!ready||!faceMatches)&&<img key={FACE_POSTERS[faceIndex]} className={mobile?'modular-mobile-face-preview':'modular-desktop-face-preview'} src={FACE_POSTERS[faceIndex]} alt="Rosto de Fearness" decoding="async"/>}
+   {loaded&&!staticFallback&&<iframe ref={frame} className={'modular-iframe'+(showBody?' ready':'')} key={attempt} src={`modular-v15/corpo/v6/index.html?v=15.51.9&attempt=${attempt}${['full','hd','sd','lite'].includes(new URLSearchParams(window.location.search).get('quality'))?'&quality='+new URLSearchParams(window.location.search).get('quality'):''}`} title="Animação de Fearness" allow="autoplay" tabIndex={-1} onLoad={send}/>}
+   {visible&&open&&(staticFallback||faceFailed||!ready||!faceMatches)&&<img key={facePoster} className={mobile?'modular-mobile-face-preview':'modular-desktop-face-preview'} src={facePoster} alt="Rosto de Fearness" decoding="async"/>}
    {waitingBody&&!waitingFace&&<span className="modular-local-loading body-loading" role="status" aria-label="Preparando animação corporal"/>}
    {waitingFace&&<span className="modular-local-loading face-loading" role="status" aria-label="Preparando animação facial"/>}
    {mobile?<button type="button" className={'modular-mobile-hotspot'+(open?' enlarged':'')} aria-label={open?'Fechar rosto':'Ampliar rosto'} aria-expanded={open} onClick={e=>{e.stopPropagation();toggle()}} onKeyDown={onKeyDown}/>:<button type="button" className="face-hotspot" aria-label="Ampliar rosto" aria-expanded={open} onMouseEnter={()=>setOpen(true)} onMouseLeave={close} onBlur={close} onClick={()=>setOpen(true)} onKeyDown={e=>{onKeyDown(e);if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}}}/>}
