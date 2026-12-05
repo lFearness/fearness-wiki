@@ -2,7 +2,6 @@ import {interactionBusy,INTERACTION_EVENT} from './interactionBudget.js';
 import {motionAllowed,getPreferences,activeQuality,SETTINGS_EVENT} from './preferences.js';
 import {resolveMedia} from './mediaPolicy.js';
 import {route} from './stageRoutes.js';
-import {bodyUrls} from '../content/stage.js';
 import { decodedImage,getClip,hasClip } from './MediaLoader.js';
 import { combinedUrls } from './data/media.shared.js';
 // Uma fila especulativa por layout; foreground continua direto e nunca depende dela.
@@ -20,6 +19,14 @@ export function priorityList(media,tab){
  const body=media.bodyVideos.filter(u=>!/-normal-sobrecarga|-sobrecarga-normal/.test(u)),poster=media.mainBodies.map(b=>b.poster);
  const clips=Object.values(combinedUrls).flat();
  return [...new Set([...body,...poster,...imageGroups,...interaction.filter(u=>/\.webp/.test(u)),...interaction.filter(u=>/\.mp4/.test(u)),...clips,...order.flatMap(i=>media.mediaGroups[i]||[])])];
+}
+// A fonte de verdade é o manifesto do layout, não os exports legados de stage.js.
+// Índices ausentes (módulo novo, sem clipes convencionais) não geram requisições.
+export function nearbyBodyClips(media,stage){
+ const urls=media.bodyVideos||[], indices=media.bodyIndices;
+ const byIndex=new Map(urls.map((url,i)=>[indices?.[i]??i,url]));
+ const next=stage===2?[6,7]:stage===6?[2,7]:stage===7?[6,2]:stage===1?[0,2]:stage===3?[0,5,1]:[3,4,1];
+ return [...new Set([stage,...next].flatMap(n=>route(stage,n).flatMap(e=>[e.clip,e.to])).filter(i=>Number.isInteger(i)&&i>=8).map(i=>byIndex.get(i)).filter(Boolean))];
 }
 const isBody=(media,url)=>media.bodyVideos.includes(url);
 const isClip=u=>/\/video\/(olhos|mascara|selo)-/.test(u);
@@ -40,8 +47,7 @@ export function installPreloadQueue(media,{mobile=false}={}){
   if(foreground||interactionBusy()||Date.now()<pauseUntil||document.querySelector('section.on [aria-busy="true"],#stagefig[aria-busy="true"],.face-zoom-open')){schedule(450);return}
   const tab=Number(document.body.dataset.t)||0;
   const stage=Number(document.body.dataset.st)||0;
-  const related=mobile?[]:[...new Set([stage,...(stage===2?[6,7]:stage===6?[2,7]:stage===7?[6,2]:stage===1?[0,2]:stage===3?[0,5,1]:[3,4,1])].flatMap(n=>route(stage,n).flatMap(e=>[e.clip,e.to]).filter(Number.isInteger)).map(i=>bodyUrls[i]).filter(Boolean))];
-  const near=mobile?media.mainBodies.filter(b=>b.tab===tab).map(b=>b.video):related.filter(u=>!bodyUrls.slice(0,8).includes(u));
+  const near=mobile?media.mainBodies.filter(b=>b.tab===tab).map(b=>b.video).filter(Boolean):nearbyBodyClips(media,stage);
   const order=[...new Set([...media.mainBodies.filter(b=>b.tab===tab).map(b=>b.poster),...(media.exposedMedia[tab]||[]),...near,...(media.interactionMedia[tab]||[]),...priorityList(media,tab).filter(u=>/\.webp(?:\?|$)/.test(u))])];
   const principal=media.bodyVideos.filter(u=>!/-normal-sobrecarga|-sobrecarga-normal/.test(u));
   if(!motionAllowed())principal.forEach(u=>done.add(u));
