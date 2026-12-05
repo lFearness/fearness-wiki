@@ -29,12 +29,11 @@ vec4 over=L(p,15);c=mix(c,over.rgb,over.a*smoothstep(.30,.91,ro));if(p.y<91.||p.
 // never place a second contour on an existing arm.
 vec2 outfitPoint(vec2 p,vec2 d,bool bare){
  if(bare)d*=L(p,17).b;
- else {
-   // Match the rigid forearm at the cuff, with a smooth local blend into cloth.
-   float xw=p.x<270.?smoothstep(54.,66.,p.x)*(1.-smoothstep(176.,190.,p.x)):smoothstep(333.,347.,p.x)*(1.-smoothstep(458.,472.,p.x));
-   float yw=smoothstep(315.,342.,p.y)*(1.-smoothstep(382.,410.,p.y));
-   d=mix(d,p.x<270.?cuffLeft:cuffRight,xw*yw);
- }
+
+ // Same full-strength cuff anchor in both wardrobes. The arms use it too.
+ float xw=p.x<270.?smoothstep(38.,55.,p.x)*(1.-smoothstep(180.,198.,p.x)):smoothstep(313.,332.,p.x)*(1.-smoothstep(471.,489.,p.x));
+ float yw=smoothstep(292.,330.,p.y)*(1.-smoothstep(410.,460.,p.y));
+ d=mix(d,p.x<270.?cuffLeft:cuffRight,xw*yw);
  d=mix(d,anchor,L(p+anchor,18).b);
  return clamp(p+d,vec2(0.),sz-1.);
 }
@@ -44,12 +43,8 @@ vec4 armSample(vec2 q){
  return mix(L(q,23),mix(L(q,24),L(q,25),m),seal);
 }
 vec4 armAt(vec2 p,vec2 d,bool bare){
- // Same wrist translation over the whole fist, including transparent edge pixels.
- // Smoothly join to the existing upper-arm motion well above the fingers.
- vec2 rigid=p.x<270.?handLeft:handRight;
- // With coat: one translation for every pixel of the forearm and hand.
- // Without coat: preserve the previously accepted V6 motion.
- vec2 motion=bare?mix(d,rigid,smoothstep(395.,480.,p.y)):(p.x<270.?cuffLeft:cuffRight);
+ // One rigid translation for the entire forearm and hand, in both wardrobes.
+ vec2 motion=p.x<270.?cuffLeft:cuffRight;
  vec2 q=clamp(p+motion,vec2(0.),sz-1.);
  if(q.y<347.||q.y>578.)return vec4(0.);
  vec4 arm=armSample(q);
