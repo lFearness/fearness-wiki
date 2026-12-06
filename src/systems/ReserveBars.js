@@ -158,7 +158,10 @@ export function createReserveBars(root, { motion = () => true } = {}) {
   function run(t) {
     frame=0;if(disposed||document.hidden||interactionBusy()||!visible.size||!motion()){sync();return;}
     const dt=last?t-last:0;last=t;
-    for(const p of visible){const c=clocks.get(p);if(!c||p===p1)continue;
+    for (const p of visible) {
+      if (p === p1) continue;
+      const c = clocks.get(p);
+      if (!c) continue;
       if(p.media){const v=p.media.v; if(!p.media.failed&&v.readyState>=1)c.t=v.currentTime*1000;}
       else c.t=advanceReserveClock(c.t,dt);
       paintReserve(p,...c.state(c.t));
