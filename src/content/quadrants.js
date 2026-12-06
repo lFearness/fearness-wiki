@@ -38,8 +38,8 @@ export const quadrants = {
   ],
   [
    "Conversão",
-   "Energia vira aprimoramento físico e motor.",
-   "A energia armazenada é convertida instantaneamente em aprimoramentos físicos e motores, distribuídos entre força bruta, velocidade, tempo de reação, resistência, aceleração e outras funções.<br><br>Quanto mais energia em uma ação, maior seu potencial, dentro da reserva disponível. Fearness controla a intensidade e a duração dos aprimoramentos conforme a quantidade de energia disponível e sua distribuição durante o combate.",
+   "A energia potencializa seus atributos naturais.",
+   "A energia armazenada é convertida instantaneamente em aprimoramentos físicos e motores, intensificando os atributos naturais de Fearness, como força bruta, velocidade, tempo de reação, resistência e aceleração.<br><br>A intensidade dos aprimoramentos é determinada pela quantidade de energia empregada e pela eficiência da conversão. Fearness controla a distribuição da energia conforme as exigências do combate.",
    0,
    "KP"
   ],
@@ -59,30 +59,30 @@ export const quadrants = {
   ],
   [
    "Efeitos",
-   "Vazamento instável e danos progressivos.",
-   "Durante a Sobrecarga, a instabilidade do reservatório provoca o vazamento passivo e progressivo da energia armazenada até seu esvaziamento completo, causando consequências físicas e metabólicas e danos progressivos ao corpo.<br><br>Fearness mantém a capacidade de converter e dissipar a energia restante. Anulação e absorção ficam indisponíveis. A intensidade dos efeitos acompanha a quantidade de energia armazenada e o esforço empregado por Fearness, diminuindo progressivamente conforme o reservatório se esvazia.<br><br>O reservatório possui uma capacidade máxima de tolerância à Sobrecarga. Ultrapassar a tolerância do organismo pode provocar consequências fatais."
+   "Elevado potencial físico sob instabilidade energética.",
+   "Durante a Sobrecarga, a instabilidade do reservatório provoca o vazamento passivo e progressivo da energia armazenada, interrompendo temporariamente a anulação e a absorção.<br><br>A conversão e a dissipação permanecem disponíveis, e a quantidade elevada de energia possibilita aprimoramentos físicos e motores superiores aos obtidos em condições estáveis.<br><br>Os danos ao organismo são inicialmente leves e se intensificam conforme a quantidade de energia armazenada e a permanência nesse estado.<br><br>O reservatório possui uma capacidade máxima de tolerância à Sobrecarga, cuja superação pode provocar consequências fatais."
   ],
   [
    "Como termina",
    "Quando a reserva chega a zero.",
-   "A Sobrecarga termina quando a reserva chega a zero e o reservatório recupera sua estabilidade. O vazamento passivo esvazia progressivamente a reserva, e Fearness pode acelerar esse processo por meio da dissipação.<br><br>Controlar a dissipação é decisivo para sua sobrevivência e eficiência em combate."
+   "A Sobrecarga termina quando a reserva chega a zero e o reservatório recupera sua estabilidade, restabelecendo a anulação e a absorção.<br><br>Fearness pode acelerar esse processo por meio da dissipação, aproveitando a energia acumulada para intensificar suas ações enquanto reduz a duração da Sobrecarga e limita a progressão dos danos."
   ]
  ],
  "q3": [
   [
    "Transformação e ativação",
    "Selos removidos + Excedente energético.",
-   "A Rupture é ativada quando Fearness, com os selos removidos, possui energia acima da capacidade convencional do reservatório. A energia excedente sustenta a transformação, que amplia temporariamente a capacidade de armazenamento por meio de uma reserva adicional.<br><br>A expansão estabiliza o excedente inicial e restabelece a anulação e a absorção. Fearness mantém a reserva convencional e pode acumular e converter mais energia, prolongando seus aprimoramentos e intensificando suas ações."
+   "A Rupture é ativada quando Fearness, com os selos removidos, possui energia acima da capacidade convencional do reservatório. A energia excedente sustenta a transformação, que amplia temporariamente a capacidade de armazenamento por meio de uma reserva adicional.<br><br>A expansão estabiliza o excedente inicial e restabelece a anulação e a absorção. A capacidade ampliada permite acumular maiores quantidades de energia, expandindo o potencial de aprimoramento físico e motor."
   ],
   [
    "Sobrecarga na transformação",
    "Um limite próprio, maior que o normal.",
-   "A Rupture possui um limite de armazenamento estável superior ao convencional. Ao concluir uma absorção que ultrapassa esse limite, a Sobrecarga desestabiliza o reservatório expandido, interrompe a anulação e a absorção e provoca o vazamento progressivo da energia acumulada.<br><br>Ao retornar à capacidade convencional, o excedente que sustenta a transformação se esgota, fazendo a máscara desaparecer e as marcas negras recuarem. A instabilidade energética permanece, mantendo a Sobrecarga ativa até a dissipação completa da reserva."
+   "A Rupture possui um limite de armazenamento estável superior ao convencional. Ao concluir uma absorção que ultrapassa esse limite, a Sobrecarga desestabiliza o reservatório expandido, interrompe a anulação e a absorção e provoca o vazamento progressivo da energia acumulada.<br><br>O volume de energia disponível proporciona um elevado potencial de aprimoramento físico e motor, cuja intensidade depende da eficiência da conversão.<br><br>Ao retornar à capacidade convencional, o excedente que sustenta a transformação se esgota, fazendo a máscara desaparecer e as marcas negras recuarem. A instabilidade energética permanece até a dissipação completa da reserva."
   ],
   [
    "Consequências e encerramento",
-   "Instabilidade metabólica crescente.",
-   "A permanência na Rupture provoca uma instabilidade metabólica progressiva, decorrente da superação contínua dos limites naturais do organismo. Sua intensidade aumenta conforme o tempo de duração da transformação."
+   "Instabilidade metabólica e perda progressiva de eficiência.",
+   "A permanência na Rupture provoca uma instabilidade metabólica progressiva, reduzindo a eficiência da conversão energética. Conforme aumenta a duração da transformação, uma quantidade cada vez maior de energia torna-se necessária para produzir o mesmo aprimoramento físico ou motor."
   ]
  ],
  "q0b": [
