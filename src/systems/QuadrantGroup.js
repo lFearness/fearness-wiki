@@ -18,14 +18,15 @@ export const configureQuadrants = e => { env = { ...env, ...e }; };
 
 // Demonstrações dos pilares: mídias locais, carregadas somente quando visíveis.
 const pillarClips = [["anulacao", "Animação ilustrativa. A anulação pode ocorrer em qualquer região do corpo, mediante contato direto e ação consciente."], ["absorcao", "Animação ilustrativa do fluxo energético interno decorrente da absorção."], ["conversao", "Animação ilustrativa da distribuição interna de energia para o aprimoramento físico."], ["dissipacao", "Animação ilustrativa. A dissipação não se restringe ao soco, podendo ocorrer por meio de qualquer golpe."]];
-function pillarMarkup(i) {
-  const item = pillarClips[i]; if (!item) return '';
+const overloadClips = [["iniciacao", "Animação ilustrativa da absorção que desencadeia a Sobrecarga."], ["efeitos", "Animação ilustrativa do vazamento energético passivo durante a Sobrecarga."], ["encerramento", "Animação ilustrativa do esgotamento da reserva e do retorno ao estado Normal."]];
+function pillarMarkup(i, id) {
+  const item = (id === 'q2' ? overloadClips : pillarClips)[i]; if (!item) return '';
   const [slug, caption] = item;
-  const base = new URL('assets/video/pilares/' + slug + '-v3', document.baseURI).href;
+  const base = new URL('assets/video/' + (id === 'q2' ? 'sobrecarga/' + slug + '-v1' : 'pilares/' + slug + '-v5'), document.baseURI).href;
   return '<div class="pillar-demo" data-pillar-base="'+base+'" style="display:block;clear:both;width:100%;max-width:420px;margin:16px auto 2px;text-align:center">' +
     '<div style="display:block;position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:#fff;border-radius:8px">'+
-    '<video data-pillar-video poster="'+base+'.jpg" width="720" height="540" muted playsinline webkit-playsinline loop preload="none" aria-label="'+caption+'" style="display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff"></video>'+
-    '<img data-pillar-fallback alt="'+caption+'" width="720" height="540" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff">'+
+    '<video data-pillar-video poster="'+base+'.png" width="1920" height="1440" muted playsinline webkit-playsinline loop preload="none" aria-label="'+caption+'" style="display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;image-rendering:auto;filter:none;transform:none"></video>'+
+    '<img data-pillar-fallback alt="'+caption+'" width="1920" height="1440" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;image-rendering:auto;filter:none;transform:none">'+
     '</div><small style="display:block;font:400 .68rem/1.35 sans-serif;letter-spacing:normal;margin-top:5px;color:var(--mut,inherit)">'+caption+'</small>'+ 
     '<small data-pillar-status role="status" style="display:none;font-size:.72rem;color:var(--mut,inherit)"></small></div>';
 }
@@ -52,7 +53,7 @@ function setupPillarPlayback(g) {
     if(disposed||e.mode==='fallback')return;
     clearTimeout(e.timer);e.timer=0;e.mode='fallback';e.video.pause();e.video.style.visibility='hidden';
     if(active(e)&&visible(e)&&env.motion()){e.fallback.src=e.base+'.webp';e.fallback.style.display='block';}
-    else {e.fallback.src=e.base+'.jpg';e.fallback.style.display='block';}
+    else {e.fallback.src=e.base+'.png';e.fallback.style.display='block';}
   }
   async function retry(e){
     if(disposed||e.mode==='fallback'||e.pending)return;
@@ -73,7 +74,7 @@ function setupPillarPlayback(g) {
       e.video.defaultMuted=true;e.video.muted=true;e.video.playsInline=true;
       e.video.preload='auto';e.video.src=e.base+'.mp4';e.video.load();
     }
-    if(!env.motion()||(!start&&!visible(e))){stop(e);if(e.mode==='fallback'){e.fallback.src=e.base+'.jpg';e.fallback.style.display='block';}return;}
+    if(!env.motion()||(!start&&!visible(e))){stop(e);if(e.mode==='fallback'){e.fallback.src=e.base+'.png';e.fallback.style.display='block';}return;}
     if(e.mode==='fallback'){
       const url=e.base+'.webp';if(e.fallback.getAttribute('src')!==url)e.fallback.src=url;
       e.fallback.style.display='block';e.video.style.visibility='hidden';return;
@@ -81,9 +82,9 @@ function setupPillarPlayback(g) {
     if(e.pending)return;
     if(e.video.paused){
       e.video.muted=true;
-      const p=e.video.play();p?.catch(err=>{if(!active(e)||!visible(e)||err.name==='AbortError')return;if(err.name==='NotAllowedError')fallback(e);else retry(e);});
+      const p=e.video.play();p?.catch(err=>{if(!active(e)||!visible(e)||err.name==='AbortError')return;if(err.name==='NotAllowedError')fallback(e);else if(e.video.error || err.name==='NotSupportedError')retry(e);});
     }
-    if(e.video.readyState<2&&!e.timer)e.timer=setTimeout(()=>{e.timer=0;if(active(e)&&visible(e)&&e.video.readyState<2)retry(e);},3500);
+    // Não trocar o MP4 HD por WebP apenas porque a decodificação demora.
   }
   const refresh=()=>{if(!disposed&&!raf)raf=requestAnimationFrame(()=>{raf=0;equalize();entries.forEach(e=>sync(e));});};
   const ro=typeof ResizeObserver==='function'?new ResizeObserver(refresh):null;ro?.observe(g);
@@ -91,7 +92,7 @@ function setupPillarPlayback(g) {
   for(const e of entries){
     io?.observe(e.box);
     listen(e.card,'q:opened',()=>{sync(e,true);refresh();});
-    listen(e.card,'q:closed',()=>stop(e));
+    listen(e.card,'q:closed',()=>{stop(e);if(e.video.readyState>0){try{e.video.currentTime=0;}catch(_){}}});
     listen(e.video,'playing',()=>{clearTimeout(e.timer);e.timer=0;});
     listen(e.video,'error',()=>{if(active(e))retry(e);});
     listen(e.fallback,'error',()=>{e.fallback.style.display='none';e.video.style.visibility='visible';e.status.textContent='Não foi possível carregar a animação. Verifique os arquivos da atualização.';e.status.style.display='block';});
@@ -255,7 +256,7 @@ export function buildQuadrants(g, id, data) {
     b.className = 'q'; b.id=id+'-card-'+i; if(id==='q1'){b.style.minWidth='0';b.style.alignSelf='start';} b.setAttribute('aria-expanded', 'false');
     const img = d[3] ? '<img class="qi" decoding="async" data-src="' + d[3] + '" alt="' + d[0] + '">' : '';
     const copy = highlight(d[2], d[4]);
-    const content = visual ? '<div class="visual-detail-clip"><div class="visual-detail-content"><div class="visual-detail-copy">' + copy + '</div>' + img + '</div></div>' : '<div class="quadrant-inline-clip"><div class="quadrant-inline-content">' + img + copy + (id === 'q1' ? pillarMarkup(i) : '') + '</div></div>';
+    const content = visual ? '<div class="visual-detail-clip"><div class="visual-detail-content"><div class="visual-detail-copy">' + copy + '</div>' + img + '</div></div>' : '<div class="quadrant-inline-clip"><div class="quadrant-inline-content">' + img + copy + ((id === 'q1' || id === 'q2') ? pillarMarkup(i, id) : '') + '</div></div>';
     b.innerHTML = (ROMAN.has(id) ? '<span class="n">' + ['I', 'II', 'III'][i] + '</span>' : '') + '<b>' + d[0] + '</b><span class="t">' + d[1] + '</span><i></i><div class="d">' + content + '</div>';
     // Reserva o tamanho intrínseco antes da primeira abertura (inclusive URLs versionadas).
     b.querySelectorAll('img[data-src]').forEach(img => {
@@ -284,7 +285,7 @@ export function buildQuadrants(g, id, data) {
     detail.id = id + '-detail-' + i; detail.setAttribute('aria-hidden', 'true'); detail.inert = true; b.setAttribute('aria-controls', detail.id);
     g.appendChild(b);
   });
-  const cleanupPillars = id === 'q1' ? setupPillarPlayback(g) : () => {};
+  const cleanupPillars = (id === 'q1' || id === 'q2') ? setupPillarPlayback(g) : () => {};
   return () => { cleanupPillars(); const rec = widePanels.get(g); if (rec) wideRestore(rec); g.replaceChildren(); };
 }
 

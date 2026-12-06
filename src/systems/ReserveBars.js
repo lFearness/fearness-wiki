@@ -40,36 +40,43 @@ export function activationState(t) {
   if (m < 8900) return [R, R, false, 'Reserva expandida', 1 - ez((m - 8500) / 400), 1];
   return [0, N, false, 'Reserva convencional', ez((m - 8900) / 500), 0];
 }
-function voluntaryState(t) {
-  const m = t % 7200;
-  if (m < 1100) return [R, R, false, 'Rupture estável', 1, 1];
-  if (m < 3900) return [lerp(R, N, (m - 1100) / 2800), R, false, 'Dissipando o excedente', 1, 1];
-  if (m < 4500) { const c = 1 - ez((m - 3900) / 600); return [N, N + (R - N) * c, false, 'Transformação encerrada', 1, c]; }
-  if (m < 6300) return [N, N, false, 'Reserva convencional estável', 1, 0];
-  if (m < 6750) return [N, N, false, 'Reserva convencional estável', 1 - ez((m - 6300) / 450), 0];
-  return [R, R, false, 'Rupture estável', ez((m - 6750) / 450), 1];
+// Tempos medidos nos MP4 aprovados. O vídeo é o relógio da demonstração;
+// não aplicar RESERVE_SPEED a estes três ciclos, para não criar desfasagem.
+export function voluntaryState(t) {
+  const m = t % 5500;
+  if (m < 1650) return [R, R, false, 'Rupture estável', 1, 1];
+  if (m < 2600) return [lerp(R, N, (m - 1650) / 950), R, false, 'Dissipando o excedente', 1, 1];
+  if (m < 3400) { const c = 1 - ez((m - 2600) / 800); return [N, N + (R - N) * c, false, 'Transformação encerrada', 1, c]; }
+  return [N, N, false, 'Reserva convencional estável', 1, 0];
 }
-function ruptureOverloadState(t) {
-  const m = t % 10800;
-  if (m < 1100) return [R, R, false, 'Rupture estável', 1, 1];
-  if (m < 2100) { const v = lerp(R, 1, (m - 1100) / 1000); return [v, R, false, v > R ? 'Concluindo absorção' : 'Reserva expandida', 1, 1]; }
-  if (m < 2700) return [1, R, true, 'SOBRECARGA: vazamento', 1, 1];
-  if (m < 4900) return [lerp(1, N, (m - 2700) / 2200), R, true, 'SOBRECARGA: vazamento', 1, 1];
-  if (m < 5500) { const c = 1 - ez((m - 4900) / 600); return [N, N + (R - N) * c, true, 'Rupture encerrada · Sobrecarga', 1, c]; }
-  if (m < 8400) return [lerp(N, 0, (m - 5500) / 2900), N, true, 'SOBRECARGA: vazamento', 1, 0];
-  if (m < 9900) return [0, N, false, 'Estabilidade restabelecida', 1, 0];
-  if (m < 10350) return [0, N, false, 'Estabilidade restabelecida', 1 - ez((m - 9900) / 450), 0];
-  return [R, R, false, 'Rupture estável', ez((m - 10350) / 450), 1];
+export function ruptureOverloadState(t) {
+  const m = t % 7500;
+  if (m < 2450) return [lerp(1, N, m / 2450), R, true, 'SOBRECARGA: vazamento', 1, 1];
+  if (m < 2900) { const c = 1 - ez((m - 2450) / 450); return [N, N + (R - N) * c, true, 'Rupture encerrada · Sobrecarga', 1, c]; }
+  if (m < 5900) return [lerp(N, 0, (m - 2900) / 3000), N, true, 'SOBRECARGA: vazamento', 1, 0];
+  return [0, N, false, 'Estabilidade restabelecida', 1, 0];
 }
-function metabolicState(t) {
-  const m = t % 7400;
-  if (m < 1300) return [R, R, false, 'Rupture ativa', 1, 1];
-  if (m < 3000) return [R, R, false, 'Instabilidade metabólica crescente', 1, 1];
-  if (m < 3600) return [R, R, false, 'Limite metabólico atingido', 1, 1];
-  if (m < 4350) { const c = 1 - ez((m - 3600) / 750), v = R * c; return [v, Math.max(N, v), false, 'Colapso do reservatório', 1, c]; }
-  if (m < 6500) return [0, N, false, 'Reserva esvaziada', 1, 0];
-  if (m < 6950) return [0, N, false, 'Reserva esvaziada', 1 - ez((m - 6500) / 450), 0];
-  return [R, R, false, 'Rupture ativa', ez((m - 6950) / 450), 1];
+export function metabolicState(t) {
+  const m = t % 3000;
+  if (m < 850) return [R, R, false, 'Rupture ativa', 1, 1];
+  if (m < 1180) return [R, R, false, 'Limite metabólico atingido', 1, 1];
+  if (m < 1350) { const c = 1 - ez((m - 1180) / 170), v = R * c; return [v, N + (R - N) * c, false, 'Colapso do reservatório', 1, c]; }
+  return [0, N, false, 'Reserva esvaziada', 1, 0];
+}
+const END_SLUGS=['voluntario','sobrecarga','limite-metabolico'];
+function createEndMedia(topic, i, title) {
+  const box=document.createElement('div'); box.className='end-video';
+  Object.assign(box.style,{display:'block',width:'100%',maxWidth:'420px',margin:'4px auto 18px',textAlign:'center',minWidth:'0'});
+  const v=document.createElement('video');
+  const base=new URL('assets/video/encerramentos/'+END_SLUGS[i]+'-v1',document.baseURI).href;
+  v.poster=base+'.png'; v.dataset.src=base+'.mp4'; v.width=1920;v.height=1440;
+  v.muted=true;v.defaultMuted=true;v.playsInline=true;v.loop=true;v.preload='none';
+  v.setAttribute('aria-label','Animação ilustrativa — '+title);
+  Object.assign(v.style,{display:'block',width:'100%',height:'auto',aspectRatio:'4 / 3',objectFit:'contain',background:'#fff',borderRadius:'8px',imageRendering:'auto',filter:'none',transform:'none'});
+  const caption=document.createElement('small');caption.textContent='Animação ilustrativa.';
+  Object.assign(caption.style,{display:'block',font:'400 .68rem/1.35 sans-serif',marginTop:'5px',color:'var(--mut,inherit)'});
+  box.append(v,caption);topic.appendChild(box);
+  return {v,box,failed:false,pending:false,caption};
 }
 
 // Percorre toda a extensão útil da faixa, sem perder o marcador na borda arredondada.
@@ -125,59 +132,67 @@ export function createReserveBars(root, { motion = () => true } = {}) {
     const topic = document.createElement('div'); topic.className = 'end-topic';
     const desc = document.createElement('div'); desc.className = 'end-description'; desc.innerHTML = highlight(endDescriptions[i]); topic.appendChild(desc);
     const el = document.createElement('div'); el.id = 'end-bar-' + i; topic.appendChild(el); endGroup.appendChild(topic);
-    return mkbar(el, title);
+    const p = mkbar(el, title); p.media=createEndMedia(topic,i,title); p.topic=topic; return p;
   });
 
-  // Relógios: cada barra só avança enquanto visível.
-  const clocks = new Map(), visible = new Set(); let frame = 0, last = 0;
+  // Os dois exemplos gerais mantêm o relógio original; os encerramentos usam currentTime do MP4.
+  const clocks = new Map(), visible = new Set(); let frame = 0, last = 0, disposed=false;
   const configs = [[p1, null], [p2, overloadState], [p3, activationState], ...endBars.map((p, i) => [p, [voluntaryState, ruptureOverloadState, metabolicState][i]])];
-  const byElement = new Map(configs.map(([p, state]) => { clocks.set(p, { state, t: 0 }); return [p.w, p]; }));
+  const ac=new AbortController();
+  const listen=(el,n,fn,opts={})=>el.addEventListener(n,fn,{...opts,signal:ac.signal});
+  for(const [p,state] of configs){clocks.set(p,{state,t:0});if(state)paintReserve(p,...state(0));}
+  const target=p=>p.topic||p.w;
+  function relevant(p){
+    const owner=detailOwner(p.w);if(owner&&!owner.classList.contains('open'))return false;
+    const el=target(p);if(!isVisible(el))return false;
+    if(owner){const d=document.getElementById(owner.getAttribute('aria-controls'));if(!d)return false;const r=el.getBoundingClientRect(),dr=d.getBoundingClientRect();if(r.bottom<=dr.top||r.top>=dr.bottom)return false;}
+    return true;
+  }
+  function playMedia(p){
+    const m=p.media;if(!m||m.failed||m.pending)return;
+    const v=m.v;if(!v.hasAttribute('src')){v.src=v.dataset.src;v.preload='auto';v.load();}
+    if(!v.paused)return;m.pending=true;v.muted=true;
+    const promise=v.play();if(promise)promise.catch(err=>{if(err.name!=='AbortError'&&!disposed&&(v.error||err.name==='NotAllowedError'||err.name==='NotSupportedError')){m.failed=true;m.caption.textContent='Animação indisponível. Reabra o bloco para tentar novamente.';}}).finally(()=>{m.pending=false;});else m.pending=false;
+  }
+  function pauseMedia(p){p.media?.v.pause();}
   function run(t) {
-    frame = 0; if (document.hidden || interactionBusy() || !visible.size) return;
-    const dt = last ? t - last : 0; last = t;
-    for (const p of visible) { const c = clocks.get(p); if (!c || p === p1) continue; if (motion()) c.t = advanceReserveClock(c.t, dt); paintReserve(p, ...c.state(c.t)); }
-    if (motion() && [...visible].some(p => p !== p1)) frame = requestAnimationFrame(run);
-  }
-  function sync() {
-    if (document.hidden || interactionBusy() || !visible.size) { if (frame) cancelAnimationFrame(frame); frame = 0; last = 0; return; }
-    if (!frame && [...visible].some(p => p !== p1)) { last = 0; frame = requestAnimationFrame(run); }
-  }
-  const io = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      const p = byElement.get(entry.target); if (!p) continue;
-      const owner = detailOwner(p.w);
-      const on = entry.isIntersecting && entry.intersectionRatio > 0 && p.w.closest('section.on') && (!owner || owner.classList.contains('open'));
-      if (on) { visible.add(p); p.w.classList.add('running'); } else { visible.delete(p); p.w.classList.remove('running'); }
+    frame=0;if(disposed||document.hidden||interactionBusy()||!visible.size||!motion()){sync();return;}
+    const dt=last?t-last:0;last=t;
+    for(const p of visible){const c=clocks.get(p);if(!c||p===p1)continue;
+      if(p.media){const v=p.media.v; if(!p.media.failed&&v.readyState>=1)c.t=v.currentTime*1000;}
+      else c.t=advanceReserveClock(c.t,dt);
+      paintReserve(p,...c.state(c.t));
     }
-    sync();
-  }, { threshold: 0 });
-  for (const [p, state] of configs) { io.observe(p.w); if (state) paintReserve(p, ...state(0)); }
-  // Revalidar na troca de aba, rolagem e redimensionamento: o observador sozinho pode manter o estado anterior.
-  const refresh = raf1(() => {
-    if(interactionBusy())return;
-    for (const [p] of configs) {
-      let on = isVisible(p.w); const end = detailOwner(p.w);
-      if (end) { const d = document.getElementById(end.getAttribute('aria-controls')), r = p.w.getBoundingClientRect(), dr = d.getBoundingClientRect(); on = on && end.classList.contains('open') && r.bottom > dr.top && r.top < dr.bottom; }
-      if (on) visible.add(p); else visible.delete(p);
-      p.w.classList.toggle('running', on);
-    }
-    sync();
-  });
-  const onVis = () => { if (document.hidden) { for (const p of visible) p.w.classList.remove('running'); sync(); } else refresh(); };
-  const onClosed = () => {
-    if (!q('#q3 .end-quad.open')) { for (const p of endBars) { clocks.get(p).t = 0; visible.delete(p); p.w.classList.remove('running'); paintReserve(p, ...clocks.get(p).state(0)); } sync(); }
-  };
-  const onInteraction=()=>{if(interactionBusy())sync();else refresh();};document.addEventListener(INTERACTION_EVENT,onInteraction);
-  document.addEventListener('fearness:tab', refresh); addEventListener('scroll', refresh, { passive: true }); addEventListener('resize', refresh, { passive: true });
-  document.addEventListener('visibilitychange', onVis); endQuad.addEventListener('q:closed', onClosed);
-  const mqReduced = matchMedia('(prefers-reduced-motion: reduce)'); mqReduced.addEventListener('change', sync);document.addEventListener(SETTINGS_EVENT,sync);
+    if([...visible].some(p=>p!==p1))frame=requestAnimationFrame(run);
+  }
+  function sync(){
+    const enabled=!disposed&&!document.hidden&&!interactionBusy()&&motion();
+    for(const p of endBars){if(enabled&&visible.has(p))playMedia(p);else pauseMedia(p);}
+    for(const [p] of configs)p.w.classList.toggle('running',enabled&&visible.has(p));
+    if(!enabled||![...visible].some(p=>p!==p1)){if(frame)cancelAnimationFrame(frame);frame=0;last=0;return;}
+    if(!frame){last=0;frame=requestAnimationFrame(run);}
+  }
+  const refresh=raf1(()=>{if(disposed)return;for(const [p] of configs){if(relevant(p))visible.add(p);else visible.delete(p);}sync();});
+  const io=new IntersectionObserver(refresh,{threshold:0});for(const [p] of configs)io.observe(target(p));
+  for(const p of endBars){const m=p.media;
+    listen(m.v,'error',()=>{if(disposed||!m.v.hasAttribute('src'))return;m.failed=true;m.caption.textContent='Animação indisponível. Reabra o bloco para tentar novamente.';sync();});
+    listen(m.v,'loadedmetadata',()=>{if(!visible.has(p)||!motion())m.v.pause();});
+    listen(m.v,'canplay',refresh);
+  }
+  const onVis=()=>{if(document.hidden)sync();else refresh();};
+  const onClosed=()=>{for(const p of endBars){const c=clocks.get(p);c.t=0;visible.delete(p);pauseMedia(p);if(p.media.v.readyState>=1){try{p.media.v.currentTime=0;}catch(_){}}paintReserve(p,...c.state(0));}sync();};
+  const onInteraction=()=>{if(interactionBusy())sync();else refresh();};listen(document,INTERACTION_EVENT,onInteraction);
+  listen(document,'fearness:tab',refresh);listen(window,'scroll',refresh,{passive:true,capture:true});listen(window,'resize',refresh,{passive:true});
+  listen(document,'visibilitychange',onVis);listen(endQuad,'q:closed',onClosed);listen(endQuad,'q:opened',()=>{for(const p of endBars){const m=p.media;if(m.failed){m.failed=false;m.caption.textContent='Animação ilustrativa.';m.v.removeAttribute('src');}}refresh();});
+  const mqReduced=matchMedia('(prefers-reduced-motion: reduce)');listen(mqReduced,'change',sync);listen(document,SETTINGS_EVENT,sync);
+  refresh();
   return {
     refresh,
     destroy() {
-      io.disconnect(); cancelAnimationFrame(frame);
-      document.removeEventListener(INTERACTION_EVENT,onInteraction);document.removeEventListener('fearness:cycle', onCycle); document.removeEventListener('fearness:tab', refresh);
-      removeEventListener('scroll', refresh); removeEventListener('resize', refresh); document.removeEventListener('visibilitychange', onVis);
-      endQuad.removeEventListener('q:closed', onClosed); mqReduced.removeEventListener('change', sync);document.removeEventListener(SETTINGS_EVENT,sync); endGroup.remove(); endQuad.classList.remove('end-quad');
+      disposed=true;ac.abort();io.disconnect();cancelAnimationFrame(frame);
+      document.removeEventListener('fearness:cycle',onCycle);
+      for(const p of endBars){pauseMedia(p);p.media.v.removeAttribute('src');p.media.v.load();}
+      endGroup.remove();endQuad.classList.remove('end-quad');
     }
   };
 }
