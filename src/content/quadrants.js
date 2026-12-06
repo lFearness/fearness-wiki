@@ -108,7 +108,7 @@ export const quadrants = {
    "Selos",
    "Faixas negras nos antebraços.",
    "Faixas negras que restringem a Rupture e sua capacidade adicional de armazenamento. Na transformação, os braços apresentam marcas negras brilhantes.",
-   "assets/img/selos-antebraco.webp?v=seal4"
+   "assets/img/selo.webp?v=tone1"
   ],
   [
    "Cinto",
