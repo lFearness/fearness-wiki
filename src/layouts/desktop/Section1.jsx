@@ -15,8 +15,8 @@ export default function Section1({ Grid }) {
   return (
     <>
       <h2 translate="no">Forsaken</h2>
-      <h3>Os pilares do poder</h3>
       <Key>{powerIntro}</Key>
+      <h3>Os pilares do poder</h3>
       <Grid id="q1" />
       <CyclePanel />
       <h3>Sobrecarga</h3>
