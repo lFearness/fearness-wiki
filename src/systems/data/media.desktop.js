@@ -1,19 +1,7 @@
+// Mídias secundárias do layout; o corpo e o rosto são gerenciados pelo ModularStage.
 export default {
- "bodyVideos": [
-  "assets/video/corpo-frente.mp4",
-  "assets/video/corpo-sobrecarga.mp4",
-  "assets/video/corpo-rupture.mp4",
-  "assets/video/corpo-reserva.mp4",
-  "assets/video/corpo-normal-sem-selos.mp4",
-  "assets/video/corpo-reserva-sem-selos.mp4",
-  "assets/video/corpo-rupture-estado-reserva.mp4",
-  "assets/video/corpo-rupture-estado-sobrecarga.mp4"
- ],
+ "bodyVideos": [],
  "imageSizes": {
-  "assets/img/rosto-reserva.webp?v=reserve2": [
-   1536,
-   1536
-  ],
   "assets/img/acessorio-obsidiana.webp": [
    435,
    462
@@ -82,30 +70,6 @@ export default {
    1124,
    840
   ],
-  "assets/img/poster-corpo-frente.webp?v=visual3": [
-   1620,
-   2880
-  ],
-  "assets/img/poster-corpo-rupture.webp?v=rupture5": [
-   1440,
-   2560
-  ],
-  "assets/img/poster-corpo-sobrecarga.webp?v=visual3": [
-   1620,
-   2880
-  ],
-  "assets/img/rosto-frente.webp?v=visual3": [
-   1536,
-   1536
-  ],
-  "assets/img/rosto-rupture.webp?v=visual3": [
-   1536,
-   1536
-  ],
-  "assets/img/rosto-sobrecarga.webp?v=visual3": [
-   1536,
-   1536
-  ],
   "assets/img/roupa-base.webp": [
    936,
    1536
@@ -125,46 +89,6 @@ export default {
   "assets/img/selos-antebraco.webp?v=seal4": [
    1200,
    1311
-  ],
-  "assets/img/zoom-rosto-frente.webp?v=visual3": [
-   1536,
-   1536
-  ],
-  "assets/img/zoom-rosto-rupture.webp?v=visual3": [
-   1536,
-   1536
-  ],
-  "assets/img/poster-corpo-frente.webp": [
-   1152,
-   2048
-  ],
-  "assets/img/poster-corpo-sobrecarga.webp": [
-   1152,
-   2048
-  ],
-  "assets/img/poster-corpo-rupture.webp": [
-   1440,
-   2560
-  ],
-  "assets/img/poster-corpo-reserva.webp": [
-   1152,
-   2048
-  ],
-  "assets/img/poster-corpo-normal-sem-selos.webp": [
-   1152,
-   2048
-  ],
-  "assets/img/poster-corpo-reserva-sem-selos.webp": [
-   1152,
-   2048
-  ],
-  "assets/img/poster-corpo-rupture-estado-reserva.webp": [
-   1440,
-   2560
-  ],
-  "assets/img/poster-corpo-rupture-estado-sobrecarga.webp": [
-   1440,
-   2560
   ]
  },
  "mediaGroups": [
@@ -202,48 +126,7 @@ export default {
    "assets/img/manifestacao-sombria.webp"
   ]
  ],
- "mainBodies": [
-  {
-   "tab": 0,
-   "poster": "assets/img/poster-corpo-frente.webp",
-   "video": "assets/video/corpo-frente.mp4"
-  },
-  {
-   "tab": 0,
-   "poster": "assets/img/poster-corpo-sobrecarga.webp",
-   "video": "assets/video/corpo-sobrecarga.mp4"
-  },
-  {
-   "tab": 2,
-   "poster": "assets/img/poster-corpo-rupture.webp",
-   "video": "assets/video/corpo-rupture.mp4"
-  },
-  {
-   "tab": 0,
-   "poster": "assets/img/poster-corpo-reserva.webp",
-   "video": "assets/video/corpo-reserva.mp4"
-  },
-  {
-   "tab": 0,
-   "poster": "assets/img/poster-corpo-normal-sem-selos.webp",
-   "video": "assets/video/corpo-normal-sem-selos.mp4"
-  },
-  {
-   "tab": 0,
-   "poster": "assets/img/poster-corpo-reserva-sem-selos.webp",
-   "video": "assets/video/corpo-reserva-sem-selos.mp4"
-  },
-  {
-   "tab": 2,
-   "poster": "assets/img/poster-corpo-rupture-estado-reserva.webp",
-   "video": "assets/video/corpo-rupture-estado-reserva.mp4"
-  },
-  {
-   "tab": 2,
-   "poster": "assets/img/poster-corpo-rupture-estado-sobrecarga.webp",
-   "video": "assets/video/corpo-rupture-estado-sobrecarga.mp4"
-  }
- ],
+ "mainBodies": [],
  "exposedMedia": [
   [
    "assets/img/lado.webp",
@@ -276,14 +159,5 @@ export default {
    "assets/video/mascara-reserva-normal.mp4?v=seek1"
   ]
  ],
- "bodyIndices": [
-  0,
-  1,
-  2,
-  3,
-  4,
-  5,
-  6,
-  7
- ]
+ "bodyIndices": []
 };
