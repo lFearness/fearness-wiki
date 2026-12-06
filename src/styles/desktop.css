@@ -818,3 +818,25 @@ html[data-layout] #nav[data-slide-selection]>button.on:not(.nav-slide-target){ba
 /* 15.50: inline height is controlled by JS; never combine it with a collapsed grid track. */
 .visual-quadrants > .q > .d, .visual-quadrants > .q.open > .d {display:block;grid-template-rows:none;}
 .visual-detail-clip,.quadrant-inline-clip{display:flow-root;}
+
+/* Quadrantes: títulos romanos +10%, duas linhas na Rupture e cartões
+   de dimensões uniformes dentro de cada grupo (detalhe aberto independente). */
+:is(#q0,#q2,#q3) > .q > b { font-size:1.1rem; }
+#q3 > .q > b { overflow:clip; }
+#q3 > .q > b > .q-title-line {
+  display:block; width:max-content; white-space:nowrap;
+  transform:scaleX(var(--q-title-fit,1)); transform-origin:left center;
+}
+:is(#q0,#q1,#q2,#q3,#q0b,#q3b) > .q {
+  min-width:0; width:100%; overflow-wrap:break-word; align-self:start;
+}
+:is(#q0,#q1,#q2,#q3,#q0b,#q3b) > .q > b { overflow-wrap:anywhere; }
+@media(min-width:1000px) {
+  :is(#q0,#q2,#q3) > .q > b { font-size:1.43rem; }
+  #q3b { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  #q3b > .q:last-child:nth-child(odd), #q3b > .q:last-of-type:nth-of-type(odd) { grid-column:auto; }
+}
+@media(max-width:999.98px) {
+  :is(#q0,#q2,#q3) { grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); }
+  #q1,#q3b { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
