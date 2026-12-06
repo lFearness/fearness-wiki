@@ -43,7 +43,7 @@ html #fx[data-fx-profile="5"]{opacity:.62!important}
 /* 15.41 — ícone no espaço branco superior direito; área de toque de 44px. */
 
 /* 15.42 — valores iniciais disponíveis antes do React; as variáveis são interpoladas por um único relógio. */
-:root{--theme-bg-rgb:8,8,10;--theme-panel-rgb:20,20,22;--theme-accent-rgb:201,177,239;--theme-text-rgb:201,177,239;--theme-blockTitle-rgb:218,218,221;--theme-romanTitle-rgb:255,255,255;--theme-border-rgb:47,44,55;--theme-borderStrong-rgb:72,66,85;--theme-fill-rgb:82,73,98;--theme-halo-rgb:133,117,158;--theme-light-rgb:212,193,242}
+:root{--theme-bg-rgb:8,8,10;--theme-panel-rgb:20,20,22;--theme-accent-rgb:201,177,239;--theme-text-rgb:201,177,239;--theme-blockTitle-rgb:255,255,255;--theme-romanTitle-rgb:255,255,255;--theme-border-rgb:47,44,55;--theme-borderStrong-rgb:72,66,85;--theme-fill-rgb:82,73,98;--theme-halo-rgb:133,117,158;--theme-light-rgb:212,193,242}
 html[data-palette-moving]{--palette-local-transition:0ms}
 :root{--bg:rgb(var(--theme-bg-rgb));--card:rgb(var(--theme-panel-rgb));--pu:rgb(var(--theme-accent-rgb));--pu2:rgb(var(--theme-text-rgb));--pu-title:var(--pu2);--pu-section:var(--pu2)}
 
