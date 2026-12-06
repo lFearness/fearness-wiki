@@ -13,7 +13,7 @@ export default function Section2({ Grid }) {
       <h2 translate="no">Rupture</h2>
       <p className="key"><ProtectedText>{ruptureIntro}</ProtectedText></p>
       <Grid id="qor" />
-      <h3 translate="no">Selo</h3>
+      <h3>Ativação da <span translate="no">Rupture</span></h3>
       <SealPanel />
       <h3>Barra de reserva</h3><div id="b3" />
       <p style={{ color: 'var(--mut)', fontSize: '.85rem' }}><ProtectedText>{ruptureBarNote}</ProtectedText></p>
