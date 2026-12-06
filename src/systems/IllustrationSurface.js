@@ -1,6 +1,15 @@
 // Superfície opcional de alta qualidade para as demonstrações (não para o corpo principal).
 // O MP4 continua sendo o relógio e a fonte; o canvas só controla a reamostragem no desktop.
+// Somente as dez demonstrações ilustrativas; o corpo principal não usa estas classes.
+function ensureIllustrationDesktopSize() {
+  if (document.getElementById('fearness-illustration-desktop-size')) return;
+  const style = document.createElement('style');
+  style.id = 'fearness-illustration-desktop-size';
+  style.textContent = '@media (min-width: 1000px) { .pillar-demo, .end-video { max-width: 640px !important; } }';
+  document.head.appendChild(style);
+}
 export function attachIllustrationSurface(video, { desktop = () => matchMedia('(min-width: 1000px)').matches } = {}) {
+  ensureIllustrationDesktopSize();
   const canvas = document.createElement('canvas');
   canvas.className = 'illustration-hq-surface';
   canvas.setAttribute('aria-hidden', 'true');
