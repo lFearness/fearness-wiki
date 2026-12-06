@@ -1,0 +1,32 @@
+/* Rodapé autoral: cores fixas e independentes do estado energético. */
+html[data-layout] main > section > .fearness-copyright {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 32px 0 0;
+  padding: 16px 8px 0;
+  border-top: 1px solid #302c35;
+  color: #aaa5af;
+  font: 400 12px/1.5 system-ui, sans-serif;
+  text-align: center;
+  text-shadow: none;
+  animation: none;
+}
+html[data-layout] .fearness-copyright > a {
+  display: inline-block;
+  padding: 6px 10px;
+  min-height: 32px;
+  color: #b78bff;
+  text-decoration: none;
+  text-underline-offset: 3px;
+  touch-action: manipulation;
+}
+@media (hover: hover) {
+  html[data-layout] .fearness-copyright > a:hover { text-decoration: underline; }
+}
+html[data-layout] .fearness-copyright > a:focus-visible {
+  outline: 2px solid #b78bff;
+  outline-offset: 2px;
+  border-radius: 3px;
+}
