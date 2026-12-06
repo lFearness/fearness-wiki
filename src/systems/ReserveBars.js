@@ -1,3 +1,4 @@
+import {attachIllustrationSurface} from './IllustrationSurface.js';
 import {interactionBusy,INTERACTION_EVENT} from './interactionBudget.js';
 import {SETTINGS_EVENT} from './preferences.js';
 // Barras de energia (reserva, reserva × limite, reserva da Rupture e as três de encerramento).
@@ -75,8 +76,11 @@ function createEndMedia(topic, i, title) {
   Object.assign(v.style,{display:'block',width:'100%',height:'auto',aspectRatio:'4 / 3',objectFit:'contain',background:'#fff',borderRadius:'8px',imageRendering:'auto',filter:'none',transform:'none'});
   const caption=document.createElement('small');caption.textContent='Animação ilustrativa.';
   Object.assign(caption.style,{display:'block',font:'400 .68rem/1.35 sans-serif',marginTop:'5px',color:'var(--mut,inherit)'});
-  box.append(v,caption);topic.appendChild(box);
-  return {v,box,failed:false,pending:false,caption};
+  const frame=document.createElement('div');
+  Object.assign(frame.style,{position:'relative',width:'100%',borderRadius:'8px',overflow:'hidden'});
+  frame.appendChild(v);box.append(frame,caption);topic.appendChild(box);
+  const surface=attachIllustrationSurface(v);
+  return {v,box,failed:false,pending:false,caption,surface};
 }
 
 // Percorre toda a extensão útil da faixa, sem perder o marcador na borda arredondada.
@@ -150,11 +154,11 @@ export function createReserveBars(root, { motion = () => true } = {}) {
   }
   function playMedia(p){
     const m=p.media;if(!m||m.failed||m.pending)return;
-    const v=m.v;if(!v.hasAttribute('src')){v.src=v.dataset.src;v.preload='auto';v.load();}
+    const v=m.v;m.surface.setActive(true);if(!v.hasAttribute('src')){v.src=v.dataset.src;v.preload='auto';v.load();}
     if(!v.paused)return;m.pending=true;v.muted=true;
-    const promise=v.play();if(promise)promise.catch(err=>{if(err.name!=='AbortError'&&!disposed&&(v.error||err.name==='NotAllowedError'||err.name==='NotSupportedError')){m.failed=true;m.caption.textContent='Animação indisponível. Reabra o bloco para tentar novamente.';}}).finally(()=>{m.pending=false;});else m.pending=false;
+    const promise=v.play();if(promise)promise.catch(err=>{if(err.name!=='AbortError'&&!disposed&&(v.error||err.name==='NotAllowedError'||err.name==='NotSupportedError')){m.failed=true;m.surface.setActive(false);m.caption.textContent='Animação indisponível. Reabra o bloco para tentar novamente.';}}).finally(()=>{m.pending=false;});else m.pending=false;
   }
-  function pauseMedia(p){p.media?.v.pause();}
+  function pauseMedia(p){p.media?.surface.setActive(false);p.media?.v.pause();}
   function run(t) {
     frame=0;if(disposed||document.hidden||interactionBusy()||!visible.size||!motion()){sync();return;}
     const dt=last?t-last:0;last=t;
@@ -178,7 +182,7 @@ export function createReserveBars(root, { motion = () => true } = {}) {
   const refresh=raf1(()=>{if(disposed)return;for(const [p] of configs){if(relevant(p))visible.add(p);else visible.delete(p);}sync();});
   const io=new IntersectionObserver(refresh,{threshold:0});for(const [p] of configs)io.observe(target(p));
   for(const p of endBars){const m=p.media;
-    listen(m.v,'error',()=>{if(disposed||!m.v.hasAttribute('src'))return;m.failed=true;m.caption.textContent='Animação indisponível. Reabra o bloco para tentar novamente.';sync();});
+    listen(m.v,'error',()=>{if(disposed||!m.v.hasAttribute('src'))return;m.failed=true;m.surface.setActive(false);m.caption.textContent='Animação indisponível. Reabra o bloco para tentar novamente.';sync();});
     listen(m.v,'loadedmetadata',()=>{if(!visible.has(p)||!motion())m.v.pause();});
     listen(m.v,'canplay',refresh);
   }
@@ -194,7 +198,7 @@ export function createReserveBars(root, { motion = () => true } = {}) {
     destroy() {
       disposed=true;ac.abort();io.disconnect();cancelAnimationFrame(frame);
       document.removeEventListener('fearness:cycle',onCycle);
-      for(const p of endBars){pauseMedia(p);p.media.v.removeAttribute('src');p.media.v.load();}
+      for(const p of endBars){pauseMedia(p);p.media.surface.destroy();p.media.v.removeAttribute('src');p.media.v.load();}
       endGroup.remove();endQuad.classList.remove('end-quad');
     }
   };

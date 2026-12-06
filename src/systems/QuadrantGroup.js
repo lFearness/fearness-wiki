@@ -1,3 +1,4 @@
+import {attachIllustrationSurface} from './IllustrationSurface.js';
 import {followQuadrant,stopQuadrantScroll,QUADRANT_DURATION} from './QuadrantScroll.js';
 import { protectHtml,protectedLabels } from '../content/protectedTerms.js';
 // Grupo de quadrantes expansíveis (ilha imperativa).
@@ -32,6 +33,7 @@ function pillarMarkup(i, id) {
 }
 function setupPillarPlayback(g) {
   const entries = [...g.querySelectorAll('[data-pillar-base]')].map(box => ({box,base:box.dataset.pillarBase,video:box.querySelector('video'),fallback:box.querySelector('img'),status:box.querySelector('[data-pillar-status]'),card:box.closest('.q'),mode:'native',timer:0,pending:false,blob:null,attempt:0}));
+  for(const e of entries)e.surface=attachIllustrationSurface(e.video,{desktop:()=>env.isDesktop()});
   const cards=[...g.querySelectorAll(':scope > .q')];
   let disposed=false,lastWidth=-1,raf=0;
   const ac=new AbortController();
@@ -48,10 +50,10 @@ function setupPillarPlayback(g) {
   }
   function active(e){return !disposed&&!document.hidden&&e.card.classList.contains('open')&&(!g.closest('section')||g.closest('section').classList.contains('on'));}
   function visible(e){const r=e.box.getBoundingClientRect();return r.width>0&&r.height>0&&r.bottom>0&&r.top<innerHeight&&r.right>0&&r.left<innerWidth;}
-  function stop(e){clearTimeout(e.timer);e.timer=0;e.video.pause();if(e.mode==='fallback'){e.fallback.removeAttribute('src');e.fallback.style.display='none';e.video.style.visibility='visible';}}
+  function stop(e){e.surface.setActive(false);clearTimeout(e.timer);e.timer=0;e.video.pause();if(e.mode==='fallback'){e.fallback.removeAttribute('src');e.fallback.style.display='none';e.video.style.visibility='visible';}}
   function fallback(e){
     if(disposed||e.mode==='fallback')return;
-    clearTimeout(e.timer);e.timer=0;e.mode='fallback';e.video.pause();e.video.style.visibility='hidden';
+    e.surface.setActive(false);clearTimeout(e.timer);e.timer=0;e.mode='fallback';e.video.pause();e.video.style.visibility='hidden';
     if(active(e)&&visible(e)&&env.motion()){e.fallback.src=e.base+'.webp';e.fallback.style.display='block';}
     else {e.fallback.src=e.base+'.png';e.fallback.style.display='block';}
   }
@@ -80,6 +82,7 @@ function setupPillarPlayback(g) {
       e.fallback.style.display='block';e.video.style.visibility='hidden';return;
     }
     if(e.pending)return;
+    e.surface.setActive(true);
     if(e.video.paused){
       e.video.muted=true;
       const p=e.video.play();p?.catch(err=>{if(!active(e)||!visible(e)||err.name==='AbortError')return;if(err.name==='NotAllowedError')fallback(e);else if(e.video.error || err.name==='NotSupportedError')retry(e);});
@@ -100,7 +103,7 @@ function setupPillarPlayback(g) {
   listen(window,'resize',refresh,{passive:true});listen(window,'scroll',refresh,{passive:true,capture:true});
   listen(document,'visibilitychange',refresh);listen(document,'fearness:tab',refresh);listen(document,'fearness:preferences',refresh);
   document.fonts?.ready.then(()=>{if(!disposed){equalize(true);refresh();}});refresh();
-  return()=>{disposed=true;ac.abort();cancelAnimationFrame(raf);ro?.disconnect();io?.disconnect();for(const e of entries){stop(e);e.video.removeAttribute('src');e.video.load();if(e.blob)URL.revokeObjectURL(e.blob);}};
+  return()=>{disposed=true;ac.abort();cancelAnimationFrame(raf);ro?.disconnect();io?.disconnect();for(const e of entries){stop(e);e.surface.destroy();e.video.removeAttribute('src');e.video.load();if(e.blob)URL.revokeObjectURL(e.blob);}};
 }
 
 function loadImg(img) {
