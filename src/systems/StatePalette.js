@@ -2,18 +2,19 @@ import {deriveStageTarget,deriveMobileTargets} from './visualState.js';
 import {motionAllowed,SETTINGS_EVENT} from './preferences.js';
 
 // Paletas da demonstração aprovada: fundo / superfície / destaque.
+// V6.9.1: superfícies de Reserva e Sobrecarga com canais RGB reduzidos em 20%; fundo e destaque preservados.
 export const PALETTE_MS=760;
 export const STAGE_PALETTES=Object.freeze([
  ['#08080A','#141416','#C9B1EF'], // Normal
- ['#0C0615','#1D0E2E','#B66AFF'], // Sobrecarga
+ ['#12091F','#231237','#B66AFF'], // Sobrecarga
  ['#050505','#101013','#9880B8'], // Rupture
- ['#08050D','#130B1E','#B47BFA'], // Reserva
+ ['#0C0812','#170E24','#B47BFA'], // Reserva
  ['#08080A','#141416','#C9B1EF'], // Normal sem selo
- ['#08050D','#130B1E','#B47BFA'], // Reserva sem selo
- ['#060409','#11091B','#9B65CF'], // Rupture Reserva
- ['#0A0411','#180B26','#A15BEF'], // Rupture Sobrecarga
+ ['#0C0812','#170E24','#B47BFA'], // Reserva sem selo
+ ['#09060E','#140A1F','#9B65CF'], // Rupture Reserva
+ ['#100719','#1D0D2E','#A15BEF'], // Rupture Sobrecarga
 ].map(Object.freeze));
-// Mantém a referência de contraste original para não alterar a cor dos títulos.
+// Referência anterior para manter a cor dos títulos durante toda a transição.
 const TEXT_CONTRAST_PANELS=Object.freeze(['#141416','#2C1645','#101013','#1D122D','#141416','#1D122D','#190D27','#241039']);
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
