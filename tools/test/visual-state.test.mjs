@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import {initialVisualState as I,reduce as R,deriveStageTarget as T,deriveMobileTargets as M} from '../../src/systems/visualState.js';
 import {route,reverseEdge,reverseTime,edges,clipRate,entryBlend,exitBlend,seamInfo,seamEntry,seamExitPhase} from '../../src/systems/stageRoutes.js';
 let count=0;for(const removed of [false,true])for(const surplus of [false,true])for(let energy=0;energy<3;energy++)for(let maskEnergy=0;maskEnergy<3;maskEnergy++){
- const s=R(I(),{energy,maskEnergy,seals:{removed,surplus}});const expected=removed&&surplus?[2,6,7][maskEnergy]:surplus||energy===2?1:removed?[4,5][energy]:[0,3][energy];
+ const s=R(I(),{energy,maskEnergy,seals:{removed,surplus}});const expected=removed&&surplus?[2,6,7][maskEnergy]:energy===2?1:removed?[4,5][energy]:[0,3][energy];
  for(let activeTab=0;activeTab<3;activeTab++)assert.equal(T({...s,activeTab}),expected);assert.deepEqual(M(s),{character:[0,3,1][energy],rupture:[2,6,7][maskEnergy]});count++;
 }
 for(let from=0;from<8;from++)for(let to=0;to<8;to++){const r=route(from,to);if(from===to){assert.equal(r.length,0);continue;}assert(r.length);assert.equal(r[0].from,from);assert.equal(r.at(-1).to,to);for(let i=0;i<r.length;i++){const e=r[i];assert(e);if(i)assert.equal(r[i-1].to,e.from);if(e.clip!=null){const rev=reverseEdge(e);assert(rev);for(let f=0;f<e.frames;f++)assert(Math.abs(reverseTime(rev,reverseTime(e,f/60))-f/60)<1e-9);}}}
@@ -25,3 +25,15 @@ for(const e of edges.filter(e=>e.clip>=10&&e.clip<=15)){
  else {assert(Math.abs(seamExitPhase(e,e.stop)-m.reverseEndPhase)<1e-9);}
 }
 console.log('Emendas: fases, janela de entrada, duração e entrega espelhada validadas.');
+
+// O excedente controla somente a condição de ativação; os olhos definem a Sobrecarga.
+let s=I();
+s=R(s,{seals:{surplus:true}});assert.equal(s.stage,0);
+s=R(s,{energy:1});assert.equal(s.stage,3);
+s=R(s,{energy:2});assert.equal(s.stage,1);
+s=R(s,{energy:1,seals:{removed:true}});assert.equal(s.stage,2);
+s=R(s,{maskEnergy:1});assert.equal(s.stage,6);
+s=R(s,{maskEnergy:2});assert.equal(s.stage,7);
+s=R(s,{seals:{removed:false}});assert.equal(s.stage,3);
+s=R(s,{seals:{surplus:false}});assert.equal(s.stage,3);
+console.log('Excedente isolado, seleção ocular e ativação/desativação da Rupture validados.');
