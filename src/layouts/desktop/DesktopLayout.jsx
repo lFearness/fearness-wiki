@@ -1,3 +1,4 @@
+import CopyrightFooter from '../../components/CopyrightFooter.jsx';
 import ExperienceBoundary from '../../components/ExperienceBoundary.jsx';
 import css from '../../styles/desktop.css?inline';
 import {useLayoutStyle} from '../../hooks/useLayoutStyle.js';
@@ -55,9 +56,9 @@ function Desktop() {
             ))}
           </nav>
           <main>
-            <section id="s0" ref={p0} role="tabpanel" aria-labelledby="tab0"><Section0 Grid={QuadrantGrid} /></section>
-            <section id="s1" ref={p1} role="tabpanel" aria-labelledby="tab1"><Section1 Grid={QuadrantGrid} /></section>
-            <section id="s2" ref={p2} role="tabpanel" aria-labelledby="tab2"><Section2 Grid={QuadrantGrid} /></section>
+            <section id="s0" ref={p0} role="tabpanel" aria-labelledby="tab0"><Section0 Grid={QuadrantGrid} /><CopyrightFooter /></section>
+            <section id="s1" ref={p1} role="tabpanel" aria-labelledby="tab1"><Section1 Grid={QuadrantGrid} /><CopyrightFooter /></section>
+            <section id="s2" ref={p2} role="tabpanel" aria-labelledby="tab2"><Section2 Grid={QuadrantGrid} /><CopyrightFooter /></section>
           </main>
         </div>
       </div>
