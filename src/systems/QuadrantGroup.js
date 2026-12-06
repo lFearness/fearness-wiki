@@ -20,10 +20,11 @@ export const configureQuadrants = e => { env = { ...env, ...e }; };
 // Demonstrações dos pilares: mídias locais, carregadas somente quando visíveis.
 const pillarClips = [["anulacao", "Animação ilustrativa. A anulação pode ocorrer em qualquer região do corpo, mediante contato direto e ação consciente."], ["absorcao", "Animação ilustrativa do fluxo energético interno decorrente da absorção."], ["conversao", "Animação ilustrativa da distribuição interna de energia para o aprimoramento físico."], ["dissipacao", "Animação ilustrativa. A dissipação não se restringe ao soco, podendo ocorrer por meio de qualquer golpe."]];
 const overloadClips = [["iniciacao", "Animação ilustrativa da absorção que desencadeia a Sobrecarga."], ["efeitos", "Animação ilustrativa do vazamento energético passivo durante a Sobrecarga."], ["encerramento", "Animação ilustrativa do esgotamento da reserva e do retorno ao estado Normal."]];
+const ruptureClips = [["ativacao", "Animação ilustrativa da absorção que desencadeia a Rupture com os selos removidos."], ["sobrecarga", "Animação ilustrativa da absorção que ultrapassa a capacidade expandida da Rupture."]];
 function pillarMarkup(i, id) {
-  const item = (id === 'q2' ? overloadClips : pillarClips)[i]; if (!item) return '';
+  const item = (id === 'q3' ? ruptureClips : id === 'q2' ? overloadClips : pillarClips)[i]; if (!item) return '';
   const [slug, caption] = item;
-  const base = new URL('assets/video/' + (id === 'q2' ? 'sobrecarga/' + slug + '-v1' : 'pilares/' + slug + '-v5'), document.baseURI).href;
+  const base = new URL('assets/video/' + (id === 'q3' ? 'rupture/' + slug + '-v1' : id === 'q2' ? 'sobrecarga/' + slug + '-v1' : 'pilares/' + slug + '-v5'), document.baseURI).href;
   return '<div class="pillar-demo" data-pillar-base="'+base+'" style="display:block;clear:both;width:100%;max-width:420px;margin:16px auto 2px;text-align:center">' +
     '<div style="display:block;position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:#fff;border-radius:8px">'+
     '<video data-pillar-video poster="'+base+'.png" width="1920" height="1440" muted playsinline webkit-playsinline loop preload="none" aria-label="'+caption+'" style="display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;image-rendering:auto;filter:none;transform:none"></video>'+
@@ -259,7 +260,7 @@ export function buildQuadrants(g, id, data) {
     b.className = 'q'; b.id=id+'-card-'+i; if(id==='q1'){b.style.minWidth='0';b.style.alignSelf='start';} b.setAttribute('aria-expanded', 'false');
     const img = d[3] ? '<img class="qi" decoding="async" data-src="' + d[3] + '" alt="' + d[0] + '">' : '';
     const copy = highlight(d[2], d[4]);
-    const content = visual ? '<div class="visual-detail-clip"><div class="visual-detail-content"><div class="visual-detail-copy">' + copy + '</div>' + img + '</div></div>' : '<div class="quadrant-inline-clip"><div class="quadrant-inline-content">' + img + copy + ((id === 'q1' || id === 'q2') ? pillarMarkup(i, id) : '') + '</div></div>';
+    const content = visual ? '<div class="visual-detail-clip"><div class="visual-detail-content"><div class="visual-detail-copy">' + copy + '</div>' + img + '</div></div>' : '<div class="quadrant-inline-clip"><div class="quadrant-inline-content">' + img + copy + ((id === 'q1' || id === 'q2' || id === 'q3') ? pillarMarkup(i, id) : '') + '</div></div>';
     b.innerHTML = (ROMAN.has(id) ? '<span class="n">' + ['I', 'II', 'III'][i] + '</span>' : '') + '<b>' + d[0] + '</b><span class="t">' + d[1] + '</span><i></i><div class="d">' + content + '</div>';
     // Reserva o tamanho intrínseco antes da primeira abertura (inclusive URLs versionadas).
     b.querySelectorAll('img[data-src]').forEach(img => {
@@ -288,7 +289,7 @@ export function buildQuadrants(g, id, data) {
     detail.id = id + '-detail-' + i; detail.setAttribute('aria-hidden', 'true'); detail.inert = true; b.setAttribute('aria-controls', detail.id);
     g.appendChild(b);
   });
-  const cleanupPillars = (id === 'q1' || id === 'q2') ? setupPillarPlayback(g) : () => {};
+  const cleanupPillars = (id === 'q1' || id === 'q2' || id === 'q3') ? setupPillarPlayback(g) : () => {};
   return () => { cleanupPillars(); const rec = widePanels.get(g); if (rec) wideRestore(rec); g.replaceChildren(); };
 }
 
