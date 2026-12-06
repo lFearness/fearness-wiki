@@ -1,7 +1,7 @@
 import {attachIllustrationSurface} from './IllustrationSurface.js';
 import {interactionBusy,INTERACTION_EVENT} from './interactionBudget.js';
 import {SETTINGS_EVENT} from './preferences.js';
-// Barras de energia (reserva, reserva × limite, reserva da Rupture e as três de encerramento).
+// Barras de energia (reserva × limite, reserva da Rupture e as três de encerramento).
 // Sistema imperativo e independente do React: o relógio de cada barra só corre enquanto ela está visível.
 // Valores e tempos são os do site anterior; são demonstrações ilustrativas, não uma simulação do poder.
 import { highlight } from '../content/highlightRegex.js';
@@ -9,7 +9,7 @@ import { highlight } from '../content/highlightRegex.js';
 const ez = x => x * x * (3 - 2 * x);
 const lerp = (a, b, x) => a + (b - a) * ez(Math.max(0, Math.min(1, x)));
 const N = .6, R = .94;
-// Fase 15.2: somente as demonstrações autônomas; o ciclo (b1) permanece intacto.
+// Relógio das demonstrações autônomas; os encerramentos seguem o tempo dos vídeos.
 export const RESERVE_SPEED = 1.4;
 export const advanceReserveClock = (elapsed, dt) => elapsed + Math.max(0, Math.min(100, dt)) * RESERVE_SPEED;
 const clip = (e, l, r) => { const v = 'inset(0 ' + (100 - r).toFixed(3) + '% 0 ' + l.toFixed(3) + '%)'; if (e.style.clipPath !== v) e.style.clipPath = v; };
@@ -109,12 +109,15 @@ const isVisible = el => { const r = el.getBoundingClientRect(); return isActive(
 /** Cria e liga todas as barras dentro de root. Requer os quadrantes de #q3 já construídos. */
 export function createReserveBars(root, { motion = () => true } = {}) {
   const q = s => root.querySelector(s);
-  const p1 = mkbar(q('#b1'), 'RESERVA DE ENERGIA'), p2 = mkbar(q('#b2'), 'RESERVA × LIMITE'), p3 = mkbar(q('#b3'), 'RESERVA DA RUPTURE');
-  p1.zn.style.display = p1.ex.style.display = p1.mk.style.display = 'none'; p1.w.classList.add('sm');
+  const cycleNode = q('#b1');
+  const p1 = cycleNode ? mkbar(cycleNode, 'RESERVA DE ENERGIA') : null;
+  const p2 = mkbar(q('#b2'), 'RESERVA × LIMITE'), p3 = mkbar(q('#b3'), 'RESERVA DA RUPTURE');
+  if (p1) { p1.zn.style.display = p1.ex.style.display = p1.mk.style.display = 'none'; p1.w.classList.add('sm'); }
 
   // Reserva do ciclo (p1): o nível acompanha a etapa escolhida.
   let lvl = 40;
   const setCycle = i => {
+    if (!p1) return;
     const m = ['stay', 'up', 'stay', 'glow', 'down'][i];
     if (m === 'up') lvl = 100; if (m === 'down') lvl = 10;
     clip(p1.fl, 0, lvl);
@@ -122,7 +125,7 @@ export function createReserveBars(root, { motion = () => true } = {}) {
     p1.w.classList.toggle('hold', m === 'glow');
   };
   const onCycle = e => setCycle(e.detail);
-  document.addEventListener('fearness:cycle', onCycle); setCycle(0);
+  if (p1) { document.addEventListener('fearness:cycle', onCycle); setCycle(0); }
 
   // Quadrante de encerramento: três demonstrações dentro do detalhe do último cartão de #q3.
   const endQuad = q('#q3 .q:last-child'); endQuad.classList.add('end-quad');
@@ -141,7 +144,7 @@ export function createReserveBars(root, { motion = () => true } = {}) {
 
   // Os dois exemplos gerais mantêm o relógio original; os encerramentos usam currentTime do MP4.
   const clocks = new Map(), visible = new Set(); let frame = 0, last = 0, disposed=false;
-  const configs = [[p1, null], [p2, overloadState], [p3, activationState], ...endBars.map((p, i) => [p, [voluntaryState, ruptureOverloadState, metabolicState][i]])];
+  const configs = [...(p1 ? [[p1, null]] : []), [p2, overloadState], [p3, activationState], ...endBars.map((p, i) => [p, [voluntaryState, ruptureOverloadState, metabolicState][i]])];
   const ac=new AbortController();
   const listen=(el,n,fn,opts={})=>el.addEventListener(n,fn,{...opts,signal:ac.signal});
   for(const [p,state] of configs){clocks.set(p,{state,t:0});if(state)paintReserve(p,...state(0));}
@@ -197,7 +200,7 @@ export function createReserveBars(root, { motion = () => true } = {}) {
     refresh,
     destroy() {
       disposed=true;ac.abort();io.disconnect();cancelAnimationFrame(frame);
-      document.removeEventListener('fearness:cycle',onCycle);
+      if (p1) document.removeEventListener('fearness:cycle',onCycle);
       for(const p of endBars){pauseMedia(p);p.media.surface.destroy();p.media.v.removeAttribute('src');p.media.v.load();}
       endGroup.remove();endQuad.classList.remove('end-quad');
     }
