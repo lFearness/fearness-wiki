@@ -134,7 +134,7 @@ export function createReserveBars(root, { motion = () => true, mobile = document
   const endDescriptions = [
     'Em condições estáveis, Fearness pode encerrar voluntariamente a transformação dissipando o excedente que a sustenta, retornando à sua condição convencional com a reserva estável.',
     'Durante a Sobrecarga da transformação, o esgotamento do excedente encerra a Rupture, e a instabilidade energética mantém o vazamento passivo até a reserva chegar a zero.',
-    'Ao atingir o limite metabólico crítico, a instabilidade do organismo compromete a contenção energética, provocando o colapso do reservatório e a dissipação involuntária de toda a energia armazenada, o que encerra a transformação.'];
+    'A progressão da instabilidade metabólica compromete a capacidade de sustentação da transformação. Ao atingir seu limite, ocorre o colapso do reservatório e a dissipação involuntária de toda a energia armazenada, encerrando imediatamente a Rupture.'];
   const endBars = endTitles.map((title, i) => {
     const topic = document.createElement('div'); topic.className = 'end-topic';
     const desc = document.createElement('div'); desc.className = 'end-description'; desc.innerHTML = highlight(endDescriptions[i]); topic.appendChild(desc);
