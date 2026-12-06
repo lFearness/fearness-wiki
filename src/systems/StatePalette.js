@@ -2,17 +2,17 @@ import {deriveStageTarget,deriveMobileTargets} from './visualState.js';
 import {motionAllowed,SETTINGS_EVENT} from './preferences.js';
 
 // Paletas da demonstração aprovada: fundo / superfície / destaque.
-// V6.9.1: superfícies de Reserva e Sobrecarga com canais RGB reduzidos em 20%; fundo e destaque preservados.
+// V6.10.1: superfícies mais escuras e discretas; Sobrecarga com redução mais intensa. Fundo geral e destaque preservados.
 export const PALETTE_MS=760;
 export const STAGE_PALETTES=Object.freeze([
  ['#08080A','#141416','#C9B1EF'], // Normal
- ['#12091F','#231237','#B66AFF'], // Sobrecarga
+ ['#12091F','#181021','#B66AFF'], // Sobrecarga
  ['#050505','#101013','#9880B8'], // Rupture
- ['#0C0812','#170E24','#B47BFA'], // Reserva
+ ['#0C0812','#140D1D','#B47BFA'], // Reserva
  ['#08080A','#141416','#C9B1EF'], // Normal sem selo
- ['#0C0812','#170E24','#B47BFA'], // Reserva sem selo
- ['#09060E','#140A1F','#9B65CF'], // Rupture Reserva
- ['#100719','#1D0D2E','#A15BEF'], // Rupture Sobrecarga
+ ['#0C0812','#140D1D','#B47BFA'], // Reserva sem selo
+ ['#09060E','#110A19','#9B65CF'], // Rupture Reserva
+ ['#100719','#150D1D','#A15BEF'], // Rupture Sobrecarga
 ].map(Object.freeze));
 // Referência anterior para manter a cor dos títulos durante toda a transição.
 const TEXT_CONTRAST_PANELS=Object.freeze(['#141416','#2C1645','#101013','#1D122D','#141416','#1D122D','#190D27','#241039']);
@@ -43,8 +43,8 @@ export function paletteTokens(p){
  // Keep the exact approved accent for strokes and effects; lift text slightly only when contrast requires it.
  const luminance=c=>c.map(x=>{x=x/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);
  const base=luminance(p.textContrastPanel||p.panel);let text=p.accent;for(let i=1;(luminance(text)+.05)/(base+.05)<4.65&&i<=20;i++)text=blend(p.accent,WHITE,i*.025);
- const neutral=p.neutralBlocks[0];
- const blockTitle=blend(text,[218,218,221],neutral),romanTitle=blend(text,WHITE,neutral);
+ // V6.10: títulos dos blocos permanecem brancos em todos os estados e transições.
+ const blockTitle=WHITE,romanTitle=WHITE;
  return {bg:p.bg,panel:p.panel,accent:p.accent,text,blockTitle,romanTitle,border:blend(p.panel,p.accent,.15),borderStrong:blend(p.panel,p.accent,.29),fill:blend(p.accent,BLACK,.59),halo:blend(p.accent,BLACK,.34),light:blend(p.accent,WHITE,.20)};
 }
 export function installStatePalette(root=document.documentElement,{now=()=>performance.now(),raf=requestAnimationFrame,caf=cancelAnimationFrame,motion=motionAllowed}={}){
