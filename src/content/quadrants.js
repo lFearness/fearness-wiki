@@ -107,13 +107,13 @@ export const quadrants = {
   [
    "Selos",
    "Faixas negras nos antebraços.",
-   "Faixas negras que restringem a Rupture e sua capacidade adicional de armazenamento. Na transformação, os braços apresentam marcas negras brilhantes.",
+   "Faixas negras que restringem a Rupture e sua capacidade adicional de armazenamento.",
    "assets/img/selo.webp?v=tone1"
   ],
   [
    "Cinto",
    "Largo e preto.",
-   "Separa o sobretudo da calça, entre as faixas brancas que descem pelas laterais.",
+   "Cinto de superfície escura e discreta, com fecho retangular central, ajustado à cintura sobre o sobretudo.",
    "assets/img/cinto.webp"
   ],
   [
