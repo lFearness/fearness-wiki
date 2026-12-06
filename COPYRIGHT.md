@@ -1,6 +1,8 @@
 # Fearness — O Fragmento Funesto
 
-© 2026 — lFearness. Todos os direitos reservados, na medida da titularidade e da proteção legal aplicáveis.
+© 2026 — Fearness. Todos os direitos reservados, na medida da titularidade e da proteção legal aplicáveis.
+
+Projeto original criado e desenvolvido por lFearness.
 
 Este é o projeto oficial Fearness: https://lfearness.github.io/fearness-wiki/
 
@@ -15,6 +17,6 @@ Bibliotecas, fontes, ferramentas, materiais de terceiros e demais componentes su
 ## Identificação da origem
 
 Projeto oficial: https://lfearness.github.io/fearness-wiki/
-Perfil do projeto: https://github.com/lFearness
+Perfil do autor: https://github.com/lFearness
 
 Solicitações de autorização podem ser encaminhadas por um canal disponibilizado pelo responsável pelo projeto. A identificação da fonte não substitui a autorização quando esta for legalmente necessária.
