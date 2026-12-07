@@ -25,14 +25,14 @@ export const quadrants = {
   [
    "Anulação",
    "O contato direto permite a anulação parcial ou integral de um poder manifestado.",
-   "A anulação ocorre mediante contato direto com um poder manifestado externa ou internamente. Sua eficácia localizada diminui conforme se amplia a abrangência corporal de sua atuação, podendo resultar em anulações parciais.<br><br>Na modalidade seletiva, Fearness deve ter a intenção de anular a manifestação e estar ciente das regiões do corpo em que ocorre o contato. Sua atuação é pontual, podendo abranger simultaneamente múltiplas regiões, com controle sobre a extensão da anulação.<br><br>Na modalidade passiva, Fearness mantém a anulação continuamente ativa em toda a superfície corporal, dispensando a percepção individual das manifestações. Sua sustentação exige um esforço metabólico elevado, provocando rápida exaustão e restringindo sua utilização convencional a breves períodos.",
+   "A anulação consiste na neutralização parcial ou integral de um poder manifestado, abrangendo suas propriedades e efeitos associados. Ocorre mediante contato direto com manifestações externas ou internas, e a extensão de suas consequências depende da estrutura do poder anulado. A eficácia localizada diminui conforme se amplia a abrangência corporal da anulação.<br><br>Na modalidade seletiva, Fearness deve ter a intenção de anular a manifestação e estar ciente das regiões do corpo em que ocorre o contato. Sua atuação é pontual, podendo abranger simultaneamente múltiplas regiões, com controle sobre a extensão da anulação.<br><br>Na modalidade passiva, Fearness mantém a anulação continuamente ativa em todo o organismo, dispensando a percepção individual das manifestações. Sua sustentação exige um esforço metabólico elevado, provocando rápida exaustão e restringindo sua utilização convencional a breves períodos.",
    0,
    "KP"
   ],
   [
    "Absorção",
    "A energia anulada vira reserva.",
-   "A energia correspondente ao poder anulado é absorvida e convertida em uma reserva temporária.<br><br>A capacidade convencional representa o limite de armazenamento estável. A quantidade acumulada define o potencial de conversão, e a energia absorvida acima desse limite desencadeia a Sobrecarga.",
+   "A energia correspondente ao poder anulado é absorvida e convertida em uma reserva temporária. Absorções simultâneas integram um único processo.<br><br>A capacidade convencional representa o limite de armazenamento estável. A quantidade acumulada define o potencial de conversão, e a energia absorvida acima desse limite constitui o excedente energético.",
    0,
    "KP"
   ],
@@ -46,7 +46,7 @@ export const quadrants = {
   [
    "Dissipação (Reset)",
    "Gastar energia libera espaço.",
-   "Fearness utiliza a energia armazenada para intensificar seus movimentos, dissipando a quantidade convertida em desempenho físico e motor.<br><br>Esse processo, o Reset, reduz a quantidade de energia armazenada no reservatório. Fearness controla quanta energia gasta em cada movimento, equilibrando potência e consumo. Em condições estáveis, o espaço liberado permite novas absorções.<br><br>A energia dissipada apresenta uma manifestação energética roxa de aspecto semelhante a um raio, como mostrado na imagem.",
+   "Fearness utiliza a energia armazenada para intensificar seus movimentos, dissipando a quantidade convertida em desempenho físico e motor.<br><br>Esse processo, o Reset, reduz a quantidade de energia armazenada no reservatório. Fearness controla quanta energia gasta em cada movimento, equilibrando potência e consumo. Em condições estáveis, o espaço liberado permite novas absorções.<br><br>A dissipação apresenta uma manifestação energética roxa de aspecto semelhante a um raio, como mostrado na imagem, de caráter exclusivamente visual.",
    "assets/img/dissipacao.webp",
    "KP"
   ]
@@ -55,7 +55,7 @@ export const quadrants = {
   [
    "O que é",
    "A energia ultrapassa o limite estável.",
-   "A Sobrecarga ocorre quando a energia acumulada ultrapassa a capacidade de armazenamento estável do reservatório, podendo resultar de uma absorção excessiva ou de absorções sucessivas sem tempo suficiente para dissipar a energia armazenada. A absorção que desencadeia a Sobrecarga é concluída antes da interrupção da anulação e da absorção."
+   "A Sobrecarga ocorre quando a energia acumulada ultrapassa a capacidade de armazenamento estável do reservatório, podendo resultar de uma absorção excessiva ou de absorções sucessivas sem tempo suficiente para dissipar a energia armazenada. A anulação e a absorção são interrompidas ao término da absorção que ultrapassa esse limite ou imediatamente ao atingir a capacidade máxima de tolerância à Sobrecarga."
   ],
   [
    "Efeitos",
@@ -72,17 +72,17 @@ export const quadrants = {
   [
    "Transformação e ativação",
    "Selos removidos + Excedente energético.",
-   "A Rupture é ativada quando Fearness, com os selos removidos, possui energia acima da capacidade convencional do reservatório. A energia excedente sustenta a transformação, que amplia temporariamente a capacidade de armazenamento por meio de uma reserva adicional.<br><br>A expansão estabiliza o excedente inicial e restabelece a anulação e a absorção. A capacidade ampliada permite acumular maiores quantidades de energia, expandindo o potencial de aprimoramento físico e motor."
+   "A Rupture é ativada assim que Fearness, com os selos removidos, ultrapassa a capacidade convencional do reservatório. A energia excedente sustenta a transformação, que amplia temporariamente a capacidade de armazenamento por meio de uma reserva adicional.<br><br>A expansão estabiliza o excedente inicial, permitindo a anulação e a absorção dentro dos novos limites do reservatório. A capacidade ampliada permite acumular maiores quantidades de energia, expandindo o potencial de aprimoramento físico e motor."
   ],
   [
    "Sobrecarga na transformação",
    "Um limite próprio, maior que o normal.",
-   "A Rupture possui um limite de armazenamento estável superior ao convencional. Ao concluir uma absorção que ultrapassa esse limite, a Sobrecarga desestabiliza o reservatório expandido, interrompe a anulação e a absorção e provoca o vazamento progressivo da energia acumulada.<br><br>O volume de energia disponível proporciona um elevado potencial de aprimoramento físico e motor, cuja intensidade depende da eficiência da conversão.<br><br>Ao retornar à capacidade convencional, o excedente que sustenta a transformação se esgota, fazendo a máscara desaparecer e as marcas negras recuarem. A instabilidade energética permanece até a dissipação completa da reserva."
+   "A Rupture possui um limite de armazenamento estável superior ao convencional. Ao concluir uma absorção que ultrapasse esse limite ou ao atingir a capacidade máxima de tolerância do reservatório expandido, a Sobrecarga interrompe a anulação e a absorção e provoca o vazamento progressivo da energia acumulada.<br><br>Ao retornar à capacidade convencional, o excedente que sustenta a transformação se esgota, fazendo a máscara desaparecer e as marcas negras recuarem. A instabilidade energética permanece até a dissipação completa da reserva."
   ],
   [
    "Consequências e encerramento",
    "Instabilidade metabólica e perda progressiva de eficiência.",
-   "A permanência na Rupture provoca uma instabilidade metabólica progressiva, reduzindo a eficiência da conversão energética. Conforme aumenta a duração da transformação, uma quantidade cada vez maior de energia torna-se necessária para produzir o mesmo aprimoramento físico ou motor.<br><br>A transformação permite sustentar a anulação passiva por períodos prolongados. Entretanto, sua exigência metabólica acelera a perda de eficiência da conversão, intensificando o consumo energético necessário para manter os aprimoramentos."
+   "A permanência na Rupture provoca uma instabilidade metabólica progressiva, reduzindo a eficiência da conversão energética. Conforme aumenta a duração da transformação, uma quantidade cada vez maior de energia torna-se necessária para produzir o mesmo aprimoramento físico ou motor. A eficiência da conversão é gradualmente restabelecida fora da transformação.<br><br>A transformação permite sustentar a anulação passiva por períodos prolongados. Entretanto, sua exigência metabólica acelera a perda de eficiência da conversão, intensificando o consumo energético necessário para manter os aprimoramentos.<br><br>A recolocação dos selos encerra a transformação, dissipando imediatamente a energia que ultrapassa a capacidade máxima de tolerância do reservatório convencional. O excedente remanescente desencadeia a Sobrecarga convencional."
   ]
  ],
  "q0b": [
