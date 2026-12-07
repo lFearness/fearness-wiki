@@ -25,7 +25,7 @@ export const quadrants = {
   [
    "Anulação",
    "O contato direto permite a anulação parcial ou integral de um poder manifestado.",
-   "A anulação ocorre mediante contato direto com um poder manifestado externa ou internamente e exige uma ação consciente de Fearness, que deve ter a intenção de anular a manifestação e estar ciente da região do corpo em que ocorre o contato.<br><br>Fearness controla a extensão da anulação. Pode anular parcialmente uma manifestação para preservar a estabilidade do reservatório, deixando a parcela restante ativa, ou ultrapassar sua capacidade de armazenamento estável ao concluir uma absorção. A instabilidade resultante desencadeia a Sobrecarga e interrompe as funções de anulação e absorção.",
+   "A anulação ocorre mediante contato direto com um poder manifestado externa ou internamente.<br><br>Na modalidade seletiva, Fearness deve ter a intenção de anular a manifestação e estar ciente das regiões do corpo em que ocorre o contato, podendo atuar simultaneamente em múltiplas regiões. Essa modalidade permite controlar a extensão da anulação, podendo realizá-la parcial ou integralmente.<br><br>Na modalidade passiva, Fearness mantém a anulação continuamente ativa em toda a superfície corporal, dispensando a percepção individual das manifestações. Sua sustentação exige um esforço metabólico elevado, provocando rápida exaustão e restringindo sua utilização convencional a breves períodos.",
    0,
    "KP"
   ],
@@ -82,7 +82,7 @@ export const quadrants = {
   [
    "Consequências e encerramento",
    "Instabilidade metabólica e perda progressiva de eficiência.",
-   "A permanência na Rupture provoca uma instabilidade metabólica progressiva, reduzindo a eficiência da conversão energética. Conforme aumenta a duração da transformação, uma quantidade cada vez maior de energia torna-se necessária para produzir o mesmo aprimoramento físico ou motor."
+   "A permanência na Rupture provoca uma instabilidade metabólica progressiva, reduzindo a eficiência da conversão energética. Conforme aumenta a duração da transformação, uma quantidade cada vez maior de energia torna-se necessária para produzir o mesmo aprimoramento físico ou motor.<br><br>A transformação permite sustentar a anulação passiva por períodos prolongados. Entretanto, sua exigência metabólica acelera a perda de eficiência da conversão, intensificando o consumo energético necessário para manter os aprimoramentos."
   ]
  ],
  "q0b": [
@@ -147,7 +147,7 @@ export const quadrants = {
   [
    "Origem da Rupture",
    "O ritual subterrâneo e a assimilação interrompida.",
-   "Em uma antiga estrutura ritualística subterrânea, Fearness encontrou uma entidade aprisionada por extensas faixas negras. Capaz de ultrapassar seus limites naturais, a criatura representava uma ameaça crescente. Após um confronto quase fatal, Fearness conseguiu derrotá-la utilizando suas próprias capacidades.<br><br>Com a derrota, o ritual iniciou a assimilação da constituição da entidade, transformando progressivamente Fearness. Em meio à dor extrema, ele interrompeu o processo ao agarrar as faixas negras, que posteriormente se tornariam seus selos. Fora da estrutura, a assimilação cessou definitivamente, mantendo apenas parte da constituição da entidade integrada a ele.<br><br>Essa integração parcial deu origem à Forsaken Rupture, permitindo que Fearness ultrapasse temporariamente sua capacidade convencional de armazenamento energético."
+   "Em uma antiga estrutura ritualística subterrânea, Fearness encontrou uma entidade aprisionada por extensas faixas negras. Capaz de ultrapassar seus limites naturais, a criatura representava uma ameaça crescente. Após um confronto quase fatal, Fearness conseguiu derrotá-la utilizando suas próprias capacidades.<br><br>Com a derrota, o ritual iniciou a assimilação da constituição da entidade, transformando progressivamente Fearness. Em meio à dor extrema, ele interrompeu o processo ao agarrar as faixas negras, que posteriormente se tornariam seus selos. Fora da estrutura, a assimilação cessou definitivamente, mantendo apenas parte da constituição da entidade integrada a ele.<br><br>Essa integração parcial deu origem à Forsaken Rupture, permitindo que Fearness transcenda temporariamente seus limites convencionais."
   ]
  ],
  "qib": [
