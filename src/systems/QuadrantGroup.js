@@ -31,6 +31,40 @@ function modalityCopy(copy) {
     return '<span class="k" role="button" tabindex="0" aria-pressed="'+selected+'" data-anulacao-mode="'+mode.toLowerCase()+'" style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;'+(selected?'outline:1px solid var(--pu2);outline-offset:2px;':'')+'">'+label+'</span>';
   });
 }
+// A imagem da dissipação é uma ilustração complementar, recolhida por padrão.
+function dissipationCopy(copy) {
+  return copy.replace(/manifestação energética/i, label => '<span class="k" role="button" tabindex="0" aria-expanded="false" aria-controls="q1-dissipation-image" data-dissipation-toggle style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px">'+label+'</span>');
+}
+function dissipationImage(img) {
+  return '<div id="q1-dissipation-image" data-dissipation-image aria-hidden="true" inert style="display:grid;grid-template-rows:0fr;opacity:0;overflow:hidden;clear:both;min-width:0">'+
+    '<div style="min-height:0;overflow:hidden"><div data-dissipation-slide style="padding-top:12px;transform:translateY(-8px)">'+img.replace('class="qi"','class="qi" style="float:none;width:100%;max-width:420px;max-height:none;height:auto;margin:0 auto"')+'</div></div></div>';
+}
+function setupDissipationImage(g) {
+  const toggle=g.querySelector('[data-dissipation-toggle]');
+  const panel=g.querySelector('[data-dissipation-image]');
+  if(!toggle||!panel)return ()=>{};
+  const slide=panel.querySelector('[data-dissipation-slide]');
+  const img=panel.querySelector('img');
+  const ac=new AbortController();
+  const activate=event=>{
+    event.preventDefault();event.stopPropagation();
+    const open=toggle.getAttribute('aria-expanded')!=='true';
+    if(open)loadImg(img);
+    const animate=env.motion();
+    panel.style.transition=animate?'grid-template-rows 280ms ease, opacity 230ms ease':'none';
+    slide.style.transition=animate?'transform 280ms ease':'none';
+    toggle.setAttribute('aria-expanded',String(open));
+    toggle.style.outline=open?'1px solid var(--pu2)':'';
+    toggle.style.outlineOffset=open?'2px':'';
+    panel.setAttribute('aria-hidden',String(!open));panel.inert=!open;
+    panel.style.gridTemplateRows=open?'1fr':'0fr';
+    panel.style.opacity=open?'1':'0';
+    slide.style.transform=open?'translateY(0)':'translateY(-8px)';
+  };
+  toggle.addEventListener('click',activate,{signal:ac.signal});
+  toggle.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' ')activate(event);},{signal:ac.signal});
+  return ()=>ac.abort();
+}
 function pillarMarkup(i, id, modality = 'seletiva') {
   const item = (id === 'q3' ? ruptureClips : id === 'q2' ? overloadClips : pillarClips)[i]; if (!item) return '';
   const isAnulacao = id === 'q1' && i === 0;
@@ -290,9 +324,10 @@ export function buildQuadrants(g, id, data) {
     b.className = 'q'; b.id=id+'-card-'+i; if(id==='q1'){b.style.minWidth='0';b.style.alignSelf='start';} b.setAttribute('aria-expanded', 'false');
     const img = d[3] ? '<img class="qi" decoding="async" data-src="' + d[3] + '" alt="' + d[0] + '">' : '';
     const isAnulacao = id === 'q1' && i === 0;
+    const isDissipacao = id === 'q1' && i === 3 && !!img;
     const highlighted = highlight(d[2], d[4]);
-    const copy = isAnulacao ? modalityCopy(highlighted) : highlighted;
-    const content = visual ? '<div class="visual-detail-clip"><div class="visual-detail-content"><div class="visual-detail-copy">' + copy + '</div>' + img + '</div></div>' : '<div class="quadrant-inline-clip"><div class="quadrant-inline-content">' + img + copy + ((id === 'q1' || id === 'q2' || id === 'q3') ? pillarMarkup(i, id) + (isAnulacao ? pillarMarkup(i, id, 'passiva') : '') : '') + '</div></div>';
+    const copy = isAnulacao ? modalityCopy(highlighted) : isDissipacao ? dissipationCopy(highlighted) : highlighted;
+    const content = visual ? '<div class="visual-detail-clip"><div class="visual-detail-content"><div class="visual-detail-copy">' + copy + '</div>' + img + '</div></div>' : '<div class="quadrant-inline-clip"><div class="quadrant-inline-content">' + (isDissipacao ? '' : img) + copy + ((id === 'q1' || id === 'q2' || id === 'q3') ? pillarMarkup(i, id) + (isAnulacao ? pillarMarkup(i, id, 'passiva') : '') : '') + (isDissipacao ? dissipationImage(img) : '') + '</div></div>';
     const title = id === 'q3' && RUPTURE_TITLE_LINES[i]?.join(' ') === d[0] ? RUPTURE_TITLE_LINES[i].map(line => '<span class="q-title-line">' + line + '</span>').join(' ') : d[0];
     b.innerHTML = (ROMAN.has(id) ? '<span class="n">' + ['I', 'II', 'III'][i] + '</span>' : '') + '<b>' + title + '</b><span class="t">' + d[1] + '</span><i></i><div class="d">' + content + '</div>';
     // Reserva o tamanho intrínseco antes da primeira abertura (inclusive URLs versionadas).
@@ -306,7 +341,7 @@ export function buildQuadrants(g, id, data) {
       stopQuadrantScroll(); const before={offset:b.getBoundingClientRect().top};
       if (visual) { if (o) qClose(b, true); }
       else g.querySelectorAll('.q').forEach(card=>qClose(card,o&&card===b));
-      if (!o) { b.querySelectorAll('img[data-src]').forEach(loadImg); qOpen(b); b.dispatchEvent(new Event('q:opened')); const rec=widePanels.get(g);{scrollRecords.set(b,before);if(rec?.b===b)rec.scrollRecord=before;followQuadrant(b,{opening:true,detail:rec?.b===b?rec.panel:b.querySelector('.d'),record:before,motion:env.motion(),mobile:!env.isDesktop()});} }
+      if (!o) { b.querySelectorAll('img[data-src]').forEach(img=>{if(!img.closest('[data-dissipation-image]'))loadImg(img);}); qOpen(b); b.dispatchEvent(new Event('q:opened')); const rec=widePanels.get(g);{scrollRecords.set(b,before);if(rec?.b===b)rec.scrollRecord=before;followQuadrant(b,{opening:true,detail:rec?.b===b?rec.panel:b.querySelector('.d'),record:before,motion:env.motion(),mobile:!env.isDesktop()});} }
     };
     const detail = b.querySelector('.d');
     detail.addEventListener('click', e => {
@@ -323,7 +358,8 @@ export function buildQuadrants(g, id, data) {
     g.appendChild(b);
   });
   const cleanupPillars = (id === 'q1' || id === 'q2' || id === 'q3') ? setupPillarPlayback(g) : () => {};
-  return () => { cleanupPillars(); const rec = widePanels.get(g); if (rec) wideRestore(rec); g.replaceChildren(); };
+  const cleanupDissipation = id === 'q1' ? setupDissipationImage(g) : () => {};
+  return () => { cleanupDissipation(); cleanupPillars(); const rec = widePanels.get(g); if (rec) wideRestore(rec); g.replaceChildren(); };
 }
 
 // Uniformiza os cabeçalhos dentro de cada grupo sem medir o detalhe aberto.
