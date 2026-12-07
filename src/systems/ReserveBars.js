@@ -1,7 +1,7 @@
 import {attachIllustrationSurface} from './IllustrationSurface.js';
 import {interactionBusy,INTERACTION_EVENT} from './interactionBudget.js';
 import {SETTINGS_EVENT} from './preferences.js';
-// Barras de energia (reserva × limite, reserva da Rupture e as três de encerramento).
+// Barras de energia (reserva × limite, reserva da Rupture e as quatro de encerramento).
 // Sistema imperativo e independente do React: o relógio de cada barra só corre enquanto ela está visível.
 // Valores e tempos são os do site anterior; são demonstrações ilustrativas, não uma simulação do poder.
 import { highlight } from '../content/highlightRegex.js';
@@ -42,13 +42,26 @@ export function activationState(t) {
   return [0, N, false, 'Reserva convencional', ez((m - 8900) / 500), 0];
 }
 // Tempos medidos nos MP4 aprovados. O vídeo é o relógio da demonstração;
-// não aplicar RESERVE_SPEED a estes três ciclos, para não criar desfasagem.
+// não aplicar RESERVE_SPEED a estes quatro ciclos, para não criar desfasagem.
 export function voluntaryState(t) {
   const m = t % 5500;
   if (m < 1650) return [R, R, false, 'Rupture estável', 1, 1];
   if (m < 2600) return [lerp(R, N, (m - 1650) / 950), R, false, 'Dissipando o excedente', 1, 1];
   if (m < 3400) { const c = 1 - ez((m - 2600) / 800); return [N, N + (R - N) * c, false, 'Transformação encerrada', 1, c]; }
   return [N, N, false, 'Reserva convencional estável', 1, 0];
+}
+// Recolocação dos selos: escala ilustrativa, sem definir capacidades canônicas.
+// A descarga visível começa em ~1,65 s; o vazamento se encerra em ~4,5 s.
+export function resealState(t) {
+  const m = Math.max(0, Math.min(6400, t));
+  const tolerance = .78; // tolerância convencional ilustrativa: N < tolerance < R
+  if (m < 1650) return [R, R, false, 'Rupture estável', 1, 1];
+  if (m < 1800) {
+    const x = (m - 1650) / 150, c = 1 - ez(x);
+    return [lerp(R, tolerance, x), N + (R - N) * c, true, 'Selos recolocados · dissipação imediata', 1, c];
+  }
+  if (m < 4500) return [lerp(tolerance, 0, (m - 1800) / 2700), N, true, 'SOBRECARGA: vazamento', 1, 0];
+  return [0, N, false, 'Estabilidade restabelecida', 1, 0];
 }
 export function ruptureOverloadState(t) {
   const m = t % 7500;
@@ -64,7 +77,7 @@ export function metabolicState(t) {
   if (m < 1350) { const c = 1 - ez((m - 1180) / 170), v = R * c; return [v, N + (R - N) * c, false, 'Colapso do reservatório', 1, c]; }
   return [0, N, false, 'Reserva esvaziada', 1, 0];
 }
-const END_SLUGS=['voluntario','sobrecarga','limite-metabolico'];
+const END_SLUGS=['voluntario','recolocacao-selos','sobrecarga','limite-metabolico'];
 function createEndMedia(topic, i, title) {
   const box=document.createElement('div'); box.className='end-video';
   Object.assign(box.style,{display:'block',width:'100%',maxWidth:'420px',margin:'4px auto 18px',textAlign:'center',minWidth:'0'});
@@ -89,7 +102,7 @@ export function ruptureMarkerPosition(limit) {
   return `calc(${(f * 100).toFixed(5)}% - ${(f * 6).toFixed(5)}px)`;
 }
 function paintReserve(p, v, limit, unstable, label, alpha = 1, expansion = 0) {
-  const Nn = p.w.id === 'b2' ? .75 : .6, stableOnly = p.w.id === 'b3' || p.w.id === 'end-bar-0' || p.w.id === 'end-bar-2', scale = stableOnly ? 1 / R : 1;
+  const Nn = p.w.id === 'b2' ? .75 : .6, stableOnly = p.w.id === 'b3' || p.w.id === 'end-bar-0' || p.w.id === 'end-bar-3', scale = stableOnly ? 1 / R : 1;
   const pct = x => Math.max(0, Math.min(100, x * scale * 100));
   clip(p.fl, 0, pct(Math.min(v, Nn))); clip(p.ex, pct(Nn), pct(Math.max(v, Nn)));
   clip(p.zn, pct(Nn), 100);
@@ -127,14 +140,15 @@ export function createReserveBars(root, { motion = () => true, mobile = document
   const onCycle = e => setCycle(e.detail);
   if (p1) { document.addEventListener('fearness:cycle', onCycle); setCycle(0); }
 
-  // Quadrante de encerramento: três demonstrações dentro do detalhe do último cartão de #q3.
+  // Quadrante de encerramento: quatro demonstrações dentro do detalhe do último cartão de #q3.
   const endQuad = q('#q3 .q:last-child'); endQuad.classList.add('end-quad');
   const endGroup = document.createElement('div'); endGroup.className = 'end-reserves'; endQuad.querySelector('.d').appendChild(endGroup);
-  const endTitles = ['Encerramento voluntário', 'Encerramento por Sobrecarga', 'Encerramento por limite metabólico'];
+  const endTitles = ['Encerramento voluntário', 'Encerramento por recolocação dos selos', 'Encerramento por Sobrecarga', 'Encerramento por limite metabólico'];
   const endDescriptions = [
     'Em condições estáveis, Fearness pode encerrar voluntariamente a transformação dissipando o excedente que a sustenta, retornando à sua condição convencional com a reserva estável.',
+    'A recolocação dos selos encerra a Rupture e dissipa imediatamente a energia acima da tolerância máxima convencional. O excedente remanescente desencadeia a Sobrecarga convencional.',
     'Durante a Sobrecarga da transformação, o esgotamento do excedente encerra a Rupture, e a instabilidade energética mantém o vazamento passivo até a reserva chegar a zero.',
-    'A progressão da instabilidade metabólica compromete a capacidade de sustentação da transformação. Ao atingir seu limite, ocorre o colapso do reservatório e a dissipação involuntária de toda a energia armazenada, encerrando imediatamente a Rupture.'];
+    'Ao atingir o limite metabólico crítico, a instabilidade do organismo compromete a contenção energética, provocando o colapso do reservatório e a dissipação involuntária de toda a energia armazenada, o que encerra a transformação.'];
   const endBars = endTitles.map((title, i) => {
     const topic = document.createElement('div'); topic.className = 'end-topic';
     const desc = document.createElement('div'); desc.className = 'end-description'; desc.innerHTML = highlight(endDescriptions[i]); topic.appendChild(desc);
@@ -146,7 +160,7 @@ export function createReserveBars(root, { motion = () => true, mobile = document
   const clocks = new Map(), visible = new Set(); let frame = 0, last = 0, disposed=false, focusedEnd=null;
   // No mobile, rolagem e toque não suspendem as demonstrações que estão em foco.
   const canRun=()=>!disposed&&!document.hidden&&motion()&&(mobile||!interactionBusy());
-  const configs = [...(p1 ? [[p1, null]] : []), [p2, overloadState], [p3, activationState], ...endBars.map((p, i) => [p, [voluntaryState, ruptureOverloadState, metabolicState][i]])];
+  const configs = [...(p1 ? [[p1, null]] : []), [p2, overloadState], [p3, activationState], ...endBars.map((p, i) => [p, [voluntaryState, resealState, ruptureOverloadState, metabolicState][i]])];
   const ac=new AbortController();
   const listen=(el,n,fn,opts={})=>el.addEventListener(n,fn,{...opts,signal:ac.signal});
   for(const [p,state] of configs){clocks.set(p,{state,t:0});if(state)paintReserve(p,...state(0));}
