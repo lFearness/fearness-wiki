@@ -2,17 +2,17 @@ import {deriveStageTarget,deriveMobileTargets} from './visualState.js';
 import {motionAllowed,SETTINGS_EVENT} from './preferences.js';
 
 // Paletas da demonstração aprovada: fundo / superfície / destaque.
-// V6.10.1: superfícies mais escuras e discretas; Sobrecarga com redução mais intensa. Fundo geral e destaque preservados.
+// Fundo geral mais escuro nos estados energéticos; superfícies e destaques preservados.
 export const PALETTE_MS=760;
 export const STAGE_PALETTES=Object.freeze([
  ['#08080A','#141416','#C9B1EF'], // Normal
- ['#0D0616','#120B1A','#B66AFF'], // Sobrecarga
+ ['#08050E','#120B1A','#B66AFF'], // Sobrecarga
  ['#050505','#101013','#9880B8'], // Rupture
- ['#090610','#110B17','#B47BFA'], // Reserva
+ ['#060409','#110B17','#B47BFA'], // Reserva
  ['#08080A','#141416','#C9B1EF'], // Normal sem selo
- ['#090610','#110B17','#B47BFA'], // Reserva sem selo
- ['#06040A','#0E0913','#9B65CF'], // Rupture Reserva
- ['#09040F','#110914','#A15BEF'], // Rupture Sobrecarga
+ ['#060409','#110B17','#B47BFA'], // Reserva sem selo
+ ['#040306','#0E0913','#9B65CF'], // Rupture Reserva
+ ['#060409','#110914','#A15BEF'], // Rupture Sobrecarga
 ].map(Object.freeze));
 // Superfícies e fundos escurecidos principalmente para Sobrecarga, preservando a ordem visual entre Reserva e Sobrecarga.
 const TEXT_CONTRAST_PANELS=Object.freeze(['#141416','#221133','#101013','#171022','#141416','#171022','#120B1B','#1B0E27']);

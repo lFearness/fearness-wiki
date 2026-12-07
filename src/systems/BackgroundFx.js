@@ -8,9 +8,9 @@ export function resolveBackgroundStage({mobile=false,tab=0,desktopStage=0,charac
 }
 // Cadência em tempo real, independente da velocidade das chamas e da leitura.
 const MOBILE_BASE_MS=[0,650,500,950,650,500];
-// Desktop: aproximadamente 50% mais manifestações por segundo; mobile intacto.
-const DESKTOP_SPAWN_MS=[0,170,123,260,170,123];
-const DESKTOP_CAPS=[0,7,9,5,7,9];
+// Desktop: cadência nominal ampliada novamente, preservando perfis e mobile.
+const DESKTOP_SPAWN_MS=[0,110,80,170,110,80];
+const DESKTOP_CAPS=[0,10,13,7,10,13];
 export function backgroundCadenceMs(profile,{mobile=false,soft=false}={}){
  return Math.round(((mobile?MOBILE_BASE_MS:DESKTOP_SPAWN_MS)[profile]??0)*(mobile?.82:1)*(soft?1.25:1));
 }
