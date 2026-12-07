@@ -19,7 +19,7 @@ export const configureQuadrants = e => { env = { ...env, ...e }; };
 
 
 // Demonstrações dos pilares: mídias locais, carregadas somente quando visíveis.
-const pillarClips = [["anulacao", "Animação ilustrativa. A anulação pode ocorrer em qualquer região do corpo, mediante contato direto e ação consciente."], ["absorcao", "Animação ilustrativa do fluxo energético interno decorrente da absorção."], ["conversao", "Animação ilustrativa da distribuição interna de energia para o aprimoramento físico."], ["dissipacao", "Animação ilustrativa. A dissipação não se restringe ao soco, podendo ocorrer por meio de qualquer golpe."]];
+const pillarClips = [["anulacao", "Animação ilustrativa. A anulação pode ocorrer em qualquer região do corpo, mediante contato direto e ação consciente."], ["absorcao", "Animação ilustrativa do fluxo energético interno decorrente da absorção."], ["conversao", "Animação ilustrativa da distribuição interna de energia para o aprimoramento físico."], ["dissipacao", "Animação ilustrativa. A dissipação pode ocorrer por meio de qualquer esforço físico de natureza motora."]];
 const overloadClips = [["iniciacao", "Animação ilustrativa da absorção que desencadeia a Sobrecarga."], ["efeitos", "Animação ilustrativa do vazamento energético passivo durante a Sobrecarga."], ["encerramento", "Animação ilustrativa do esgotamento da reserva e do retorno ao estado Normal."]];
 const ruptureClips = [["ativacao", "Animação ilustrativa da absorção que desencadeia a Rupture com os selos removidos."], ["sobrecarga", "Animação ilustrativa da absorção que ultrapassa a capacidade expandida da Rupture."]];
 function pillarMarkup(i, id) {
