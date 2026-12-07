@@ -50,18 +50,35 @@ export function voluntaryState(t) {
   if (m < 3400) { const c = 1 - ez((m - 2600) / 800); return [N, N + (R - N) * c, false, 'Transformação encerrada', 1, c]; }
   return [N, N, false, 'Reserva convencional estável', 1, 0];
 }
-// Recolocação dos selos: escala ilustrativa, sem definir capacidades canônicas.
-// A descarga visível começa em ~1,65 s; o vazamento se encerra em ~4,5 s.
-export function resealState(t) {
+// Mesma escala absoluta para os dois estados: N é a reserva convencional estável;
+// R é simultaneamente a reserva estável expandida e a tolerância máxima convencional.
+// Tempos ilustrativos medidos nos vídeos de 256 quadros / 40 fps.
+export const RESEAL_TIMES = Object.freeze({ reserva:1750, sobrecarga:1700, empty:4500 });
+export function resealState(t, mode = 'reserva') {
   const m = Math.max(0, Math.min(6400, t));
-  const tolerance = .78; // tolerância convencional ilustrativa: N < tolerance < R
-  if (m < 1650) return [R, R, false, 'Rupture estável', 1, 1];
-  if (m < 1800) {
-    const x = (m - 1650) / 150, c = 1 - ez(x);
-    return [lerp(R, tolerance, x), N + (R - N) * c, true, 'Selos recolocados · dissipação imediata', 1, c];
+  const overloaded = mode === 'sobrecarga', at = RESEAL_TIMES[overloaded?'sobrecarga':'reserva'];
+  if (m < at) {
+    // Sobrecarga transformada já vaza energia, mas permanece acima de R até recolocar.
+    const v = overloaded ? lerp(1, .97, m / at) : R;
+    return [v, R, overloaded, overloaded?'Rupture · SOBRECARGA: vazamento':'Rupture estável', 1, 1];
   }
-  if (m < 4500) return [lerp(tolerance, 0, (m - 1800) / 2700), N, true, 'SOBRECARGA: vazamento', 1, 0];
-  return [0, N, false, 'Estabilidade restabelecida', 1, 0];
+  // Reserva: v continua exatamente R ao restabelecer N. Sobrecarga: apenas v > R
+  // é dissipado instantaneamente. A energia tolerável fica armazenada e vaza até zero.
+  if (m < RESEAL_TIMES.empty) return [lerp(R, 0, (m - at) / (RESEAL_TIMES.empty - at)), N, true,
+    overloaded && m < at + 200 ? 'Selos recolocados · dissipação imediata' : 'SOBRECARGA: vazamento', 1, 0];
+  return [0, N, false, 'Reservatório vazio', 1, 0];
+}
+export const RESEAL_DESCRIPTION = 'A recolocação dos selos encerra a transformação e restabelece os limites convencionais do reservatório. Na Rupture Reserva, o excedente desencadeia a Sobrecarga convencional. Na Rupture Sobrecarga, a energia acima da tolerância máxima convencional é dissipada imediatamente, e o excedente restante mantém a Sobrecarga convencional.';
+export const RESEAL_MEDIA = Object.freeze({
+  reserva: {video:'assets/video/encerramentos/recolocacao-selos-v1.mp4',poster:'assets/video/encerramentos/recolocacao-selos-v1.png'},
+  sobrecarga: {video:'assets/video/encerramentos/recolocacao-selos-sobrecarga-v1.mp4',poster:'assets/video/encerramentos/recolocacao-selos-sobrecarga-v1.png'}
+});
+function resealCopy() {
+  return RESEAL_DESCRIPTION.split(/(Rupture Reserva|Rupture Sobrecarga)/g).map(part=>{
+    const mode=part==='Rupture Reserva'?'reserva':part==='Rupture Sobrecarga'?'sobrecarga':null;
+    if(!mode)return highlight(part);
+    return '<span class="k" role="button" tabindex="0" aria-pressed="'+(mode==='reserva')+'" aria-controls="end-bar-1 reseal-video" data-reseal-mode="'+mode+'" style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;'+(mode==='reserva'?'outline:1px solid var(--pu2);outline-offset:2px;':'')+'">'+highlight(part)+'</span>';
+  }).join('');
 }
 export function ruptureOverloadState(t) {
   const m = t % 7500;
@@ -84,6 +101,7 @@ function createEndMedia(topic, i, title) {
   const v=document.createElement('video');
   const base=new URL('assets/video/encerramentos/'+END_SLUGS[i]+'-v1',document.baseURI).href;
   v.poster=base+'.png'; v.dataset.src=base+'.mp4'; v.width=1920;v.height=1440;
+  if(i===1){v.id='reseal-video';v.poster=new URL(RESEAL_MEDIA.reserva.poster,document.baseURI).href;v.dataset.src=new URL(RESEAL_MEDIA.reserva.video,document.baseURI).href;}
   v.muted=true;v.defaultMuted=true;v.playsInline=true;v.loop=true;v.preload='none';
   v.setAttribute('aria-label','Animação ilustrativa — '+title);
   Object.assign(v.style,{display:'block',width:'100%',height:'auto',aspectRatio:'4 / 3',objectFit:'contain',background:'#fff',borderRadius:'8px',imageRendering:'auto',filter:'none',transform:'none'});
@@ -93,7 +111,7 @@ function createEndMedia(topic, i, title) {
   Object.assign(frame.style,{position:'relative',width:'100%',borderRadius:'8px',overflow:'hidden'});
   frame.appendChild(v);box.append(frame,caption);topic.appendChild(box);
   const surface=attachIllustrationSurface(v);
-  return {v,box,failed:false,pending:false,caption,surface};
+  return {v,box,failed:false,pending:false,caption,surface,revision:0};
 }
 
 // Percorre toda a extensão útil da faixa, sem perder o marcador na borda arredondada.
@@ -104,9 +122,11 @@ export function ruptureMarkerPosition(limit) {
 function paintReserve(p, v, limit, unstable, label, alpha = 1, expansion = 0) {
   const Nn = p.w.id === 'b2' ? .75 : .6, stableOnly = p.w.id === 'b3' || p.w.id === 'end-bar-0' || p.w.id === 'end-bar-3', scale = stableOnly ? 1 / R : 1;
   const pct = x => Math.max(0, Math.min(100, x * scale * 100));
-  clip(p.fl, 0, pct(Math.min(v, Nn))); clip(p.ex, pct(Nn), pct(Math.max(v, Nn)));
-  clip(p.zn, pct(Nn), 100);
-  const zoneOpacity = (1 - expansion).toFixed(3); if (p._zoneOpacity !== zoneOpacity) { p._zoneOpacity = zoneOpacity; p.zn.style.opacity = zoneOpacity; }
+  // No encerramento por selos, a fronteira estável se move sem reescalar a energia.
+  const reseal=p.w.id==='end-bar-1', boundary=reseal?limit:Nn;
+  clip(p.fl, 0, pct(Math.min(v, boundary))); clip(p.ex, pct(boundary), pct(Math.max(v, boundary)));
+  clip(p.zn, pct(boundary), reseal?pct(expansion?1:R):100);
+  const zoneOpacity = (reseal?1:1 - expansion).toFixed(3); if (p._zoneOpacity !== zoneOpacity) { p._zoneOpacity = zoneOpacity; p.zn.style.opacity = zoneOpacity; }
   const marker = p.w.id === 'b3' ? ruptureMarkerPosition(limit) : 'min(' + pct(limit).toFixed(2) + '%, calc(100% - 3px))'; if (p._marker !== marker) { p._marker = marker; p.mk.style.left = marker; }
   const filter = unstable ? 'brightness(1.9) saturate(.45)' : `brightness(${(1 + 1.1 * (1 - expansion)).toFixed(3)}) saturate(${(.35 + .65 * expansion).toFixed(3)})`;
   if (p._filter !== filter) { p._filter = filter; p.ex.style.filter = filter; }
@@ -146,21 +166,21 @@ export function createReserveBars(root, { motion = () => true, mobile = document
   const endTitles = ['Encerramento voluntário', 'Encerramento por recolocação dos selos', 'Encerramento por Sobrecarga', 'Encerramento por limite metabólico'];
   const endDescriptions = [
     'Em condições estáveis, Fearness pode encerrar voluntariamente a transformação dissipando o excedente que a sustenta, retornando à sua condição convencional com a reserva estável.',
-    'A recolocação dos selos encerra a Rupture e dissipa imediatamente a energia acima da tolerância máxima convencional. O excedente remanescente desencadeia a Sobrecarga convencional.',
+    RESEAL_DESCRIPTION,
     'Durante a Sobrecarga da transformação, o esgotamento do excedente encerra a Rupture, e a instabilidade energética mantém o vazamento passivo até a reserva chegar a zero.',
     'Ao atingir o limite metabólico crítico, a instabilidade do organismo compromete a contenção energética, provocando o colapso do reservatório e a dissipação involuntária de toda a energia armazenada, o que encerra a transformação.'];
   const endBars = endTitles.map((title, i) => {
     const topic = document.createElement('div'); topic.className = 'end-topic';
-    const desc = document.createElement('div'); desc.className = 'end-description'; desc.innerHTML = highlight(endDescriptions[i]); topic.appendChild(desc);
+    const desc = document.createElement('div'); desc.className = 'end-description'; desc.innerHTML = i===1?resealCopy():highlight(endDescriptions[i]); topic.appendChild(desc);
     const el = document.createElement('div'); el.id = 'end-bar-' + i; topic.appendChild(el); endGroup.appendChild(topic);
-    const p = mkbar(el, title); p.media=createEndMedia(topic,i,title); p.topic=topic; return p;
+    const p = mkbar(el, title); p.media=createEndMedia(topic,i,title); p.topic=topic; if(i===1)p.mode='reserva'; return p;
   });
 
   // Os dois exemplos gerais mantêm o relógio original; os encerramentos usam currentTime do MP4.
   const clocks = new Map(), visible = new Set(); let frame = 0, last = 0, disposed=false, focusedEnd=null;
   // No mobile, rolagem e toque não suspendem as demonstrações que estão em foco.
   const canRun=()=>!disposed&&!document.hidden&&motion()&&(mobile||!interactionBusy());
-  const configs = [...(p1 ? [[p1, null]] : []), [p2, overloadState], [p3, activationState], ...endBars.map((p, i) => [p, [voluntaryState, resealState, ruptureOverloadState, metabolicState][i]])];
+  const configs = [...(p1 ? [[p1, null]] : []), [p2, overloadState], [p3, activationState], ...endBars.map((p, i) => [p, [voluntaryState, t=>resealState(t,p.mode), ruptureOverloadState, metabolicState][i]])];
   const ac=new AbortController();
   const listen=(el,n,fn,opts={})=>el.addEventListener(n,fn,{...opts,signal:ac.signal});
   for(const [p,state] of configs){clocks.set(p,{state,t:0});if(state)paintReserve(p,...state(0));}
@@ -210,7 +230,8 @@ export function createReserveBars(root, { motion = () => true, mobile = document
     const m=p.media;if(!m||m.failed)return;m.wanted=true;if(m.pending)return;
     const v=m.v;m.surface.setActive(true);if(!v.hasAttribute('src')){v.src=v.dataset.src;v.preload='auto';v.load();}
     if(!v.paused)return;m.pending=true;v.muted=true;
-    const promise=v.play();if(promise)promise.catch(err=>{if(err.name!=='AbortError'&&!disposed&&(v.error||err.name==='NotAllowedError'||err.name==='NotSupportedError')){m.failed=true;m.surface.setActive(false);m.caption.textContent='Animação indisponível. Reabra o bloco para tentar novamente.';}else if(mobile&&err.name==='AbortError'&&m.wanted)refresh();}).finally(()=>{m.pending=false;if(mobile&&!m.wanted)v.pause();});else m.pending=false;
+    const revision=m.revision;
+    const promise=v.play();if(promise)promise.catch(err=>{if(revision!==m.revision||disposed)return;if(err.name!=='AbortError'&&!disposed&&(v.error||err.name==='NotAllowedError'||err.name==='NotSupportedError')){m.failed=true;m.surface.setActive(false);m.caption.textContent='Animação indisponível. Reabra o bloco para tentar novamente.';}else if(mobile&&err.name==='AbortError'&&m.wanted)refresh();}).finally(()=>{if(revision!==m.revision||disposed)return;m.pending=false;if(mobile&&!m.wanted)v.pause();});else m.pending=false;
   }
   function pauseMedia(p){
     const m=p.media;if(!m)return;
@@ -242,6 +263,28 @@ export function createReserveBars(root, { motion = () => true, mobile = document
     if(!frame){last=0;frame=requestAnimationFrame(run);}
   }
   const refresh=raf1(()=>{if(disposed)return;refreshVisibility();sync();});
+  // O mesmo elemento de vídeo e a mesma barra são reutilizados; o relógio reinicia em zero.
+  const reseal=endBars[1], modeControls=[...reseal.topic.querySelectorAll('[data-reseal-mode]')];
+  function selectReseal(mode){
+    if(disposed||!Object.hasOwn(RESEAL_MEDIA,mode)||reseal.mode===mode)return;
+    const m=reseal.media,v=m.v;
+    pauseMedia(reseal);m.revision++;m.pending=false;m.failed=false;
+    v.removeAttribute('src');v.preload='none';
+    v.poster=new URL(RESEAL_MEDIA[mode].poster,document.baseURI).href;
+    v.dataset.src=new URL(RESEAL_MEDIA[mode].video,document.baseURI).href;
+    v.load();
+    reseal.mode=mode;
+    v.setAttribute('aria-label','Animação ilustrativa — Recolocação dos selos durante a Rupture '+(mode==='reserva'?'Reserva':'Sobrecarga'));
+    m.caption.textContent='Animação ilustrativa.';
+    const c=clocks.get(reseal);c.t=0;paintReserve(reseal,...c.state(0));
+    for(const el of modeControls){const selected=el.dataset.resealMode===mode;el.setAttribute('aria-pressed',String(selected));el.style.outline=selected?'1px solid var(--pu2)':'';el.style.outlineOffset=selected?'2px':'';}
+    refreshVisibility();sync();
+  }
+  for(const el of modeControls){
+    const activate=event=>{event.preventDefault();event.stopPropagation();selectReseal(el.dataset.resealMode);};
+    listen(el,'click',activate);
+    listen(el,'keydown',event=>{if(event.key==='Enter'||event.key===' ')activate(event);});
+  }
   const io=new IntersectionObserver(refresh,{threshold:mobile?[0,.25,.5,.75,1]:0});
   for(const [p] of configs){io.observe(target(p));if(mobile&&p.media){io.observe(p.w);io.observe(p.media.v);}}
   const ro=mobile&&typeof ResizeObserver==='function'?new ResizeObserver(refresh):null;
