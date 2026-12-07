@@ -6,16 +6,16 @@ import {motionAllowed,SETTINGS_EVENT} from './preferences.js';
 export const PALETTE_MS=760;
 export const STAGE_PALETTES=Object.freeze([
  ['#08080A','#141416','#C9B1EF'], // Normal
- ['#12091F','#181021','#B66AFF'], // Sobrecarga
+ ['#0D0616','#120B1A','#B66AFF'], // Sobrecarga
  ['#050505','#101013','#9880B8'], // Rupture
- ['#0C0812','#140D1D','#B47BFA'], // Reserva
+ ['#090610','#110B17','#B47BFA'], // Reserva
  ['#08080A','#141416','#C9B1EF'], // Normal sem selo
- ['#0C0812','#140D1D','#B47BFA'], // Reserva sem selo
- ['#09060E','#110A19','#9B65CF'], // Rupture Reserva
- ['#100719','#150D1D','#A15BEF'], // Rupture Sobrecarga
+ ['#090610','#110B17','#B47BFA'], // Reserva sem selo
+ ['#06040A','#0E0913','#9B65CF'], // Rupture Reserva
+ ['#09040F','#110914','#A15BEF'], // Rupture Sobrecarga
 ].map(Object.freeze));
-// Referência anterior para manter a cor dos títulos durante toda a transição.
-const TEXT_CONTRAST_PANELS=Object.freeze(['#141416','#2C1645','#101013','#1D122D','#141416','#1D122D','#190D27','#241039']);
+// Superfícies e fundos escurecidos principalmente para Sobrecarga, preservando a ordem visual entre Reserva e Sobrecarga.
+const TEXT_CONTRAST_PANELS=Object.freeze(['#141416','#221133','#101013','#171022','#141416','#171022','#120B1B','#1B0E27']);
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const BLACK=[0,0,0],WHITE=[255,255,255];
