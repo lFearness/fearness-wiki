@@ -88,7 +88,7 @@ export function installMobileSwipe({show,getActive,getScroll,anticipate=()=>{},r
   suppressUntil=0;if(!desktop)nav.dataset.input='pointer';if(desktop||e.pointerType!=='touch'||visual?.endNode||commitFrame)return;fingers.add(e.pointerId);
   if(fingers.size!==1){stopSwipe();return}if(visual)clearVisual();gesture=null;
   if(!main.contains(e.target)||!e.isPrimary||e.clientX<edge||e.clientX>innerWidth-edge)return;
-  if(e.target.closest('input,select,textarea,[contenteditable],.ctl,.tgw,.cyc,.sr,.ctr,.sg,.tn'))return;
+  if(e.target.closest('input,select,textarea,[contenteditable],.ctl,.tgw,.cyc,.sr,.ctr,.sg,.tn,.end-tabbed'))return;
   if(window.getSelection()?.toString())return;
   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,tab:getActive(),locked:false};
  },{capture:true,passive:true});

@@ -68,14 +68,14 @@ export function resealState(t, mode = 'reserva') {
     overloaded && m < at + 200 ? 'Selos recolocados · dissipação imediata' : 'SOBRECARGA: vazamento', 1, 0];
   return [0, N, false, 'Reservatório vazio', 1, 0];
 }
-export const RESEAL_DESCRIPTION = 'A recolocação dos selos encerra a transformação e restabelece os limites convencionais do reservatório. Na Rupture Reserva, o excedente desencadeia a Sobrecarga convencional. Na Rupture Sobrecarga, a energia acima da tolerância máxima convencional é dissipada imediatamente, e o excedente restante mantém a Sobrecarga convencional.';
+export const RESEAL_DESCRIPTION = 'A recolocação dos selos encerra a transformação e restabelece os limites convencionais do reservatório. Na Rupture sem Sobrecarga, a energia é conservada e o excedente desencadeia a Sobrecarga convencional. Durante a Sobrecarga na Rupture, a energia acima da tolerância máxima convencional é dissipada imediatamente, e o excedente restante mantém a Sobrecarga convencional.';
 export const RESEAL_MEDIA = Object.freeze({
   reserva: {video:'assets/video/encerramentos/recolocacao-selos-v1.mp4',poster:'assets/video/encerramentos/recolocacao-selos-v1.png'},
   sobrecarga: {video:'assets/video/encerramentos/recolocacao-selos-sobrecarga-v1.mp4',poster:'assets/video/encerramentos/recolocacao-selos-sobrecarga-v1.png'}
 });
 function resealCopy() {
-  return RESEAL_DESCRIPTION.split(/(Rupture Reserva|Rupture Sobrecarga)/g).map(part=>{
-    const mode=part==='Rupture Reserva'?'reserva':part==='Rupture Sobrecarga'?'sobrecarga':null;
+  return RESEAL_DESCRIPTION.split(/(Na Rupture sem Sobrecarga|Durante a Sobrecarga na Rupture)/g).map(part=>{
+    const mode=part==='Na Rupture sem Sobrecarga'?'reserva':part==='Durante a Sobrecarga na Rupture'?'sobrecarga':null;
     if(!mode)return highlight(part);
     return '<span class="k" role="button" tabindex="0" aria-pressed="'+(mode==='reserva')+'" aria-controls="end-bar-1 reseal-video" data-reseal-mode="'+mode+'" style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;'+(mode==='reserva'?'outline:1px solid var(--pu2);outline-offset:2px;':'')+'">'+highlight(part)+'</span>';
   }).join('');
@@ -103,7 +103,7 @@ function createEndMedia(topic, i, title) {
   v.poster=base+'.png'; v.dataset.src=base+'.mp4'; v.width=1920;v.height=1440;
   if(i===1){v.id='reseal-video';v.poster=new URL(RESEAL_MEDIA.reserva.poster,document.baseURI).href;v.dataset.src=new URL(RESEAL_MEDIA.reserva.video,document.baseURI).href;}
   v.muted=true;v.defaultMuted=true;v.playsInline=true;v.loop=true;v.preload='none';
-  v.setAttribute('aria-label','Animação ilustrativa — '+title);
+  v.setAttribute('aria-label','Animação ilustrativa — '+title+(i===1?' na Rupture sem Sobrecarga':''));
   Object.assign(v.style,{display:'block',width:'100%',height:'auto',aspectRatio:'4 / 3',objectFit:'contain',background:'#fff',borderRadius:'8px',imageRendering:'auto',filter:'none',transform:'none'});
   const caption=document.createElement('small');caption.textContent='Animação ilustrativa.';
   Object.assign(caption.style,{display:'block',font:'400 .68rem/1.35 sans-serif',marginTop:'5px',color:'var(--mut,inherit)'});
@@ -162,17 +162,26 @@ export function createReserveBars(root, { motion = () => true, mobile = document
 
   // Quadrante de encerramento: quatro demonstrações dentro do detalhe do último cartão de #q3.
   const endQuad = q('#q3 .q:last-child'); endQuad.classList.add('end-quad');
-  const endGroup = document.createElement('div'); endGroup.className = 'end-reserves'; endQuad.querySelector('.d').appendChild(endGroup);
+  const endGroup = document.createElement('div'); endGroup.className = 'end-reserves end-tabbed'; endQuad.querySelector('.d').appendChild(endGroup);
   const endTitles = ['Encerramento voluntário', 'Encerramento por recolocação dos selos', 'Encerramento por Sobrecarga', 'Encerramento por limite metabólico'];
   const endDescriptions = [
     'Em condições estáveis, Fearness pode encerrar voluntariamente a transformação dissipando o excedente que a sustenta, retornando à sua condição convencional com a reserva estável.',
     RESEAL_DESCRIPTION,
     'Durante a Sobrecarga da transformação, o esgotamento do excedente encerra a Rupture, e a instabilidade energética mantém o vazamento passivo até a reserva chegar a zero.',
     'Ao atingir o limite metabólico crítico, a instabilidade do organismo compromete a contenção energética, provocando o colapso do reservatório e a dissipação involuntária de toda a energia armazenada, o que encerra a transformação.'];
+  const endTabs=document.createElement('div');endTabs.className='end-tabs';endTabs.setAttribute('role','tablist');endTabs.setAttribute('aria-label','Formas de encerramento da Rupture');endTabs.setAttribute('aria-orientation','horizontal');
+  const endLabels=['Dissipação','Selos','Sobrecarga','Limite'];
+  const endTabControls=endTitles.map((title,i)=>{
+    const tab=document.createElement('span');tab.className='end-tab';tab.id='end-tab-'+i;tab.setAttribute('role','tab');tab.setAttribute('aria-label',title);tab.setAttribute('aria-controls','end-topic-'+i);tab.setAttribute('aria-selected',String(i===0));tab.tabIndex=i===0?0:-1;
+    const numeral=document.createElement('span');numeral.className='end-tab-numeral';numeral.textContent=['I','II','III','IV'][i];
+    const label=document.createElement('span');label.textContent=endLabels[i];tab.append(numeral,label);endTabs.appendChild(tab);return tab;
+  });
+  const endPanels=document.createElement('div');endPanels.className='end-panels';endGroup.append(endTabs,endPanels);
+  let selectedEnd=0;
   const endBars = endTitles.map((title, i) => {
-    const topic = document.createElement('div'); topic.className = 'end-topic';
+    const topic = document.createElement('div'); topic.className = 'end-topic';topic.id='end-topic-'+i;topic.setAttribute('role','tabpanel');topic.setAttribute('aria-labelledby','end-tab-'+i);topic.hidden=i!==0;topic.inert=i!==0;
     const desc = document.createElement('div'); desc.className = 'end-description'; desc.innerHTML = i===1?resealCopy():highlight(endDescriptions[i]); topic.appendChild(desc);
-    const el = document.createElement('div'); el.id = 'end-bar-' + i; topic.appendChild(el); endGroup.appendChild(topic);
+    const el = document.createElement('div'); el.id = 'end-bar-' + i; topic.appendChild(el); endPanels.appendChild(topic);
     const p = mkbar(el, title); p.media=createEndMedia(topic,i,title); p.topic=topic; if(i===1)p.mode='reserva'; return p;
   });
 
@@ -186,6 +195,7 @@ export function createReserveBars(root, { motion = () => true, mobile = document
   for(const [p,state] of configs){clocks.set(p,{state,t:0});if(state)paintReserve(p,...state(0));}
   const target=p=>p.topic||p.w;
   function relevant(p){
+    if(p.topic?.hidden)return false;
     const owner=detailOwner(p.w);if(owner&&!owner.classList.contains('open'))return false;
     const el=target(p);if(!isVisible(el))return false;
     if(owner){const d=document.getElementById(owner.getAttribute('aria-controls'));if(!d)return false;const r=el.getBoundingClientRect(),dr=d.getBoundingClientRect();if(r.bottom<=dr.top||r.top>=dr.bottom)return false;}
@@ -199,7 +209,7 @@ export function createReserveBars(root, { motion = () => true, mobile = document
     return {top:nav&&nav.bottom>top&&nav.top<bottom?Math.min(bottom,nav.bottom):top,bottom};
   }
   function mobileEndScore(p,view){
-    if(!isActive(p.w)||!endQuad.classList.contains('open'))return Infinity;
+    if(p.topic.hidden||!isActive(p.w)||!endQuad.classList.contains('open'))return Infinity;
     const detail=endQuad.querySelector('.d')?.getBoundingClientRect();
     if(!detail)return Infinity;
     const top=Math.max(view.top,detail.top), bottom=Math.min(view.bottom,detail.bottom);
@@ -231,7 +241,7 @@ export function createReserveBars(root, { motion = () => true, mobile = document
     const v=m.v;m.surface.setActive(true);if(!v.hasAttribute('src')){v.src=v.dataset.src;v.preload='auto';v.load();}
     if(!v.paused)return;m.pending=true;v.muted=true;
     const revision=m.revision;
-    const promise=v.play();if(promise)promise.catch(err=>{if(revision!==m.revision||disposed)return;if(err.name!=='AbortError'&&!disposed&&(v.error||err.name==='NotAllowedError'||err.name==='NotSupportedError')){m.failed=true;m.surface.setActive(false);m.caption.textContent='Animação indisponível. Reabra o bloco para tentar novamente.';}else if(mobile&&err.name==='AbortError'&&m.wanted)refresh();}).finally(()=>{if(revision!==m.revision||disposed)return;m.pending=false;if(mobile&&!m.wanted)v.pause();});else m.pending=false;
+    const promise=v.play();if(promise)promise.catch(err=>{if(revision!==m.revision||disposed)return;if(err.name!=='AbortError'&&!disposed&&(v.error||err.name==='NotAllowedError'||err.name==='NotSupportedError')){m.failed=true;m.surface.setActive(false);m.caption.textContent='Animação indisponível. Reabra o bloco para tentar novamente.';}else if(mobile&&err.name==='AbortError'&&m.wanted)refresh();}).finally(()=>{if(revision!==m.revision||disposed)return;m.pending=false;if(!m.wanted)v.pause();});else m.pending=false;
   }
   function pauseMedia(p){
     const m=p.media;if(!m)return;
@@ -253,11 +263,9 @@ export function createReserveBars(root, { motion = () => true, mobile = document
   }
   function sync(){
     const enabled=canRun();
-    if(mobile){
-      // Pare os anteriores antes de iniciar o novo, inclusive quando dois pares estão visíveis.
-      for(const p of endBars)if(!enabled||!visible.has(p))pauseMedia(p);
-      for(const p of endBars)if(enabled&&visible.has(p))playMedia(p);
-    }else for(const p of endBars){if(enabled&&visible.has(p))playMedia(p);else pauseMedia(p);}
+    // Pare todos os vídeos não selecionados antes de iniciar o escolhido (ambos os layouts).
+    for(const p of endBars)if(!enabled||p.topic.hidden||!visible.has(p))pauseMedia(p);
+    for(const p of endBars)if(enabled&&!p.topic.hidden&&visible.has(p))playMedia(p);
     for(const [p] of configs)p.w.classList.toggle('running',enabled&&visible.has(p));
     if(!enabled||![...visible].some(p=>p!==p1)){if(frame)cancelAnimationFrame(frame);frame=0;last=0;return;}
     if(!frame){last=0;frame=requestAnimationFrame(run);}
@@ -274,7 +282,7 @@ export function createReserveBars(root, { motion = () => true, mobile = document
     v.dataset.src=new URL(RESEAL_MEDIA[mode].video,document.baseURI).href;
     v.load();
     reseal.mode=mode;
-    v.setAttribute('aria-label','Animação ilustrativa — Recolocação dos selos durante a Rupture '+(mode==='reserva'?'Reserva':'Sobrecarga'));
+    v.setAttribute('aria-label','Animação ilustrativa — Recolocação dos selos '+(mode==='reserva'?'na Rupture sem Sobrecarga':'durante a Sobrecarga na Rupture'));
     m.caption.textContent='Animação ilustrativa.';
     const c=clocks.get(reseal);c.t=0;paintReserve(reseal,...c.state(0));
     for(const el of modeControls){const selected=el.dataset.resealMode===mode;el.setAttribute('aria-pressed',String(selected));el.style.outline=selected?'1px solid var(--pu2)':'';el.style.outlineOffset=selected?'2px':'';}
@@ -285,6 +293,66 @@ export function createReserveBars(root, { motion = () => true, mobile = document
     listen(el,'click',activate);
     listen(el,'keydown',event=>{if(event.key==='Enter'||event.key===' ')activate(event);});
   }
+  // Miniabas: somente o painel selecionado participa do layout e da reprodução.
+  let panelAnimation=null;
+  function selectEnding(index,{focus=false,animate=true}={}){
+    if(disposed||!Number.isInteger(index)||index<0||index>=endBars.length)return;
+    if(index===selectedEnd){if(focus)endTabControls[index].focus({preventScroll:true});return;}
+    const previous=selectedEnd,old=endBars[previous],next=endBars[index];
+    panelAnimation?.cancel();panelAnimation=null;
+    pauseMedia(old);visible.delete(old);focusedEnd=null;
+    if(old.topic.contains(document.activeElement))document.activeElement.blur();
+    selectedEnd=index;
+    for(let i=0;i<endBars.length;i++){
+      const chosen=i===index,p=endBars[i],tab=endTabControls[i];
+      p.topic.hidden=!chosen;p.topic.inert=!chosen;tab.setAttribute('aria-selected',String(chosen));tab.tabIndex=chosen?0:-1;
+    }
+    // Ao mudar de encerramento, a animação e a barra começam juntas em zero.
+    const v=next.media.v,c=clocks.get(next);c.t=0;
+    if(v.readyState>=1){try{v.currentTime=0;}catch(_){}}
+    paintReserve(next,...c.state(0));
+    if(focus)endTabControls[index].focus({preventScroll:true});
+    if(animate&&motion()&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&typeof next.topic.animate==='function'){
+      panelAnimation=next.topic.animate([{transform:`translateX(${index>previous?24:-24}px)`,opacity:.4},{transform:'translateX(0)',opacity:1}],{duration:220,easing:'ease-out'});
+    }
+    refreshVisibility();sync();refresh();
+  }
+  for(const [i,tab] of endTabControls.entries()){
+    listen(tab,'click',event=>{event.preventDefault();event.stopPropagation();selectEnding(i);});
+    listen(tab,'keydown',event=>{
+      let next=i;
+      if(event.key==='ArrowRight')next=(i+1)%endBars.length;
+      else if(event.key==='ArrowLeft')next=(i+endBars.length-1)%endBars.length;
+      else if(event.key==='Home')next=0;
+      else if(event.key==='End')next=endBars.length-1;
+      else if(event.key!=='Enter'&&event.key!==' ')return;
+      event.preventDefault();event.stopPropagation();selectEnding(next,{focus:true});
+    });
+  }
+  // Deslize local no mobile: não concorre com o gesto das três abas principais.
+  // A rolagem vertical e o zoom nativo continuam disponíveis.
+  let endSwipe=null,suppressEndClick=0;
+  if(mobile){
+    listen(endGroup,'pointerdown',event=>{
+      suppressEndClick=0;
+      if(event.pointerType!=='touch'||!event.isPrimary){endSwipe=null;return;}
+      endSwipe={id:event.pointerId,x:event.clientX,y:event.clientY};
+    },{passive:true});
+    listen(endGroup,'pointermove',event=>{
+      const g=endSwipe;if(!g||event.pointerId!==g.id)return;
+      if(Math.abs(event.clientY-g.y)>14&&Math.abs(event.clientY-g.y)>Math.abs(event.clientX-g.x))endSwipe=null;
+    },{passive:true});
+    listen(endGroup,'pointercancel',()=>{endSwipe=null;},{passive:true});
+    listen(endGroup,'pointerup',event=>{
+      const g=endSwipe;endSwipe=null;if(!g||event.pointerId!==g.id)return;
+      const dx=event.clientX-g.x,dy=event.clientY-g.y;
+      if(Math.abs(dx)<48||Math.abs(dx)<Math.abs(dy)*1.5)return;
+      suppressEndClick=performance.now()+450;selectEnding(selectedEnd+(dx<0?1:-1));
+    },{passive:true});
+    listen(endGroup,'click',event=>{
+      if(event.detail!==0&&performance.now()<suppressEndClick){event.preventDefault();event.stopImmediatePropagation();suppressEndClick=0;}
+    },{capture:true});
+  }
   const io=new IntersectionObserver(refresh,{threshold:mobile?[0,.25,.5,.75,1]:0});
   for(const [p] of configs){io.observe(target(p));if(mobile&&p.media){io.observe(p.w);io.observe(p.media.v);}}
   const ro=mobile&&typeof ResizeObserver==='function'?new ResizeObserver(refresh):null;
@@ -292,7 +360,7 @@ export function createReserveBars(root, { motion = () => true, mobile = document
   for(const p of endBars){const m=p.media;
     listen(m.v,'error',()=>{if(disposed||!m.v.hasAttribute('src'))return;m.failed=true;m.surface.setActive(false);m.caption.textContent='Animação indisponível. Reabra o bloco para tentar novamente.';sync();});
     listen(m.v,'loadedmetadata',()=>{if(!visible.has(p)||!motion()||(mobile&&!canRun()))m.v.pause();});
-    if(mobile)listen(m.v,'playing',()=>{if(!m.wanted||!canRun()||!visible.has(p))pauseMedia(p);});
+    listen(m.v,'playing',()=>{if(p.topic.hidden||!m.wanted||!canRun()||!visible.has(p))pauseMedia(p);});
     listen(m.v,'canplay',refresh);
   }
   const onVis=()=>{if(document.hidden)sync();else refresh();};
@@ -306,7 +374,7 @@ export function createReserveBars(root, { motion = () => true, mobile = document
   return {
     refresh,
     destroy() {
-      disposed=true;ac.abort();io.disconnect();ro?.disconnect();cancelAnimationFrame(frame);
+      disposed=true;panelAnimation?.cancel();ac.abort();io.disconnect();ro?.disconnect();cancelAnimationFrame(frame);
       if (p1) document.removeEventListener('fearness:cycle',onCycle);
       for(const p of endBars){pauseMedia(p);p.media.surface.destroy();p.media.v.removeAttribute('src');p.media.v.load();}
       endGroup.remove();endQuad.classList.remove('end-quad');
