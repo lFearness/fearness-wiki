@@ -25,7 +25,7 @@ export const quadrants = {
   [
    "Anulação",
    "O contato direto permite a anulação parcial ou integral de um poder manifestado.",
-   "A anulação ocorre mediante contato direto com um poder manifestado externa ou internamente.<br><br>Na modalidade seletiva, Fearness deve ter a intenção de anular a manifestação e estar ciente das regiões do corpo em que ocorre o contato, podendo atuar simultaneamente em múltiplas regiões. Essa modalidade permite controlar a extensão da anulação, podendo realizá-la parcial ou integralmente.<br><br>Na modalidade passiva, Fearness mantém a anulação continuamente ativa em toda a superfície corporal, dispensando a percepção individual das manifestações. Sua sustentação exige um esforço metabólico elevado, provocando rápida exaustão e restringindo sua utilização convencional a breves períodos.",
+   "A anulação ocorre mediante contato direto com um poder manifestado externa ou internamente. Sua eficácia localizada diminui conforme se amplia a abrangência corporal de sua atuação, podendo resultar em anulações parciais.<br><br>Na modalidade seletiva, Fearness deve ter a intenção de anular a manifestação e estar ciente das regiões do corpo em que ocorre o contato. Sua atuação é pontual, podendo abranger simultaneamente múltiplas regiões, com controle sobre a extensão da anulação.<br><br>Na modalidade passiva, Fearness mantém a anulação continuamente ativa em toda a superfície corporal, dispensando a percepção individual das manifestações. Sua sustentação exige um esforço metabólico elevado, provocando rápida exaustão e restringindo sua utilização convencional a breves períodos.",
    0,
    "KP"
   ],
