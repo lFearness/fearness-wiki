@@ -30,27 +30,44 @@ test('q3b mantém três cartões por linha no desktop e painel largo; vestimenta
  assert.match(css,/#q0b\.visual-quadrants/);
 });
 
-test('recolocação dos selos: descarga imediata, Sobrecarga residual e esgotamento sincronizados', async()=>{
- const {resealState}=await import('../../src/systems/ReserveBars.js');
+test('recolocação em Reserva conserva toda a energia ao reduzir o limite', async()=>{
+ const {resealState,RESEAL_TIMES}=await import('../../src/systems/ReserveBars.js');
+ const at=RESEAL_TIMES.reserva;
  assert.deepEqual(resealState(0),[.94,.94,false,'Rupture estável',1,1]);
- assert.equal(resealState(1649)[0],.94);
- assert.equal(resealState(1800)[0],.78);
- assert.equal(resealState(1800)[1],.6);
- assert.equal(resealState(1800)[2],true);
- assert.equal(resealState(1800)[5],0);
- let previous=.94;
- for(let t=1650;t<=4500;t+=10){const [v,limit]=resealState(t);assert(v<=previous+1e-9);assert(limit>=.6&&limit<=.94);previous=v;}
- assert.equal(resealState(4499)[2],true);
- assert.equal(resealState(4500)[0],0);assert.equal(resealState(4500)[2],false);
- assert.deepEqual(resealState(6399),resealState(4500));
+ assert.equal(resealState(at-1)[0],.94);
+ assert.equal(resealState(at)[0],.94);assert.equal(resealState(at)[1],.6);assert.equal(resealState(at)[2],true);
+ assert.equal(resealState(at)[5],0);
 });
-test('quatro encerramentos ordenados, mídia e estado associados corretamente',()=>{
+test('recolocação em Sobrecarga vaza desde o início e elimina apenas energia acima da tolerância convencional',async()=>{
+ const {resealState,RESEAL_TIMES}=await import('../../src/systems/ReserveBars.js');
+ const at=RESEAL_TIMES.sobrecarga, state=t=>resealState(t,'sobrecarga');
+ assert.equal(state(0)[0],1);assert.equal(state(0)[1],.94);assert.equal(state(0)[2],true);
+ assert(state(at-1)[0]>.94);assert(state(at-1)[0]<1);
+ assert.deepEqual(state(at),[.94,.6,true,'Selos recolocados · dissipação imediata',1,0]);
+});
+test('ambas as barras vazam até zero, sem estabilizar antes de esvaziar',async()=>{
+ const {resealState,RESEAL_TIMES}=await import('../../src/systems/ReserveBars.js');
+ for(const mode of ['reserva','sobrecarga']){
+  let previous=Infinity;
+  for(let t=0;t<=6400;t+=5){const [v,limit,unstable]=resealState(t,mode);assert(v<=previous+1e-9);assert(limit===.6||limit===.94);if(t>=RESEAL_TIMES[mode]&&t<RESEAL_TIMES.empty)assert(unstable);previous=v;}
+  assert.equal(resealState(4499,mode)[2],true);assert.equal(resealState(4500,mode)[0],0);assert.equal(resealState(4500,mode)[2],false);
+  assert.deepEqual(resealState(6399,mode),resealState(4500,mode));
+ }
+});
+test('quatro encerramentos ordenados, duas opções no mesmo tópico e mídia sincronizada',async()=>{
+ const {RESEAL_MEDIA,RESEAL_DESCRIPTION}=await import('../../src/systems/ReserveBars.js');
  const s=read('src/systems/ReserveBars.js');
  assert.match(s,/END_SLUGS=\['voluntario','recolocacao-selos','sobrecarga','limite-metabolico'\]/);
- assert.match(s,/\[voluntaryState, resealState, ruptureOverloadState, metabolicState\]\[i\]/);
+ assert.match(s,/\[voluntaryState, t=>resealState\(t,p.mode\), ruptureOverloadState, metabolicState\]\[i\]/);
  assert.match(s,/stableOnly = p.w.id === 'b3' \|\| p.w.id === 'end-bar-0' \|\| p.w.id === 'end-bar-3'/);
  assert.match(s,/Encerramento voluntário', 'Encerramento por recolocação dos selos', 'Encerramento por Sobrecarga', 'Encerramento por limite metabólico'/);
  for(const slug of ['voluntario','recolocacao-selos','sobrecarga','limite-metabolico'])for(const ext of ['mp4','png'])assert(readFileSync(new URL('../../public/assets/video/encerramentos/'+slug+'-v1.'+ext,import.meta.url)).length>0);
+ for(const media of Object.values(RESEAL_MEDIA))for(const path of Object.values(media))assert(readFileSync(new URL('../../public/'+path,import.meta.url)).length>0);
+ assert.match(RESEAL_DESCRIPTION,/Na Rupture Reserva, o excedente desencadeia a Sobrecarga convencional/);
+ assert.match(RESEAL_DESCRIPTION,/Na Rupture Sobrecarga, a energia acima da tolerância máxima convencional é dissipada imediatamente/);
+ assert.match(s,/pauseMedia\(reseal\);m.revision\+\+/);
+ assert.match(s,/c.t=0;paintReserve\(reseal,\.\.\.c.state\(0\)\)/);
+ assert.match(s,/c.t=v.currentTime\*1000/);
+ assert.match(s,/data-reseal-mode/);
  assert(!read('src/content/quadrants.js').includes('A recolocação dos selos encerra a transformação, dissipando imediatamente'));
- assert.match(s,/A recolocação dos selos encerra a Rupture e dissipa imediatamente a energia acima da tolerância máxima convencional/);
 });
