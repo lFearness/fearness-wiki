@@ -103,7 +103,7 @@ test('15.35.1: perfis energéticos seguem os oito estados em ambos os layouts',a
 
 test('Cadência desktop ampliada, celular preservado e proteção espacial',async()=>{
  const {backgroundCadenceMs}=await import('../../src/systems/BackgroundFx.js');
- assert.deepEqual(Array.from({length:6},(_,i)=>backgroundCadenceMs(i)),[0,170,123,260,170,123]);
+ assert.deepEqual(Array.from({length:6},(_,i)=>backgroundCadenceMs(i)),[0,110,80,170,110,80]);
  assert.deepEqual(Array.from({length:6},(_,i)=>backgroundCadenceMs(i,{mobile:true})),[0,533,410,779,533,410]);
  assert.equal(backgroundCadenceMs(1,{mobile:true}),533);
  assert.equal(backgroundCadenceMs(3,{mobile:true,soft:true}),974);
@@ -113,7 +113,7 @@ test('Cadência desktop ampliada, celular preservado e proteção espacial',asyn
  assert.match(s,/if\(!bolt&&\(!bolts.length\|\|wide\)\).*mk\(mode,true\)/);
  assert.match(s,/if\(bolts.some\(b=>bounds\[0\]<b.bounds\[2\]/);
  assert.doesNotMatch(s,/rand\(\.\.\.p.gap\)/);
- assert.match(s,/DESKTOP_CAPS=\[0,7,9,5,7,9\]/);
+ assert.match(s,/DESKTOP_CAPS=\[0,10,13,7,10,13\]/);
  assert.match(s,/const wide=!mobile/);
  assert.match(s,/wide\?1\.12:1/);
  assert.match(s,/Math.random\(\)<\.76/);

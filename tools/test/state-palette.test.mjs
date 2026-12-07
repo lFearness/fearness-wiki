@@ -42,3 +42,14 @@ test('superfícies energéticas mais escuras, Sobrecarga mais intensa que Reserv
  for(const [i,previous] of Object.entries(old)){const p=paletteForStage(Number(i));assert(lum(p.panel)<lum(previous));assert(p.panel[2]-p.panel[1]<previous[2]-previous[1]);}
  for(const [reserve,overload] of [[3,1],[5,1],[6,7]]){const a=paletteForStage(reserve).panel,b=paletteForStage(overload).panel;assert(lum(b)>lum(a));assert(b[2]-b[1]>a[2]-a[1]);}
 });
+
+// Fundo geral mais escuro, sem alterar superfície, destaque ou hierarquia energética.
+test('fundo energético escurecido e distinção Reserva/Sobrecarga preservada',()=>{
+ const previous={1:'#0D0616',3:'#090610',5:'#090610',6:'#06040A',7:'#09040F'};
+ const surface={0:'#141416',1:'#120B1A',2:'#101013',3:'#110B17',4:'#141416',5:'#110B17',6:'#0E0913',7:'#110914'};
+ const asRgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+ for(const [stage,hex] of Object.entries(previous)){const p=paletteForStage(Number(stage));assert(lum(p.bg)<lum(asRgb(hex)));}
+ for(const [stage,hex] of Object.entries(surface))assert.deepEqual(paletteForStage(Number(stage)).panel,asRgb(hex));
+ for(const [r,o] of [[3,1],[5,1],[6,7]]){const a=paletteForStage(r).bg,b=paletteForStage(o).bg;assert(lum(b)>lum(a));assert(b[2]-b[1]>a[2]-a[1]);}
+ assert.deepEqual(paletteForStage(0).bg,asRgb('#08080A'));assert.deepEqual(paletteForStage(2).bg,asRgb('#050505'));
+});
