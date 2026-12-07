@@ -840,3 +840,18 @@ html[data-layout] #nav[data-slide-selection]>button.on:not(.nav-slide-target){ba
   :is(#q0,#q2,#q3) { grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); }
   #q1,#q3b { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+/* Alturas dos grupos Quem é Fearness e Mudanças visuais.
+   O painel de detalhes largo continua em uma linha própria. */
+@media(min-width:1000px) {
+  :is(#q0,#q3b) > .q {
+    align-self:stretch;
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    justify-content:flex-start;
+  }
+  #q3b.wide-reading > .q.desk-linked {
+    padding-block:clamp(16px,1.25vw,24px);
+  }
+}
