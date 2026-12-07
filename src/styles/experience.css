@@ -53,3 +53,15 @@ html[data-palette-moving]{--palette-local-transition:0ms}
 @media(hover:hover){.stage-coat-toggle:not(:disabled):hover > svg{color:rgb(var(--theme-fill-rgb));border-color:var(--pu);background:rgba(var(--theme-accent-rgb),.12);}}
 .stage-coat-toggle:focus-visible{outline:2px solid var(--pu);outline-offset:-3px;}
 .stage-coat-toggle:disabled{opacity:.45;cursor:default;}
+
+/* Encerramentos: quatro miniabas, um único painel na altura natural. */
+#q3 .end-reserves.end-tabbed{gap:14px;min-width:0;touch-action:pan-y pinch-zoom}
+#q3 .end-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;min-width:0}
+#q3 .end-tab{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:48px;padding:7px 2px;border:1px solid rgb(var(--theme-border-rgb));border-radius:8px;background:var(--bg);color:var(--mut,#aaa);font:500 clamp(.60rem,2.6vw,.83rem)/1.15 sans-serif;text-align:center;overflow-wrap:anywhere;cursor:pointer;box-sizing:border-box;touch-action:pan-y pinch-zoom;transition:background-color .2s,border-color .2s,color .2s}
+#q3 .end-tab-numeral{font:600 .8rem/1.2 Georgia,serif;letter-spacing:.06em}
+#q3 .end-tab[aria-selected=true]{background:rgba(var(--theme-accent-rgb),.15);border-color:var(--pu2);color:#fff}
+#q3 .end-tab[aria-selected=true] .end-tab-numeral{color:var(--pu2)}
+#q3 .end-tab:focus-visible{outline:2px solid var(--pu2);outline-offset:2px}
+#q3 .end-panels{min-width:0;overflow:hidden}
+#q3 .end-reserves.end-tabbed .end-topic[hidden]{display:none!important}
+#q3 .end-reserves.end-tabbed .end-video{margin-bottom:0!important}
