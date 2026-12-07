@@ -25,7 +25,7 @@ export const quadrants = {
   [
    "Anulação",
    "O contato direto permite a anulação parcial ou integral de um poder manifestado.",
-   "A anulação ocorre mediante o contato direto com um poder manifestado externamente e exige uma ação consciente de Fearness, que deve ter a intenção de anular a manifestação e estar ciente da região do corpo em que ocorre o contato.<br><br>Fearness controla a extensão da anulação. Pode anular parcialmente uma manifestação para preservar a estabilidade do reservatório, deixando a parcela restante ativa, ou ultrapassar sua capacidade de armazenamento estável ao concluir uma absorção. A instabilidade resultante desencadeia a Sobrecarga e interrompe as funções de anulação e absorção.",
+   "A anulação ocorre mediante contato direto com um poder manifestado externa ou internamente e exige uma ação consciente de Fearness, que deve ter a intenção de anular a manifestação e estar ciente da região do corpo em que ocorre o contato.<br><br>Fearness controla a extensão da anulação. Pode anular parcialmente uma manifestação para preservar a estabilidade do reservatório, deixando a parcela restante ativa, ou ultrapassar sua capacidade de armazenamento estável ao concluir uma absorção. A instabilidade resultante desencadeia a Sobrecarga e interrompe as funções de anulação e absorção.",
    0,
    "KP"
   ],
