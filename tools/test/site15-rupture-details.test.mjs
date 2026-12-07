@@ -29,3 +29,28 @@ test('q3b mantém três cartões por linha no desktop e painel largo; vestimenta
  assert.match(css,/\.qg>\.desk-detail\{grid-column:1\/-1/);
  assert.match(css,/#q0b\.visual-quadrants/);
 });
+
+test('recolocação dos selos: descarga imediata, Sobrecarga residual e esgotamento sincronizados', async()=>{
+ const {resealState}=await import('../../src/systems/ReserveBars.js');
+ assert.deepEqual(resealState(0),[.94,.94,false,'Rupture estável',1,1]);
+ assert.equal(resealState(1649)[0],.94);
+ assert.equal(resealState(1800)[0],.78);
+ assert.equal(resealState(1800)[1],.6);
+ assert.equal(resealState(1800)[2],true);
+ assert.equal(resealState(1800)[5],0);
+ let previous=.94;
+ for(let t=1650;t<=4500;t+=10){const [v,limit]=resealState(t);assert(v<=previous+1e-9);assert(limit>=.6&&limit<=.94);previous=v;}
+ assert.equal(resealState(4499)[2],true);
+ assert.equal(resealState(4500)[0],0);assert.equal(resealState(4500)[2],false);
+ assert.deepEqual(resealState(6399),resealState(4500));
+});
+test('quatro encerramentos ordenados, mídia e estado associados corretamente',()=>{
+ const s=read('src/systems/ReserveBars.js');
+ assert.match(s,/END_SLUGS=\['voluntario','recolocacao-selos','sobrecarga','limite-metabolico'\]/);
+ assert.match(s,/\[voluntaryState, resealState, ruptureOverloadState, metabolicState\]\[i\]/);
+ assert.match(s,/stableOnly = p.w.id === 'b3' \|\| p.w.id === 'end-bar-0' \|\| p.w.id === 'end-bar-3'/);
+ assert.match(s,/Encerramento voluntário', 'Encerramento por recolocação dos selos', 'Encerramento por Sobrecarga', 'Encerramento por limite metabólico'/);
+ for(const slug of ['voluntario','recolocacao-selos','sobrecarga','limite-metabolico'])for(const ext of ['mp4','png'])assert(readFileSync(new URL('../../public/assets/video/encerramentos/'+slug+'-v1.'+ext,import.meta.url)).length>0);
+ assert(!read('src/content/quadrants.js').includes('A recolocação dos selos encerra a transformação, dissipando imediatamente'));
+ assert.match(s,/A recolocação dos selos encerra a Rupture e dissipa imediatamente a energia acima da tolerância máxima convencional/);
+});
