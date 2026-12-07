@@ -82,7 +82,7 @@ export const quadrants = {
   [
    "Consequências e encerramento",
    "Instabilidade metabólica e perda progressiva de eficiência.",
-   "A permanência na Rupture provoca uma instabilidade metabólica progressiva, reduzindo a eficiência da conversão energética. Conforme aumenta a duração da transformação, uma quantidade cada vez maior de energia torna-se necessária para produzir o mesmo aprimoramento físico ou motor. A eficiência da conversão é gradualmente restabelecida fora da transformação.<br><br>A transformação permite sustentar a anulação passiva por períodos prolongados. Entretanto, sua exigência metabólica acelera a perda de eficiência da conversão, intensificando o consumo energético necessário para manter os aprimoramentos.<br><br>A recolocação dos selos encerra a transformação, dissipando imediatamente a energia que ultrapassa a capacidade máxima de tolerância do reservatório convencional. O excedente remanescente desencadeia a Sobrecarga convencional."
+   "A permanência na Rupture provoca uma instabilidade metabólica progressiva, reduzindo a eficiência da conversão energética. Conforme aumenta a duração da transformação, uma quantidade cada vez maior de energia torna-se necessária para produzir o mesmo aprimoramento físico ou motor. A eficiência da conversão é gradualmente restabelecida fora da transformação.<br><br>A transformação permite sustentar a anulação passiva por períodos prolongados. Entretanto, sua exigência metabólica acelera a perda de eficiência da conversão, intensificando o consumo energético necessário para manter os aprimoramentos."
   ]
  ],
  "q0b": [
