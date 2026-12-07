@@ -63,11 +63,24 @@ test('quatro encerramentos ordenados, duas opções no mesmo tópico e mídia si
  assert.match(s,/Encerramento voluntário', 'Encerramento por recolocação dos selos', 'Encerramento por Sobrecarga', 'Encerramento por limite metabólico'/);
  for(const slug of ['voluntario','recolocacao-selos','sobrecarga','limite-metabolico'])for(const ext of ['mp4','png'])assert(readFileSync(new URL('../../public/assets/video/encerramentos/'+slug+'-v1.'+ext,import.meta.url)).length>0);
  for(const media of Object.values(RESEAL_MEDIA))for(const path of Object.values(media))assert(readFileSync(new URL('../../public/'+path,import.meta.url)).length>0);
- assert.match(RESEAL_DESCRIPTION,/Na Rupture Reserva, o excedente desencadeia a Sobrecarga convencional/);
- assert.match(RESEAL_DESCRIPTION,/Na Rupture Sobrecarga, a energia acima da tolerância máxima convencional é dissipada imediatamente/);
+ assert.match(RESEAL_DESCRIPTION,/Na Rupture sem Sobrecarga, a energia é conservada e o excedente desencadeia a Sobrecarga convencional/);
+ assert.match(RESEAL_DESCRIPTION,/Durante a Sobrecarga na Rupture, a energia acima da tolerância máxima convencional é dissipada imediatamente/);
  assert.match(s,/pauseMedia\(reseal\);m.revision\+\+/);
  assert.match(s,/c.t=0;paintReserve\(reseal,\.\.\.c.state\(0\)\)/);
  assert.match(s,/c.t=v.currentTime\*1000/);
  assert.match(s,/data-reseal-mode/);
  assert(!read('src/content/quadrants.js').includes('A recolocação dos selos encerra a transformação, dissipando imediatamente'));
+});
+
+test('miniabas reservam somente um painel, com gesto local e reprodução exclusiva',()=>{
+ const s=read('src/systems/ReserveBars.js'),css=read('src/styles/experience.css');
+ assert.match(s,/endLabels=\['Dissipação','Selos','Sobrecarga','Limite'\]/);
+ assert.match(s,/topic.hidden=i!==0;topic.inert=i!==0/);
+ assert.match(s,/pauseMedia\(old\);visible.delete\(old\)/);
+ assert.match(s,/p.topic.hidden=!chosen;p.topic.inert=!chosen/);
+ assert.match(s,/if\(enabled&&!p.topic.hidden&&visible.has\(p\)\)playMedia\(p\)/);
+ assert.match(s,/selectEnding\(selectedEnd\+\(dx<0\?1:-1\)\)/);
+ assert.match(read('src/systems/MobileSwipe.js'),/\.tn,\.end-tabbed/);
+ assert.match(css,/\.end-topic\[hidden\]\{display:none!important\}/);
+ assert.match(css,/grid-template-columns:repeat\(4,minmax\(0,1fr\)\)/);
 });
