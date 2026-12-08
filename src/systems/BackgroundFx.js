@@ -8,9 +8,8 @@ export function resolveBackgroundStage({mobile=false,tab=0,desktopStage=0,charac
 }
 // Cadência em tempo real, independente da velocidade das chamas e da leitura.
 const MOBILE_BASE_MS=[0,650,500,950,650,500];
-// Desktop: cadência nominal ampliada novamente, preservando perfis e mobile.
-const DESKTOP_SPAWN_MS=[0,110,80,170,110,80];
-const DESKTOP_CAPS=[0,10,13,7,10,13];
+const DESKTOP_SPAWN_MS=[0,220,160,340,220,160];
+const DESKTOP_CAPS=[0,5,7,4,5,7];
 export function backgroundCadenceMs(profile,{mobile=false,soft=false}={}){
  return Math.round(((mobile?MOBILE_BASE_MS:DESKTOP_SPAWN_MS)[profile]??0)*(mobile?.82:1)*(soft?1.25:1));
 }
@@ -48,8 +47,8 @@ let rsT=0;rs();listen(window,'resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>
 // Cada manifestação nasce na borda e termina dentro da tela. Reservar sua área,
 // incluindo ramificações e brilho, impede a sobreposição entre raios independentes.
 let side=0;
-function mk(mode,compact=false){const p=profiles[mode],scale=Math.min(Math.min(W,H)*1.14,Math.max(W,H)*.70),len=scale*rand(...p.length)*(compact?.55:1)*(wide?1.12:1);
- const k=wide?(Math.random()<.76?(side++%2)*2:(Math.random()<.5?1:3)):mobileFX&&Math.random()<.90?(side++%2)*2:Math.floor(rand(0,4));
+function mk(mode,compact=false,forcedSide=null){const p=profiles[mode],scale=Math.min(Math.min(W,H)*1.14,Math.max(W,H)*.70),len=scale*rand(...p.length)*(compact?.55:1)*(wide?1.12:1);
+ const k=forcedSide??(wide?(Math.random()<.76?(side++%2)*2:(Math.random()<.5?1:3)):mobileFX&&Math.random()<.90?(side++%2)*2:Math.floor(rand(0,4)));
  const vertical=k===0||k===2,span=vertical?H:W,depth=vertical?W:H;
  const inward=wide&&vertical?rand(.42,.88):mobileFX&&vertical?rand(.15,.40):rand(.35,.85),along=Math.sqrt(1-inward*inward),sgn=Math.random()<.5?-1:1;
  const tangent=along*sgn,room=len*along+12;if(room>span-16||len*inward>depth-12)return null;
@@ -62,7 +61,7 @@ function mk(mode,compact=false){const p=profiles[mode],scale=Math.min(Math.min(W
  const all=[[pts,1],...br.map(b=>[b,.48])],points=all.flatMap(([q])=>q),pad=p.flame?34:22;
  const bounds=[Math.min(...points.map(q=>q[0]))-pad,Math.min(...points.map(q=>q[1]))-pad,Math.max(...points.map(q=>q[0]))+pad,Math.max(...points.map(q=>q[1]))+pad];
  if(bolts.some(b=>bounds[0]<b.bounds[2]&&bounds[2]>b.bounds[0]&&bounds[1]<b.bounds[3]&&bounds[3]>b.bounds[1]))return null;
- return{pts,all,bounds,fl:p.flame?all.map(([a,w])=>[prep(a),w]):null,t0:clock,life:rand(...p.life),grow:rand(...p.grow),alpha:p.alpha*rand(.82,1),width:p.width*rand(.86,1.23),ph:Array.from({length:4},()=>rand(0,tau)),mode};
+ return{pts,all,bounds,side:k,fl:p.flame?all.map(([a,w])=>[prep(a),w]):null,t0:clock,life:rand(...p.life),grow:rand(...p.grow),alpha:p.alpha*rand(.82,1),width:p.width*rand(.86,1.23),ph:Array.from({length:4},()=>rand(0,tau)),mode};
 }
 // Atenuar o fundo na área de leitura visível, sem modificar o conteúdo.
 let reading=1,readingTarget=1,readingAt=-Infinity;
@@ -129,7 +128,15 @@ function f(t){fxFrame=0;if(document.hidden||!ambientMotion()){clearFX();last=0;r
   let bolt=null;for(let attempt=0;attempt<18&&!bolt;attempt++)bolt=mk(mode);
   // Em uma tela estreita/vazia, tentar uma trajetória menor sem alterar o estilo.
   if(!bolt&&(!bolts.length||wide))for(let attempt=0;attempt<12&&!bolt;attempt++)bolt=mk(mode,true);
-  if(bolt){bolts.push(bolt);next=t+backgroundCadenceMs(mode,{mobile,soft})}
+  if(bolt){bolts.push(bolt);next=t+backgroundCadenceMs(mode,{mobile,soft});
+   // Desktop: um segundo raio nasce na borda oposta, no mesmo quadro.
+   // Mantém os limites de efeitos e a proteção contra colisões.
+   if(wide&&!soft&&bolts.length<max){
+    const opposite=(bolt.side+2)%4;let pair=null;
+    for(let attempt=0;attempt<12&&!pair;attempt++)pair=mk(mode,attempt>=6,opposite);
+    if(pair)bolts.push(pair);
+   }
+  }
   else if(bolts.length)next=t+80; // Reavaliar espaço, sem sortear uma nova espera.
  }
  x.clearRect(0,0,W,H);x.globalAlpha=reading*(soft?.42:effect==='low'?.45:effect==='normal'?.75:1);for(const b of bolts)draw(b);x.globalAlpha=1;fxFrame=requestAnimationFrame(f);
