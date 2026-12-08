@@ -2,20 +2,20 @@ import {deriveStageTarget,deriveMobileTargets} from './visualState.js';
 import {motionAllowed,SETTINGS_EVENT} from './preferences.js';
 
 // Paletas da demonstração aprovada: fundo / superfície / destaque.
-// Fundo geral mais escuro nos estados energéticos; superfícies e destaques preservados.
+// Acentos energéticos em violeta mais azulado; superfícies escuras e contraste preservados.
 export const PALETTE_MS=760;
 export const STAGE_PALETTES=Object.freeze([
  ['#08080A','#141416','#C9B1EF'], // Normal
- ['#08050E','#120B1A','#B66AFF'], // Sobrecarga
+ ['#0F091F','#151021','#916AFF'], // Sobrecarga
  ['#050505','#101013','#9880B8'], // Rupture
- ['#060409','#110B17','#B47BFA'], // Reserva
+ ['#0B0812','#120D1D','#987BFA'], // Reserva
  ['#08080A','#141416','#C9B1EF'], // Normal sem selo
- ['#060409','#110B17','#B47BFA'], // Reserva sem selo
- ['#040306','#0E0913','#9B65CF'], // Rupture Reserva
- ['#060409','#110914','#A15BEF'], // Rupture Sobrecarga
+ ['#0B0812','#120D1D','#987BFA'], // Reserva sem selo
+ ['#08060E','#100A19','#8465CF'], // Rupture Reserva
+ ['#0D0719','#130D1D','#825BEF'], // Rupture Sobrecarga
 ].map(Object.freeze));
-// Superfícies e fundos escurecidos principalmente para Sobrecarga, preservando a ordem visual entre Reserva e Sobrecarga.
-const TEXT_CONTRAST_PANELS=Object.freeze(['#141416','#221133','#101013','#171022','#141416','#171022','#120B1B','#1B0E27']);
+// Referência anterior para manter a cor dos títulos durante toda a transição.
+const TEXT_CONTRAST_PANELS=Object.freeze(['#141416','#2C1645','#101013','#1D122D','#141416','#1D122D','#190D27','#241039']);
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 const blend=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 const BLACK=[0,0,0],WHITE=[255,255,255];
@@ -38,7 +38,7 @@ export function createPaletteTween(initial=0){
 let current=paletteForStage(0);
 const channels=a=>a.map(v=>Math.round(v)).join(',');
 // Lê a mesma paleta interpolada sem getComputedStyle por raio.
-export const paletteFxColors=()=>({halo:channels(blend(current.accent,BLACK,.25)),edge:channels(current.accent),core:channels(blend(current.accent,WHITE,.34))});
+export const paletteFxColors=()=>({halo:channels(blend(current.accent,BLACK,.25)),edge:channels(current.accent),core:channels(blend(current.accent,WHITE,.18))});
 export function paletteTokens(p){
  // Keep the exact approved accent for strokes and effects; lift text slightly only when contrast requires it.
  const luminance=c=>c.map(x=>{x=x/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);
