@@ -20,8 +20,8 @@ vec2 displacement(vec2 p){vec2 g=clamp(p/(sz-1.),0.,1.)*vec2(30.,54.);ivec2 a=iv
 vec2 tailDisplacement(vec2 p){vec2 g=clamp(p/(sz-1.),0.,1.)*vec2(30.,54.);ivec2 a=ivec2(floor(g)),b=min(a+1,ivec2(30,54));vec2 f=fract(g);return mix(mix(texelFetch(tailFlow,a,0).rg,texelFetch(tailFlow,ivec2(b.x,a.y),0).rg,f.x),mix(texelFetch(tailFlow,ivec2(a.x,b.y),0).rg,texelFetch(tailFlow,b,0).rg,f.x),f.y);}
 float range(float x,float a,float b){return step(a,x)*(1.-step(b,x));}
 float skin(vec3 c){return smoothstep(2.,10.,(c.r-c.g)*255.)*smoothstep(6.,21.,(c.r-c.b)*255.);}
-vec3 violetOver(vec3 c){float d=max(c.b-c.g,0.);return vec3(mix(c.r,min(c.r,c.g+.38*d),smoothstep(0.,.025,d)),c.g,c.b);}
-vec3 globe(vec2 p,float v,vec2 a,vec2 b,vec2 start,vec2 end){vec2 s=mix(start,end,smoothstep(.34,.88,v));vec2 da=(p-a)/s,db=(p-b)/s;float d=min(dot(da,da),dot(db,db));return (exp(-d*.85)*vec3(.38,.06,1.)+exp(-d*4.)*vec3(.93,.91,1.))*smoothstep(.08,.31,v)*(1.-smoothstep(.52,.98,v));}
+vec3 violetOver(vec3 c){float hi=max(max(c.r,c.g),c.b);float lo=min(min(c.r,c.g),c.b);float d=hi-lo;return vec3(lo)+d*vec3(.26,.06,1.);}
+vec3 globe(vec2 p,float v,vec2 a,vec2 b,vec2 start,vec2 end){vec2 s=mix(start,end,smoothstep(.34,.88,v));vec2 da=(p-a)/s,db=(p-b)/s;float d=min(dot(da,da),dot(db,db));return (exp(-d*.85)*vec3(.26,.06,1.)+exp(-d*4.)*vec3(.91,.91,1.))*smoothstep(.08,.31,v)*(1.-smoothstep(.52,.98,v));}
 vec3 tile(vec2 q){return texture(flames,(vec2(float(frame%12)*288.,float(frame/12)*144.)+clamp(q,vec2(0.),vec2(287.,143.))+.5)/vec2(3996.,2160.)).rgb;}
 vec3 ruptureOverGlow(vec2 p){
  bool left=p.x<261.;
