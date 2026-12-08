@@ -44,9 +44,9 @@ export const quadrants = {
    "KP"
   ],
   [
-   "Dissipação (Reset)",
+   "Dissipação",
    "Gastar energia libera espaço.",
-   "Fearness utiliza a energia armazenada para intensificar seus movimentos, dissipando a quantidade convertida em desempenho físico e motor.<br><br>Esse processo, o Reset, reduz a quantidade de energia armazenada no reservatório. Fearness controla quanta energia gasta em cada movimento, equilibrando potência e consumo. Em condições estáveis, o espaço liberado permite novas absorções.<br><br>A dissipação apresenta uma manifestação energética roxa de aspecto semelhante a um raio, como mostrado na imagem, de caráter exclusivamente visual.",
+   "Fearness utiliza a energia armazenada para intensificar seus movimentos, dissipando a quantidade convertida em desempenho físico e motor.<br><br>Esse processo reduz a quantidade de energia armazenada no reservatório. Fearness controla quanta energia gasta em cada movimento, equilibrando potência e consumo. Em condições estáveis, o espaço liberado permite novas absorções.<br><br>A dissipação apresenta uma manifestação energética roxa de aspecto semelhante a um raio, como mostrado na imagem, de caráter exclusivamente visual.",
    "assets/img/dissipacao.webp",
    "KP"
   ]

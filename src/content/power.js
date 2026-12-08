@@ -17,7 +17,7 @@ export const powerCycle = [
  ],
  [
   "DISSIPAÇÃO",
-  "A energia convertida é consumida durante a ação, reduzindo a quantidade armazenada no reservatório. Esse processo é o Reset."
+  "A energia convertida é consumida durante a ação, reduzindo a quantidade armazenada no reservatório."
  ]
 ];
 export const eyesPower = [
