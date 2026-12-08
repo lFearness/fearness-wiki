@@ -17,6 +17,8 @@ export function useTabs({ count, onChange, navRef, panelRefs, mobile = false, in
     if (!mobile) { desktopAnimation.current?.(); desktopAnimation.current = null; }
     const desktopChange = !mobile && old >= 0 && old !== i;
     if (old >= 0) scrolls.current[old] = Math.max(0, scrollY);
+    const outgoing = desktopChange ? panelRefs[old].current : null;
+    const outgoingRect = outgoing?.getBoundingClientRect();
     const saved = scrolls.current[i], returning = saved !== null;
     active.current = i;
     panelRefs.forEach((r, k) => {
@@ -40,7 +42,7 @@ export function useTabs({ count, onChange, navRef, panelRefs, mobile = false, in
     document.dispatchEvent(new CustomEvent('fearness:tab', { detail: i }));
     // Só depois de tornar o painel real visível e restaurar sua rolagem.
     if (desktopChange && !Number.isFinite(opts.targetY) && motionAllowed() && !reduced.current.matches && !document.hidden) {
-      desktopAnimation.current = animateDesktopPanel(panelRefs[i].current, i > old ? 1 : -1);
+      desktopAnimation.current = animateDesktopPanel(panelRefs[i].current, i > old ? 1 : -1, outgoing, outgoingRect);
     }
   }, [count, onChange, navRef, panelRefs, mobile]);
 
