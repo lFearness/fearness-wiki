@@ -73,9 +73,9 @@ function pillarMarkup(i, id, modality = 'seletiva') {
   const caption = passive ? 'Animação ilustrativa.' : originalCaption;
   const base = new URL(passive ? passiveVideo.slice(0,-4) : 'assets/video/' + (id === 'q3' ? 'rupture/' + slug + '-v1' : id === 'q2' ? 'sobrecarga/' + slug + '-v1' : 'pilares/' + slug + '-v5'), document.baseURI).href;
   return '<div class="pillar-demo" data-pillar-base="'+base+'"'+(isAnulacao?' data-anulacao-demo="'+modality+'"'+(passive?' hidden':''):'')+' style="display:'+(passive?'none':'block')+';clear:both;width:100%;max-width:420px;margin:16px auto 2px;text-align:center">' +
-    '<div style="display:block;position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:#fff;border-radius:8px">'+
-    '<video data-pillar-video poster="'+base+'.png" width="1920" height="1440" muted playsinline webkit-playsinline loop preload="none" aria-label="'+caption+'" style="display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;image-rendering:auto;filter:none;transform:none"></video>'+
-    '<img data-pillar-fallback alt="'+caption+'" width="1920" height="1440" style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;image-rendering:auto;filter:none;transform:none">'+
+    '<div data-close-on-video style="cursor:pointer;display:block;position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:#fff;border-radius:8px">'+
+    '<video data-pillar-video poster="'+base+'.png" width="1920" height="1440" muted playsinline webkit-playsinline loop preload="none" aria-label="'+caption+'" style="pointer-events:none;display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;image-rendering:auto;filter:none;transform:none"></video>'+
+    '<img data-pillar-fallback alt="'+caption+'" width="1920" height="1440" style="pointer-events:none;display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;image-rendering:auto;filter:none;transform:none">'+
     '</div><small style="display:block;font:400 .68rem/1.35 sans-serif;letter-spacing:normal;margin-top:5px;color:var(--mut,inherit)">'+caption+'</small>'+ 
     '<small data-pillar-status role="status" style="display:none;font-size:.72rem;color:var(--mut,inherit)"></small></div>';
 }
@@ -303,7 +303,7 @@ export function refreshWidePanels() {
 
 // Mobile: texto, imagens estáticas e espaços da área aberta são alvos de fechamento.
 // Controles, links, seleção de texto e cliques cancelados continuam reservados ao usuário.
-const mobileDetailControls = 'a,button:not(.q),input,select,textarea,label,summary,video[controls],audio[controls],[role=button]:not(.q),[role=link],[role=slider],[role=checkbox],[contenteditable]:not([contenteditable=false]),.hs,.ref,.abtn';
+const mobileDetailControls = 'a,button:not(.q),input,select,textarea,label,summary,video[controls],audio[controls],[role=button]:not(.q),[role=tab],[role=link],[role=slider],[role=checkbox],[contenteditable]:not([contenteditable=false]),.hs,.ref,.abtn';
 export function canCloseMobileDetail(event, detail, selection = globalThis.getSelection?.()) {
   if (event.defaultPrevented || (event.button != null && event.button !== 0)) return false;
   const target = event.target?.closest ? event.target : event.target?.parentElement;
@@ -348,9 +348,14 @@ export function buildQuadrants(g, id, data) {
       // Uma única ação: o clique no conteúdo não deve subir até o botão do cartão.
       e.stopPropagation();
       if (!b.classList.contains('open')) return;
+      // O quadro do vídeo recebe o clique mesmo quando o navegador captura
+      // eventos de mídia nativos. Controles e miniabas ficam fora desse quadro.
+      if (!e.defaultPrevented && e.button === 0 && e.target.closest('[data-close-on-video]')) {
+        qClose(b, true); return;
+      }
       if (env.isDesktop()) {
         // Imagens estáticas também fecham o detalhe no desktop; controles continuam protegidos.
-        if (e.target.closest('video,a,button:not(.q),input,select,textarea,[role=button],.hs,.ref,.abtn') || String(getSelection() || '').trim()) return;
+        if (e.target.closest('video[controls],a,button:not(.q),input,select,textarea,[role=button],[role=tab],.hs,.ref,.abtn') || String(getSelection() || '').trim()) return;
       } else if (!canCloseMobileDetail(e, detail)) return;
       qClose(b, true);
     });

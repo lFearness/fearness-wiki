@@ -107,8 +107,9 @@ function createEndMedia(topic, i, title) {
   Object.assign(v.style,{display:'block',width:'100%',height:'auto',aspectRatio:'4 / 3',objectFit:'contain',background:'#fff',borderRadius:'8px',imageRendering:'auto',filter:'none',transform:'none'});
   const caption=document.createElement('small');caption.textContent='Animação ilustrativa.';
   Object.assign(caption.style,{display:'block',font:'400 .68rem/1.35 sans-serif',marginTop:'5px',color:'var(--mut,inherit)'});
-  const frame=document.createElement('div');
-  Object.assign(frame.style,{position:'relative',width:'100%',borderRadius:'8px',overflow:'hidden'});
+  const frame=document.createElement('div');frame.dataset.closeOnVideo='';
+  v.style.pointerEvents='none';
+  Object.assign(frame.style,{cursor:'pointer',position:'relative',width:'100%',borderRadius:'8px',overflow:'hidden'});
   frame.appendChild(v);box.append(frame,caption);topic.appendChild(box);
   const surface=attachIllustrationSurface(v);
   return {v,box,failed:false,pending:false,caption,surface,revision:0};
