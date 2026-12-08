@@ -6,19 +6,19 @@ export const quadrants = {
   [
    "Personalidade",
    "Solitário, sereno e sem propósito.",
-   "Fearness é pouco comunicativo, sereno e independente. Vive de acordo com seus próprios interesses, sem uma ambição que organize sua existência.<br><br>Encontra conforto na solidão e segue seu caminho sem precisar de um sentido maior."
+   "Fearness é pouco comunicativo, sereno e independente. Vive de acordo com seus próprios interesses, sem uma ambição que organize sua existência ou determine o rumo de sua trajetória.<br><br>Sua maneira de viver é orientada pelo presente, sem a necessidade de perseguir um objetivo maior. A ausência de uma finalidade não lhe representa uma insatisfação, tampouco algo que precise superar.<br><br>Encontra conforto na solidão e na liberdade de conduzir a própria existência conforme sua vontade, sem atribuir a ela um significado maior."
   ],
   [
    "Vencer para não perder",
    "Uma direção imediata que surge na luta.",
-   "Fearness tem uma obsessão em vencer para não ser derrotado. Ela surge diante da perspectiva de derrota e se intensifica conforme aumenta a dificuldade do combate.<br><br>A rejeição à própria incapacidade está associada ao esforço empregado no desenvolvimento de suas capacidades. A derrota representa o reconhecimento dessa insuficiência, despertando uma intensa fúria contra si mesmo.<br><br>A obsessão lhe oferece uma direção imediata, que se desfaz ao término do confronto.",
+   "Fearness tem uma obsessão em vencer para não ser derrotado. Ela surge diante da perspectiva de derrota e se intensifica conforme aumenta a dificuldade do combate.<br><br>A rejeição à própria incapacidade está associada ao esforço empregado no desenvolvimento de suas capacidades. A derrota representa o reconhecimento dessa insuficiência, despertando uma intensa fúria contra si mesmo.<br><br>Sua aversão à derrota não se restringe ao resultado do confronto, mas também à necessidade de admitir que suas capacidades não foram suficientes. Recuar ou depender da intervenção de terceiros representa igualmente o reconhecimento dessa incapacidade.<br><br>A obsessão lhe oferece uma direção imediata, que se desfaz ao término do confronto. A vitória não constitui uma realização pessoal, mas o fim daquilo que despertou sua obsessão.",
    0,
    "KV"
   ],
   [
    "Jornada de autodestruição",
    "Vitórias que não preenchem nada.",
-   "Sua trajetória não é de superação ou realização. Sua força evolui e suas vitórias podem ser gloriosas para a obra, mas não lhe dão satisfação duradoura nem um sentido para existir.<br><br>A cada confronto que ameaça suas capacidades, Fearness se dispõe a sacrificar a própria integridade para evitar a derrota, conduzindo-se progressivamente à autodestruição.<br><br>O que parece uma conquista extraordinária é, para ele, só mais um passo em uma jornada sem destino."
+   "A trajetória de Fearness é marcada pelo contraste entre o desenvolvimento de suas capacidades e a ausência de uma finalidade para empregá-las. Sua evolução não está associada à realização de uma ambição, e suas conquistas não lhe proporcionam um sentido maior para existir.<br><br>A cada confronto que ameaça suas capacidades, Fearness se dispõe a sacrificar a própria integridade para evitar a derrota, conduzindo-se progressivamente à autodestruição.<br><br>A contradição de sua existência reside na disposição de comprometer a própria vida para preservar aquilo que desenvolveu ao longo dela. Sua força, embora extraordinária, torna-se também um instrumento de sua destruição."
   ]
  ],
  "q1": [
