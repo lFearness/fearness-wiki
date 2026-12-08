@@ -840,3 +840,6 @@ html[data-layout] #nav[data-slide-selection]>button.on:not(.nav-slide-target){ba
   :is(#q0,#q2,#q3) { grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); }
   #q1,#q3b { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
+
+/* Keep enough document height to retain the sticky tab position on short panels. */
+html[data-layout="desktop"] #content main { min-height:100vh; }
