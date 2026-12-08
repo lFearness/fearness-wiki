@@ -17,11 +17,15 @@ export function animateDesktopPanel(panel, direction, out, oldRect) {
  let done=false,timer=0,animations=[];
  const clear=()=>{if(done)return;done=true;ac.abort();clearTimeout(timer);for(const a of animations)a.cancel();for(const [el,k,v,p] of saved.reverse()){if(v)el.style.setProperty(k,v,p);else el.style.removeProperty(k);}root.classList.remove('nav-swiping');out.classList.remove('nav-swipe-out');delete panel.dataset.desktopSliding;};
  root.classList.add('nav-swiping');out.classList.add('nav-swipe-out');panel.dataset.desktopSliding=String(direction);
- set(host,'position','relative');set(host,'overflow','clip');
+ set(host,'position','relative');set(host,'overflow-x','clip');set(host,'overflow-y','visible');
  set(out,'display','flow-root');set(out,'position','absolute');set(out,'margin','0');set(out,'width',`${rect.width}px`);set(out,'left',`${rect.left-hostRect.left}px`);set(out,'top',`${oldRect.top-hostRect.top}px`);set(out,'pointer-events','none');
  const timing={duration:DESKTOP_SLIDE_MS,easing:'cubic-bezier(.22,.75,.25,1)',fill:'both'};
  try {
-   animations=[out.animate([{transform:'translateX(0)'},{transform:`translateX(${-direction*distance}px)`}],timing),panel.animate([{transform:`translateX(${direction*distance}px)`},{transform:'translateX(0)'}],timing)];
+   // Clip each moving panel to the same stationary content viewport, not the padded host.
+   const full='inset(-10000px 0px -10000px 0px)';
+   const edge=direction>0?'inset(-10000px 0px -10000px 100%)':'inset(-10000px 100% -10000px 0px)';
+   const entry=direction>0?'inset(-10000px 100% -10000px 0px)':'inset(-10000px 0px -10000px 100%)';
+   animations=[out.animate([{transform:'translateX(0)',clipPath:full},{transform:`translateX(${-direction*distance}px)`,clipPath:edge}],timing),panel.animate([{transform:`translateX(${direction*distance}px)`,clipPath:entry},{transform:'translateX(0)',clipPath:full}],timing)];
    animations[1].finished.then(clear,clear);
  }catch(_){clear();return clear;}
  timer=setTimeout(clear,DESKTOP_SLIDE_MS+160);
