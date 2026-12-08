@@ -2,36 +2,29 @@ import {motionAllowed} from './preferences.js';
 import {stopQuadrantScroll} from './QuadrantScroll.js';
 
 export const DESKTOP_SLIDE_MS = 360;
-// A animação desloca o contêiner de leitura real (main), não o painel que
-// acaba de sair de display:none. A posição inicial é pintada antes da transição.
-export function animateDesktopPanel(panel, direction) {
+// Os dois painéis reais permanecem visíveis durante o deslocamento.
+export function animateDesktopPanel(panel, direction, out, oldRect) {
  const host=panel?.parentElement;
- if(!host?.isConnected||!motionAllowed()||document.hidden)return ()=>{};
+ if(!host?.isConnected||!out||!oldRect||!motionAllowed()||document.hidden)return ()=>{};
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  if(reduced.matches)return ()=>{};
  const root=document.documentElement, ac=new AbortController(), opts={signal:ac.signal};
- const distance=Math.min(100,Math.max(48,Math.round(host.getBoundingClientRect().width*.12)));
- const saved=['translate','transition','will-change','opacity'].map(k=>[k,host.style.getPropertyValue(k),host.style.getPropertyPriority(k)]);
- let f1=0,f2=0,timer=0,done=false;
- const clear=()=>{
-   if(done)return;done=true;ac.abort();cancelAnimationFrame(f1);cancelAnimationFrame(f2);clearTimeout(timer);
-   for(const [k,v,p] of saved){if(v)host.style.setProperty(k,v,p);else host.style.removeProperty(k);}
-   root.classList.remove('nav-swiping');delete panel.dataset.desktopSliding;
- };
- root.classList.add('nav-swiping');panel.dataset.desktopSliding=String(direction);
- host.style.setProperty('will-change','translate, opacity');
- host.style.setProperty('transition','none','important');
- host.style.setProperty('translate',`${direction*distance}px 0`,'important');
- host.style.setProperty('opacity','.72','important');
- // Força cálculo da posição inicial; dois quadros garantem que ela seja exibida.
- void host.getBoundingClientRect();
- f1=requestAnimationFrame(()=>{f2=requestAnimationFrame(()=>{
-   if(done)return;
-   host.style.setProperty('transition',`translate ${DESKTOP_SLIDE_MS}ms cubic-bezier(.22,.75,.25,1), opacity ${DESKTOP_SLIDE_MS}ms ease-out`,'important');
-   host.style.setProperty('translate','0px 0','important');host.style.setProperty('opacity','1','important');
-   timer=setTimeout(clear,DESKTOP_SLIDE_MS+160);
- });});
- host.addEventListener('transitionend',e=>{if(e.target===host&&e.propertyName==='translate')clear();},opts);
+ const rect=panel.getBoundingClientRect(), distance=rect.width;
+ if(!distance)return ()=>{};
+ const hostRect=host.getBoundingClientRect();
+ const saved=[];
+ const set=(el,k,v)=>{saved.push([el,k,el.style.getPropertyValue(k),el.style.getPropertyPriority(k)]);el.style.setProperty(k,v,'important');};
+ let done=false,timer=0,animations=[];
+ const clear=()=>{if(done)return;done=true;ac.abort();clearTimeout(timer);for(const a of animations)a.cancel();for(const [el,k,v,p] of saved.reverse()){if(v)el.style.setProperty(k,v,p);else el.style.removeProperty(k);}root.classList.remove('nav-swiping');out.classList.remove('nav-swipe-out');delete panel.dataset.desktopSliding;};
+ root.classList.add('nav-swiping');out.classList.add('nav-swipe-out');panel.dataset.desktopSliding=String(direction);
+ set(host,'position','relative');set(host,'overflow','clip');
+ set(out,'display','flow-root');set(out,'position','absolute');set(out,'margin','0');set(out,'width',`${rect.width}px`);set(out,'left',`${rect.left-hostRect.left}px`);set(out,'top',`${oldRect.top-hostRect.top}px`);set(out,'pointer-events','none');
+ const timing={duration:DESKTOP_SLIDE_MS,easing:'cubic-bezier(.22,.75,.25,1)',fill:'both'};
+ try {
+   animations=[out.animate([{transform:'translateX(0)'},{transform:`translateX(${-direction*distance}px)`}],timing),panel.animate([{transform:`translateX(${direction*distance}px)`},{transform:'translateX(0)'}],timing)];
+   animations[1].finished.then(clear,clear);
+ }catch(_){clear();return clear;}
+ timer=setTimeout(clear,DESKTOP_SLIDE_MS+160);
  window.addEventListener('resize',clear,opts);
  document.addEventListener('visibilitychange',()=>{if(document.hidden)clear();},opts);
  reduced.addEventListener('change',()=>{if(reduced.matches)clear();},opts);
