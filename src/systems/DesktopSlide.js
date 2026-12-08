@@ -1,7 +1,7 @@
 import {motionAllowed} from './preferences.js';
 import {stopQuadrantScroll} from './QuadrantScroll.js';
 
-export const DESKTOP_SLIDE_MS = 360;
+export const DESKTOP_SLIDE_MS = 450;
 // Os dois painéis reais permanecem visíveis durante o deslocamento.
 export function animateDesktopPanel(panel, direction, out, oldRect) {
  const host=panel?.parentElement;
@@ -19,13 +19,15 @@ export function animateDesktopPanel(panel, direction, out, oldRect) {
  root.classList.add('nav-swiping');out.classList.add('nav-swipe-out');panel.dataset.desktopSliding=String(direction);
  set(host,'position','relative');set(host,'overflow-x','clip');set(host,'overflow-y','visible');
  set(out,'display','flow-root');set(out,'position','absolute');set(out,'margin','0');set(out,'width',`${rect.width}px`);set(out,'left',`${rect.left-hostRect.left}px`);set(out,'top',`${oldRect.top-hostRect.top}px`);set(out,'pointer-events','none');
- const timing={duration:DESKTOP_SLIDE_MS,easing:'cubic-bezier(.22,.75,.25,1)',fill:'both'};
+ // A stationary viewport clips the strip, not each panel individually.
+ const left=rect.left-hostRect.left, right=hostRect.right-rect.right;
+ set(host,'clip-path',`inset(-10000px ${Math.max(0,right)}px -10000px ${Math.max(0,left)}px)`);
+ const timing={duration:DESKTOP_SLIDE_MS,easing:'cubic-bezier(.25,.46,.45,.94)',fill:'both'};
  try {
-   // Clip each moving panel to the same stationary content viewport, not the padded host.
-   const full='inset(-10000px 0px -10000px 0px)';
-   const edge=direction>0?'inset(-10000px 0px -10000px 100%)':'inset(-10000px 100% -10000px 0px)';
-   const entry=direction>0?'inset(-10000px 100% -10000px 0px)':'inset(-10000px 0px -10000px 100%)';
-   animations=[out.animate([{transform:'translateX(0)',clipPath:full},{transform:`translateX(${-direction*distance}px)`,clipPath:edge}],timing),panel.animate([{transform:`translateX(${direction*distance}px)`,clipPath:entry},{transform:'translateX(0)',clipPath:full}],timing)];
+   animations=[out.animate([{transform:'translateX(0)'},{transform:`translateX(${-direction*distance}px)`}],timing),panel.animate([{transform:`translateX(${direction*distance}px)`},{transform:'translateX(0)'}],timing)];
+   // Both panels share a timeline origin, so their adjoining edges never separate.
+   const start=document.timeline.currentTime;
+   if(start!==null)for(const animation of animations)animation.startTime=start;
    animations[1].finished.then(clear,clear);
  }catch(_){clear();return clear;}
  timer=setTimeout(clear,DESKTOP_SLIDE_MS+160);
