@@ -6,19 +6,19 @@ export const quadrants = {
   [
    "Personalidade",
    "Solitário, sereno e sem propósito.",
-   "Fearness é pouco comunicativo, sereno e indiferente à maior parte do que acontece ao seu redor. Não tem uma ambição que organize sua existência e segue seu caminho sem precisar de um sentido maior.<br><br>Encontra conforto na solidão, que não é sofrimento nem ressentimento. Pode criar vínculos e cooperar, mas não depende da companhia ou do reconhecimento alheio.<br><br>Não ter propósito não é ser incapaz de desejar: diante de situações específicas, ele pode desenvolver desejos intensos, ainda que sem direção permanente."
+   "Fearness é pouco comunicativo, sereno e independente. Vive de acordo com seus próprios interesses, sem uma ambição que organize sua existência.<br><br>Encontra conforto na solidão e segue seu caminho sem precisar de um sentido maior."
   ],
   [
    "Vencer para não perder",
    "Uma direção imediata que surge na luta.",
-   "Fearness tem uma obsessão em vencer para não ser derrotado. Ela não é ambição constante nem busca por glória, reconhecimento ou superioridade: aparece com intensidade diante de uma luta.<br><br>A dificuldade do combate e a proximidade da derrota intensificam sua concentração e despertam uma fúria contida. Quando a derrota se impõe, nasce em Fearness um ódio profundo contra si mesmo, alimentado pelo sentimento de sua própria incapacidade. Ele não precisa entender por que perder lhe é tão intolerável, nem ter uma justificativa proporcional aos sacrifícios que aceita fazer.<br><br>A obsessão não preenche sua ausência de propósito: só oferece uma direção imediata, poderosa o bastante para conduzi-lo.",
+   "Fearness tem uma obsessão em vencer para não ser derrotado. Ela surge diante da perspectiva de derrota e se intensifica conforme aumenta a dificuldade do combate.<br><br>A rejeição à própria incapacidade está associada ao esforço empregado no desenvolvimento de suas capacidades. A derrota representa o reconhecimento dessa insuficiência, despertando uma intensa fúria contra si mesmo.<br><br>A obsessão lhe oferece uma direção imediata, que se desfaz ao término do confronto.",
    0,
    "KV"
   ],
   [
    "Jornada de autodestruição",
    "Vitórias que não preenchem nada.",
-   "Sua trajetória não é de superação ou realização. Sua força evolui e suas vitórias podem ser gloriosas para a obra, mas não lhe dão satisfação duradoura nem um sentido para existir.<br><br>Vencer apenas permite que ele continue perseguindo a mesma obsessão, o que consome progressivamente sua integridade. Ele não deseja a própria destruição nem procura a morte: a autodestruição nasce da disposição de sacrificar cada vez mais para não ser derrotado.<br><br>O que parece uma conquista extraordinária é, para ele, só mais um passo em uma jornada sem destino."
+   "Sua trajetória não é de superação ou realização. Sua força evolui e suas vitórias podem ser gloriosas para a obra, mas não lhe dão satisfação duradoura nem um sentido para existir.<br><br>A cada confronto que ameaça suas capacidades, Fearness se dispõe a sacrificar a própria integridade para evitar a derrota, conduzindo-se progressivamente à autodestruição.<br><br>O que parece uma conquista extraordinária é, para ele, só mais um passo em uma jornada sem destino."
   ]
  ],
  "q1": [
@@ -39,7 +39,7 @@ export const quadrants = {
   [
    "Conversão",
    "A energia potencializa seus atributos naturais.",
-   "A energia armazenada é convertida instantaneamente em aprimoramentos físicos e motores, intensificando os atributos naturais de Fearness, como força bruta, velocidade, tempo de reação, resistência e aceleração.<br><br>A intensidade dos aprimoramentos é determinada pela quantidade de energia empregada e pela eficiência da conversão. Fearness controla a distribuição da energia conforme as exigências do combate.",
+   "A energia armazenada é convertida instantaneamente em aprimoramentos dos atributos naturais de Fearness, como força bruta, velocidade, tempo de reação, resistência, aceleração etc.<br><br>A intensidade dos aprimoramentos é determinada pela quantidade de energia empregada e pela eficiência da conversão. Fearness controla a distribuição da energia conforme as exigências do combate.",
    0,
    "KP"
   ],
@@ -72,7 +72,7 @@ export const quadrants = {
   [
    "Transformação e ativação",
    "Selos removidos + Excedente energético.",
-   "A Rupture é ativada assim que Fearness, com os selos removidos, ultrapassa a capacidade convencional do reservatório. A energia excedente sustenta a transformação, que amplia temporariamente a capacidade de armazenamento por meio de uma reserva adicional.<br><br>A expansão estabiliza o excedente inicial, permitindo a anulação e a absorção dentro dos novos limites do reservatório. A capacidade ampliada permite acumular maiores quantidades de energia, expandindo o potencial de aprimoramento físico e motor."
+   "A Rupture é ativada assim que Fearness, com os selos removidos, ultrapassa a capacidade convencional do reservatório. A energia excedente sustenta a transformação, que amplia temporariamente a capacidade de armazenamento por meio de uma reserva adicional.<br><br>A expansão estabiliza o excedente inicial, permitindo a anulação e a absorção dentro dos novos limites do reservatório. A capacidade ampliada permite acumular maiores quantidades de energia, expandindo o potencial de aprimoramento físico e motor.<br><br>A remoção de apenas um dos selos permite uma manifestação parcial da Rupture, restrita ao lado correspondente do corpo, com uma expansão proporcional do reservatório. A anulação e a absorção permanecem disponíveis no lado transformado, enquanto o lado selado permanece em Sobrecarga. O vazamento energético compromete a sustentação da transformação parcial."
   ],
   [
    "Sobrecarga na transformação",
@@ -107,7 +107,7 @@ export const quadrants = {
   [
    "Selos",
    "Faixas negras nos antebraços.",
-   "Faixas negras que restringem a Rupture e sua capacidade adicional de armazenamento.",
+   "Faixas negras de composição desconhecida e extraordinária resistência, vinculadas à constituição da entidade. Restringem a Rupture e sua capacidade adicional de armazenamento.",
    "assets/img/selo.webp?v=tone1"
   ],
   [
@@ -147,7 +147,7 @@ export const quadrants = {
   [
    "Origem da Rupture",
    "O ritual subterrâneo e a assimilação interrompida.",
-   "Em uma antiga estrutura ritualística subterrânea, Fearness encontrou uma entidade aprisionada por extensas faixas negras. Capaz de ultrapassar seus limites naturais, a criatura representava uma ameaça crescente. Após um confronto quase fatal, Fearness conseguiu derrotá-la utilizando suas próprias capacidades.<br><br>Com a derrota, o ritual iniciou a assimilação da constituição da entidade, transformando progressivamente Fearness. Em meio à dor extrema, ele interrompeu o processo ao agarrar as faixas negras, que posteriormente se tornariam seus selos. Fora da estrutura, a assimilação cessou definitivamente, mantendo apenas parte da constituição da entidade integrada a ele.<br><br>Essa integração parcial deu origem à Forsaken Rupture, permitindo que Fearness transcenda temporariamente seus limites convencionais."
+   "Em uma antiga estrutura ritualística subterrânea, Fearness encontrou uma entidade aprisionada por extensas faixas negras. Capaz de transcender continuamente seus limites naturais, a criatura representava uma ameaça crescente. Após um confronto quase fatal, Fearness conseguiu derrotá-la utilizando suas próprias capacidades.<br><br>Com a derrota, o ritual iniciou a assimilação da constituição da entidade, transformando progressivamente Fearness. Em meio à dor extrema, ele interrompeu temporariamente o processo ao agarrar as faixas negras, que posteriormente se tornariam seus selos. Fora da estrutura, a assimilação cessou definitivamente.<br><br>Essa integração parcial deu origem à Forsaken Rupture, permitindo que Fearness transcenda temporariamente seus limites convencionais."
   ]
  ],
  "qib": [
