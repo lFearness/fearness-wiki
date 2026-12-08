@@ -69,8 +69,8 @@
       "sha256": "d3b970f0e3a913f92591443558ef910d2385ac9fd8c62edd8973760c99e63125"
     },
     "public/assets/img/mascara-sobrecarga.webp": {
-      "bytes": 595444,
-      "sha256": "f7c158a4fdebddb04090644537a08ca23f333f58e38dc8d701d7e2f0963856d7"
+      "bytes": 662392,
+      "sha256": "b386ab177026c9f17d9e2e20969cde8af9820ef48976521656424ded269cecd2"
     },
     "public/assets/img/olhos-normal.webp": {
       "bytes": 329456,
@@ -81,8 +81,8 @@
       "sha256": "9c6e97c5b82e978f6c9a88c2d0adf27eb2638f2f860c64118016b2989d9f781e"
     },
     "public/assets/img/olhos-sobrecarga.webp": {
-      "bytes": 359922,
-      "sha256": "ffad4311fbed43ee6090d752ef0922f3e07a1f79d9d5850f1923d88eaf44888c"
+      "bytes": 361144,
+      "sha256": "7cd80728d7cb5935100c4939190b297dbe6caba81c39f6a396cea5eb30ae3a17"
     },
     "public/assets/img/poster-corpo-rupture-estado-reserva.webp": {
       "bytes": 914650,
@@ -137,48 +137,48 @@
       "sha256": "b05dd250fb73ee40e0333470b3ab3618c71dd076f9c4e4b67be5b67293522c41"
     },
     "public/assets/video/leve/mascara-normal-sobrecarga.mp4": {
-      "bytes": 1090655,
-      "sha256": "58a05b2af5b5887718a3c516a3edd410107d115a0a54653d7b9ca5c5ef5d0b23"
+      "bytes": 439820,
+      "sha256": "20e0dafe77cb04da06316f95482268adf3cb1de388426fb10104851b944bfd50"
     },
     "public/assets/video/leve/mascara-reserva-normal.mp4": {
       "bytes": 779107,
       "sha256": "62923e8c8216d31527ec04808b907619f30ad64ca3f42c71e3f7f74dde9f209e"
     },
     "public/assets/video/leve/mascara-reserva-sobrecarga.mp4": {
-      "bytes": 1008785,
-      "sha256": "e3be18db1b7668ffab7bc8a99f6e70e7e5b197fc4948a7641e75834cd9920ceb"
+      "bytes": 424708,
+      "sha256": "212dd0b6c227610b27da637289408712365ae4910d6e2b610c93e301174908f1"
     },
     "public/assets/video/leve/mascara-sobrecarga-normal.mp4": {
-      "bytes": 1095340,
-      "sha256": "08e39419bbd3561098a99e9d21de1774b4a69b5ec758cafa2044d82085eb8212"
+      "bytes": 442228,
+      "sha256": "f3728e6b0db541bf1e0ff2aac6416a2b06270332479e5c346bf28009f497c9b4"
     },
     "public/assets/video/leve/mascara-sobrecarga-reserva.mp4": {
-      "bytes": 994618,
-      "sha256": "760c9fd8702b7ef284023ee3ddf4823e9c4b96b1fdaea7ad15a05b984e1265d5"
+      "bytes": 410100,
+      "sha256": "5326fd1c7d6925e79b2ad3ccf79cf30e135ff444d3b671da23670339923d38b2"
     },
     "public/assets/video/leve/olhos-normal-reserva.mp4": {
       "bytes": 191664,
       "sha256": "f719577f64fe5fc7ef8006813f747cfeda555509db86cc1f270522c0102a1ba5"
     },
     "public/assets/video/leve/olhos-normal-sobrecarga.mp4": {
-      "bytes": 232946,
-      "sha256": "dd0f9f18c10c9d746d465a9df5a1549582e63bdf4cb113e616a05e54cd48125d"
+      "bytes": 399440,
+      "sha256": "6705f105e8bce64a2aed28491845fc94824385c0e205b9a636bacdfb0c291303"
     },
     "public/assets/video/leve/olhos-reserva-normal.mp4": {
       "bytes": 194903,
       "sha256": "90719f4c7d4430bf0ee05280d4ba82afe807ab8656bfecee726f4eef38892c35"
     },
     "public/assets/video/leve/olhos-reserva-sobrecarga.mp4": {
-      "bytes": 119101,
-      "sha256": "6f86f3c75f6130bce63adb4e12207aa06e5d56afc9913b646ec41254ddf8af7f"
+      "bytes": 250649,
+      "sha256": "4c0e02d244a84212923e5e3695b0f0a74bdcbff73ffd3088c596383bd8857a1d"
     },
     "public/assets/video/leve/olhos-sobrecarga-normal.mp4": {
-      "bytes": 232606,
-      "sha256": "bd8c5274baf4ac532df05b22ff952a392fde83b58139c78869e6b2e2f71c5efa"
+      "bytes": 401261,
+      "sha256": "d11e28473b18a0380f62c279bb120dae40fc610a031ec300425b49d94447dee4"
     },
     "public/assets/video/leve/olhos-sobrecarga-reserva.mp4": {
-      "bytes": 119797,
-      "sha256": "5024df72414f54d2931238a651e05639f0fe45206c9b2e2244d76c54f704673f"
+      "bytes": 249818,
+      "sha256": "4ff59acb2dd3e7c8b2d427720f5ffd8e489411c6dfada2841d8a9c4ca1719a83"
     },
     "public/assets/video/leve/selo-direto-rupture-inverso.mp4": {
       "bytes": 197129,
@@ -209,48 +209,48 @@
       "sha256": "05416f0bbc3334141c98b909009fcc367e6e8a4d9534236669c4ca049821eae4"
     },
     "public/assets/video/mascara-normal-sobrecarga.mp4": {
-      "bytes": 2834609,
-      "sha256": "f2140e49060e33ccb716966e991f40bd852cfcd06c554c289572c8be7a64412b"
+      "bytes": 891693,
+      "sha256": "0c9417fe9930ee47f3eef3c55c47eb2c6f05aba602e276f0ff3bbce1992715dc"
     },
     "public/assets/video/mascara-reserva-normal.mp4": {
       "bytes": 2230637,
       "sha256": "051847c9b2a663f24712865d9eb316f8c1d1f742b2c2bd7b6094cc08c2a26f00"
     },
     "public/assets/video/mascara-reserva-sobrecarga.mp4": {
-      "bytes": 2720388,
-      "sha256": "f86bd5df6148dd6e32eccb96c604f67f4743ca42001ed5f366f172bd22d64650"
+      "bytes": 864453,
+      "sha256": "3fbd1f298ce5e348401567f5af0cd43074d6b33294341bf29eab066bfdcd5265"
     },
     "public/assets/video/mascara-sobrecarga-normal.mp4": {
-      "bytes": 3212848,
-      "sha256": "29901d8e07ae78abfad16d303e034699119032395e806fadee7749fd06d1f60a"
+      "bytes": 899767,
+      "sha256": "cf95500b7106b1e1d3281f065c614db7523844a7a3083258af3cf5753c21c58d"
     },
     "public/assets/video/mascara-sobrecarga-reserva.mp4": {
-      "bytes": 2839619,
-      "sha256": "908fca65239b42968cd7d9e30eaaca39dfcf89840720f6dca455788c960dc940"
+      "bytes": 827605,
+      "sha256": "80f28538ce920dd9567fae173481ba71692a01ebf89076e1e92dab40a0bb7588"
     },
     "public/assets/video/olhos-normal-reserva.mp4": {
       "bytes": 872753,
       "sha256": "895b17aa4868663fbf899cac5a2e7b06000dc92b77a69d4e1dbbcbd97fc6face"
     },
     "public/assets/video/olhos-normal-sobrecarga.mp4": {
-      "bytes": 1069509,
-      "sha256": "4ef3cb601ab34896c96bc3c9ca83f64b4c57e4fb2bae3375cf70197b5e977abf"
+      "bytes": 1104279,
+      "sha256": "4dab0b63a9d51fdcfed6cde3282d687b432c2c2037bb6786edb7c7cf134015eb"
     },
     "public/assets/video/olhos-reserva-normal.mp4": {
       "bytes": 892343,
       "sha256": "3a9fe749a1acb1c4c7ba2330585e97ebff8cac216cba7c47b3b1b1d08673cc20"
     },
     "public/assets/video/olhos-reserva-sobrecarga.mp4": {
-      "bytes": 626798,
-      "sha256": "22adfdf9b8c1efa64670025e850f366d9ca645c3936b646321b280dae90f8d96"
+      "bytes": 706965,
+      "sha256": "be20612c8a01950e72c3dadad9988890a68c8c546b468e5163560747081fae57"
     },
     "public/assets/video/olhos-sobrecarga-normal.mp4": {
-      "bytes": 1084753,
-      "sha256": "3baafc455e781e1b952dee83c5ec1d2afdb968b70b5d704648980d3b08dd7748"
+      "bytes": 1116807,
+      "sha256": "af289fedda4978878177887822a6dddd90124c61df8ce343032361d7917d45b7"
     },
     "public/assets/video/olhos-sobrecarga-reserva.mp4": {
-      "bytes": 634364,
-      "sha256": "7692c3687dd731b9a1092017a3665f6272bbd0403ba233d78188033b929ebe30"
+      "bytes": 701135,
+      "sha256": "38712c8b301e6bfbe9c8bcd27a4641615e0067c32e3bc58e7a58968acfb42a96"
     },
     "public/assets/video/selo-direto-rupture-inverso.mp4": {
       "bytes": 536234,
