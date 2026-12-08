@@ -8,8 +8,8 @@ export function resolveBackgroundStage({mobile=false,tab=0,desktopStage=0,charac
 }
 // Cadência em tempo real, independente da velocidade das chamas e da leitura.
 const MOBILE_BASE_MS=[0,650,500,950,650,500];
-const DESKTOP_SPAWN_MS=[0,220,160,340,220,160];
-const DESKTOP_CAPS=[0,5,7,4,5,7];
+const DESKTOP_SPAWN_MS=[0,1250,950,1700,1250,950];
+const DESKTOP_CAPS=[0,3,4,2,3,4];
 export function backgroundCadenceMs(profile,{mobile=false,soft=false}={}){
  return Math.round(((mobile?MOBILE_BASE_MS:DESKTOP_SPAWN_MS)[profile]??0)*(mobile?.82:1)*(soft?1.25:1));
 }
@@ -124,7 +124,7 @@ function f(t){fxFrame=0;if(document.hidden||!ambientMotion()){clearFX();last=0;r
  const max=soft||effect==='low'?1:effect==='normal'?Math.min(2,limit):wide?limit:mobileFX?Math.min(3,limit):limit;
  // Se não houver nenhum elemento, não aguardar outro intervalo sorteado.
  // Com a tela ocupada, o prazo fica vencido até existir espaço; jamais forçar colisão.
- if((!bolts.length||t>=next)&&bolts.length<max){
+ if(((!wide&&!bolts.length)||t>=next)&&bolts.length<max){
   let bolt=null;for(let attempt=0;attempt<18&&!bolt;attempt++)bolt=mk(mode);
   // Em uma tela estreita/vazia, tentar uma trajetória menor sem alterar o estilo.
   if(!bolt&&(!bolts.length||wide))for(let attempt=0;attempt<12&&!bolt;attempt++)bolt=mk(mode,true);
