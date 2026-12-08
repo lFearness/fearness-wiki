@@ -33,7 +33,7 @@ try{
  vec4 patch(sampler2D atlas,vec2 q,vec2 off){return texture2D(atlas,(clamp(q,0.,1.)+off)*.5);}
  vec3 blendLayer(vec3 c,vec4 a){return mix(c,a.rgb,a.a);}
  vec3 flameAt(vec2 q,float j){vec2 tile=vec2(mod(j,12.),floor(j/12.))*vec2(288.,144.);return texture2D(flamesAtlas,(tile+clamp(q,vec2(.5),vec2(287.5,143.5)))/vec2(3456.,2160.)).rgb;}
- vec3 violetOver(vec3 c){float d=max(c.b-c.g,0.);return vec3(mix(c.r,min(c.r,c.g+.38*d),smoothstep(0.,.025,d)),c.g,c.b);}
+ vec3 violetOver(vec3 c){float hi=max(max(c.r,c.g),c.b);float lo=min(min(c.r,c.g),c.b);float d=hi-lo;return vec3(lo)+d*vec3(.26,.06,1.);}
  vec3 eyeEffect(vec2 px,bool res){bool left=px.x<720.;vec2 center=res?(left?vec2(580.,698.):vec2(860.,698.)):(left?vec2(586.,703.):vec2(834.,703.));vec2 donor=res?(left?vec2(67.,81.):vec2(220.,81.)):(left?vec2(85.,88.):vec2(203.,88.));vec2 fq=(px-center)/(res?vec2(.79,.68):vec2(2.10))+donor;
  if(fq.y<.5||fq.y>143.5||(left?(fq.x<.5||fq.x>140.):(fq.x<148.||fq.x>287.5)))return vec3(0.);
  float j=floor(flamePhase);vec3 f=mix(flameAt(fq,j),flameAt(fq,mod(j+1.,180.)),fract(flamePhase));
