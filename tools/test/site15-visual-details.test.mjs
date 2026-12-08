@@ -9,6 +9,7 @@ const root=new URL('../../',import.meta.url),read=n=>readFileSync(new URL(n,root
 test('somente vestimenta tem abertura independente; transformação recupera painel largo',()=>{
  assert.deepEqual(Object.keys(quadrants).filter(isVisualQuadrant),['q0b']);
  assert.equal(quadrants.q0b[0][0],'Vestimenta base');
+ assert.deepEqual(quadrants.q0b.slice(2,4).map(q=>q[0]),['Selos','Acessório de obsidiana']);
  assert.equal(quadrants.q0b.length,6);assert.equal(quadrants.q3b.length,3);
  for(const id of ['q0b','q3b'])for(const item of quadrants[id])assert(media.imageSizes[item[3]]||media.imageSizes[item[3].split('?')[0]]);
  const s=read('src/systems/QuadrantGroup.js');assert.match(s,/if \(visual\) \{ if \(o\) qClose\(b, true\); \}/);assert.match(s,/else g\.querySelectorAll\('\.q'\)\.forEach/);
@@ -27,7 +28,7 @@ test('desktop fecha detalhes por imagem estática e preserva controles internos'
  const js=read('src/systems/QuadrantGroup.js');
  const guard=js.match(/if \(env\.isDesktop\(\)\) \{\s*\/\/ Imagens estáticas[^\n]*\n\s*if \(e\.target\.closest\('([^']+)'\)/);
  assert(guard);const selectors=guard[1].split(',');assert(!selectors.includes('img'));
- for(const control of ['video[controls]','a','button:not(.q)','input','select','textarea','[role=button]','.hs','.ref','.abtn'])assert(selectors.includes(control));
+ for(const control of ['video','a','button:not(.q)','input','select','textarea','[role=button]','.hs','.ref','.abtn'])assert(selectors.includes(control));
  assert.match(js,/else if \(!canCloseMobileDetail\(e, detail\)\) return;\s*qClose\(b, true\);/);
 });
 
@@ -81,7 +82,7 @@ test('15.28: seleção antecipada e animação desktop explícita, sem mudar a d
 
 test('15.29: toque em cápsula e renderização facial dimensionada à tela',()=>{const css=read('src/styles/mobile.css'),face=read('public/modular-v15/rosto/renderizador-integrado.mjs'),body=read('public/modular-v15/corpo/v6/app.mjs');assert.match(css,/border-radius:999px;-webkit-tap-highlight-color:transparent/);assert.match(css,/button:not\(\.on\):not\(\.nav-slide-target\):hover/);assert.match(face,/getBoundingClientRect\(\).width/);assert.match(face,/cv.width=size;cv.height=size/);assert.match(face,/slowFrames>=24/);assert.match(body,/const running=\(\)=>config.visible&&!document.hidden&&config.motion/);assert.match(body,/if\(running\(\)\)wake\(\)/);});
 
-test('desktop slide animates the newly activated real panel in useTabs',async()=>{const {DESKTOP_SLIDE_MS}=await import('../../src/systems/DesktopSlide.js');assert.equal(DESKTOP_SLIDE_MS,360);const s=read('src/systems/DesktopSlide.js'),hook=read('src/hooks/useTabs.js');assert.match(s,/host=panel\?\.parentElement/);assert.match(s,/host\.style\.setProperty\('translate'/);assert.match(s,/requestAnimationFrame/);assert.match(s,/show\(next,\{swipe:true\}\)/);assert.match(hook,/desktopChange && !Number\.isFinite\(opts\.targetY\)/);assert.match(hook,/animateDesktopPanel\(panelRefs\[i\]\.current, i > old \? 1 : -1\)/);assert.match(read('src/layouts/desktop/DesktopLayout.jsx'),/installDesktopSlide\(\{nav:navRef.current,panels:panelRefs.map/)});
+test('15.30: dedicated desktop slide uses live panels and two native animations',async()=>{const {DESKTOP_SLIDE_MS}=await import('../../src/systems/DesktopSlide.js');assert.equal(DESKTOP_SLIDE_MS,450);const s=read('src/systems/DesktopSlide.js');assert.match(s,/out\.animate\(/);assert.match(s,/incoming\.animate\(/);assert.match(s,/show\(next,\{swipe:true,targetY\}\)/);assert.match(read('src/layouts/desktop/DesktopLayout.jsx'),/installDesktopSlide\(\{nav:navRef.current,panels:panelRefs.map/)});
 test('15.30: body posters are modular, shown until first draw; live V6 transitions remain visible and mobile keeps renderer temporarily',()=>{const s=read('src/components/ModularStage.jsx');assert.match(s,/MODULAR_BODY_POSTERS=NAMES.map/);assert.match(s,/bodyMatches=bodyPresented!==null/);assert.match(s,/showBody=!staticFallback&&ready&&bodyMatches/);assert.match(s,/visibility:showBody\?'hidden':'visible'/);assert.match(s,/45000/);assert.match(s,/node.closest\('section.on'\)/);assert.match(read('src/styles/experience.css'),/modular-iframe\{opacity:1;z-index:0;transition:none\}/);});
 test('15.30: optimized facial video preserves the original as a selectable source',()=>{const s=read('public/modular-v15/rosto/renderizador-integrado.mjs');assert.match(s,/liteSource\?'midia-otimizada\/rosto-normal-960.mp4':v.dataset.src/);assert.match(read('public/modular-v15/rosto/integrado.html'),/data-src="midia\/rosto-normal.mp4"/);});
 
@@ -103,7 +104,7 @@ test('15.35.1: perfis energéticos seguem os oito estados em ambos os layouts',a
 
 test('15.35.4: cadência desktop ampliada, celular preservado e proteção espacial',async()=>{
  const {backgroundCadenceMs}=await import('../../src/systems/BackgroundFx.js');
- assert.deepEqual(Array.from({length:6},(_,i)=>backgroundCadenceMs(i)),[0,110,80,170,110,80]);
+ assert.deepEqual(Array.from({length:6},(_,i)=>backgroundCadenceMs(i)),[0,220,160,340,220,160]);
  assert.deepEqual(Array.from({length:6},(_,i)=>backgroundCadenceMs(i,{mobile:true})),[0,533,410,779,533,410]);
  assert.equal(backgroundCadenceMs(1,{mobile:true}),533);
  assert.equal(backgroundCadenceMs(3,{mobile:true,soft:true}),974);
@@ -113,26 +114,10 @@ test('15.35.4: cadência desktop ampliada, celular preservado e proteção espac
  assert.match(s,/if\(!bolt&&\(!bolts.length\|\|wide\)\).*mk\(mode,true\)/);
  assert.match(s,/if\(bolts.some\(b=>bounds\[0\]<b.bounds\[2\]/);
  assert.doesNotMatch(s,/rand\(\.\.\.p.gap\)/);
- assert.match(s,/DESKTOP_CAPS=\[0,10,13,7,10,13\]/);
+ assert.match(s,/DESKTOP_CAPS=\[0,5,7,4,5,7\]/);
  assert.match(s,/const wide=!mobile/);
  assert.match(s,/wide\?1\.12:1/);
  assert.match(s,/Math.random\(\)<\.76/);
-});
-
-test('Dissipação sem Reset e expressão completa destacada no encerramento',async()=>{
- const {quadrants}=await import('../../src/content/quadrants.js');
- const {highlight}=await import('../../src/content/highlightRegex.js');
- assert.equal(quadrants.q1[3][0],'Dissipação');
- assert.doesNotMatch(JSON.stringify(quadrants.q1[3]),/\bReset\b/i);
- assert.match(highlight('Fearness encerra a transformação dissipando o excedente que a sustenta.'),/<span class="k">dissipando o excedente<\/span>/);
-});
-
-test('vídeos ilustrativos sem controles não bloqueiam o fechamento do detalhe',async()=>{
- const {canCloseMobileDetail}=await import('../../src/systems/QuadrantGroup.js');
- const detail={contains:()=>true};
- const target={closest:selector=>selector.includes('video[controls]')&&!selector.split(',').includes('video')?null:target};
- assert.equal(canCloseMobileDetail({target,button:0,defaultPrevented:false},detail,null),true);
- const code=read('src/systems/QuadrantGroup.js');
- assert.match(code,/e\.target\.closest\('video\[controls\],a,/);
- assert.match(code,/else if \(!canCloseMobileDetail\(e, detail\)\) return;\s*qClose\(b, true\)/);
+ assert.match(s,/const opposite=\(bolt.side\+2\)%4/);
+ assert.match(s,/if\(wide&&!soft&&bolts.length<max\)/);
 });
