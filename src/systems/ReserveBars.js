@@ -68,14 +68,14 @@ export function resealState(t, mode = 'reserva') {
     overloaded && m < at + 200 ? 'Selos recolocados · dissipação imediata' : 'SOBRECARGA: vazamento', 1, 0];
   return [0, N, false, 'Reservatório vazio', 1, 0];
 }
-export const RESEAL_DESCRIPTION = 'A recolocação dos selos encerra a transformação e restabelece os limites convencionais do reservatório. Na Rupture sem Sobrecarga, a energia é conservada e o excedente desencadeia a Sobrecarga convencional. Durante a Sobrecarga na Rupture, a energia acima da tolerância máxima convencional é dissipada imediatamente, e o excedente restante mantém a Sobrecarga convencional.';
+export const RESEAL_DESCRIPTION = 'A recolocação dos selos encerra a Rupture, submetendo o excedente à Sobrecarga convencional. Na Rupture sem Sobrecarga, a energia é conservada. Na Rupture em Sobrecarga, dissipa-se imediatamente a energia acima da tolerância máxima da sobrecarga convencional.';
 export const RESEAL_MEDIA = Object.freeze({
   reserva: {video:'assets/video/encerramentos/recolocacao-selos-v1.mp4',poster:'assets/video/encerramentos/recolocacao-selos-v1.png'},
   sobrecarga: {video:'assets/video/encerramentos/recolocacao-selos-sobrecarga-v1.mp4',poster:'assets/video/encerramentos/recolocacao-selos-sobrecarga-v1.png'}
 });
 function resealCopy() {
-  return RESEAL_DESCRIPTION.split(/(Na Rupture sem Sobrecarga|Durante a Sobrecarga na Rupture)/g).map(part=>{
-    const mode=part==='Na Rupture sem Sobrecarga'?'reserva':part==='Durante a Sobrecarga na Rupture'?'sobrecarga':null;
+  return RESEAL_DESCRIPTION.split(/(Na Rupture sem Sobrecarga|Na Rupture em Sobrecarga)/g).map(part=>{
+    const mode=part==='Na Rupture sem Sobrecarga'?'reserva':part==='Na Rupture em Sobrecarga'?'sobrecarga':null;
     if(!mode)return highlight(part);
     return '<span class="k" role="button" tabindex="0" aria-pressed="'+(mode==='reserva')+'" aria-controls="end-bar-1 reseal-video" data-reseal-mode="'+mode+'" style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;'+(mode==='reserva'?'outline:1px solid var(--pu2);outline-offset:2px;':'')+'">'+highlight(part)+'</span>';
   }).join('');
