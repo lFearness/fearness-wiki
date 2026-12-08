@@ -34,7 +34,13 @@ vec3 ruptureOverGlow(vec2 p){
  float inward=left?px.x:1440.-px.x;float trim=smoothstep(608.,640.,inward)*smoothstep(678.,710.,px.y);
  return glow*(1.-trim);
 }
-vec3 outfit(vec2 p,int k){vec3 base=L(p,k==0?19:20).rgb,c=base;bool head=p.y<245.&&p.x>=180.&&p.x<345.;
+vec3 outfit(vec2 p,int k){
+// The coat texture is opaque except for the removed seam pixels. Its RGB is
+// premultiplied there (transparent pixels are zero); reveal the existing
+// independent base clothing texture instead of tinting or filling the cutout.
+vec4 top=L(p,k==0?19:20);vec3 base=top.rgb;
+if(k==0&&top.a<1.)base+=L(p,20).rgb*(1.-top.a);
+vec3 c=base;bool head=p.y<245.&&p.x>=180.&&p.x<345.;
 if(head){vec2 fp=p/.375;float order=fp.y>=510.?.60+.17*clamp((639.-fp.y)/129.,0.,1.):.79+.16*clamp((509.-fp.y)/126.,0.,1.);float nh=mk<=0.?0.:mk>=1.?1.:smoothstep(order-.035,order+.035,mk);c=mix(base,L(p,k+2).rgb,nh);vec4 ir=L(p,14);c=mix(c,ir.rgb,ir.a*iris*(1.-ms));
 if(ov>0.&&ms<1.){c*=1.-.965*smoothstep(0.,.55,ov)*L(p,k+5).r*(1.-ms);vec2 q=(p-vec2(260.61,117.345))*8./3.+vec2(144.,96.);float valid=range(q.x,0.,288.)*range(q.y,0.,144.);vec3 fl=tile(q);float ch=max(fl.b-fl.g,0.);fl=clamp(fl+ch*vec3(-.22,-.6,.18*(1.-fl.b)),0.,1.);vec3 g=fl*valid*smoothstep(.30,.91,ov);g=1.-(1.-g)*(1.-clamp(globe(p,ov,vec2(243.,118.125),vec2(277.875,118.125),vec2(10.,8.),vec2(13.,3.2)),0.,1.));c+=(1.-c)*g*(1.-ms);}
 if(ms>0.){
