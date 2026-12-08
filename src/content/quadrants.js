@@ -99,16 +99,16 @@ export const quadrants = {
    "assets/img/casaco-gola.webp"
   ],
   [
-   "Acessório de obsidiana",
-   "Acessório na região do peitoral.",
-   "Ornamentos negros em forma de dragão, com bordas prateadas e um olho branco, junto à gola.",
-   "assets/img/acessorio-obsidiana.webp"
-  ],
-  [
    "Selos",
    "Faixas negras nos antebraços.",
    "Faixas negras de composição desconhecida e extraordinária resistência, vinculadas à constituição da entidade. Restringem a Rupture e sua capacidade adicional de armazenamento.",
    "assets/img/selo.webp?v=tone1"
+  ],
+  [
+   "Acessório de obsidiana",
+   "Acessório na região do peitoral.",
+   "Ornamentos negros em forma de dragão, com bordas prateadas e um olho branco, junto à gola.",
+   "assets/img/acessorio-obsidiana.webp"
   ],
   [
    "Cinto",
