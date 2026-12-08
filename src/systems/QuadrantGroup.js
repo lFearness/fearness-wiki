@@ -31,6 +31,12 @@ function modalityCopy(copy) {
     return '<span class="k" role="button" tabindex="0" aria-pressed="'+selected+'" data-anulacao-mode="'+mode.toLowerCase()+'" style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px;'+(selected?'outline:1px solid var(--pu2);outline-offset:2px;':'')+'">'+label+'</span>';
   });
 }
+// O mesmo termo alterna a demonstração completa e parcial, sem fechar o cartão.
+function partialRuptureCopy(copy,key) {
+  return copy.split(/(Rupture parcial)/i).map((part,i)=>i%2
+    ? '<span class="k" role="button" tabindex="0" aria-pressed="false" aria-label="Rupture parcial: alternar animação" data-rupture-partial-toggle style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px">'+protectHtml(part)+'</span>'
+    : highlight(part,key)).join('');
+}
 // A imagem da dissipação é uma ilustração complementar, recolhida por padrão.
 function dissipationCopy(copy) {
   return copy.replace(/manifestação energética/i, label => '<span class="k" role="button" tabindex="0" aria-expanded="false" aria-controls="q1-dissipation-image" data-dissipation-toggle style="cursor:pointer;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px">'+label+'</span>');
@@ -69,10 +75,13 @@ function pillarMarkup(i, id, modality = 'seletiva') {
   const item = (id === 'q3' ? ruptureClips : id === 'q2' ? overloadClips : pillarClips)[i]; if (!item) return '';
   const isAnulacao = id === 'q1' && i === 0;
   const passive = isAnulacao && modality === 'passiva';
+  const isActivation = id === 'q3' && i === 0;
+  const partial = isActivation && modality === 'parcial';
+  const hidden = passive || partial;
   const [slug, originalCaption] = item;
-  const caption = passive ? 'Animação ilustrativa.' : originalCaption;
-  const base = new URL(passive ? passiveVideo.slice(0,-4) : 'assets/video/' + (id === 'q3' ? 'rupture/' + slug + '-v1' : id === 'q2' ? 'sobrecarga/' + slug + '-v1' : 'pilares/' + slug + '-v5'), document.baseURI).href;
-  return '<div class="pillar-demo" data-pillar-base="'+base+'"'+(isAnulacao?' data-anulacao-demo="'+modality+'"'+(passive?' hidden':''):'')+' style="display:'+(passive?'none':'block')+';clear:both;width:100%;max-width:420px;margin:16px auto 2px;text-align:center">' +
+  const caption = partial ? 'Animação ilustrativa da ativação e do encerramento da Rupture parcial.' : passive ? 'Animação ilustrativa.' : originalCaption;
+  const base = new URL(passive ? passiveVideo.slice(0,-4) : partial ? 'assets/video/rupture/parcial-v3' : 'assets/video/' + (id === 'q3' ? 'rupture/' + slug + '-v1' : id === 'q2' ? 'sobrecarga/' + slug + '-v1' : 'pilares/' + slug + '-v5'), document.baseURI).href;
+  return '<div class="pillar-demo" data-pillar-base="'+base+'"'+(isAnulacao?' data-anulacao-demo="'+modality+'"':'')+(isActivation?' data-rupture-demo="'+(partial?'parcial':'completa')+'"':'')+(hidden?' hidden':'')+' style="display:'+(hidden?'none':'block')+';clear:both;width:100%;max-width:420px;margin:16px auto 2px;text-align:center">' +
     '<div data-close-on-video style="cursor:pointer;display:block;position:relative;width:100%;aspect-ratio:4/3;overflow:hidden;background:#fff;border-radius:8px">'+
     '<video data-pillar-video poster="'+base+'.png" width="1920" height="1440" muted playsinline webkit-playsinline loop preload="none" aria-label="'+caption+'" style="pointer-events:none;display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;image-rendering:auto;filter:none;transform:none"></video>'+
     '<img data-pillar-fallback alt="'+caption+'" width="1920" height="1440" style="pointer-events:none;display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;image-rendering:auto;filter:none;transform:none">'+
@@ -163,6 +172,28 @@ function setupPillarPlayback(g) {
     const activate=event=>{event.preventDefault();event.stopPropagation();selectModality(el.dataset.anulacaoMode);};
     listen(el,'click',activate);
     listen(el,'keydown',event=>{if(event.key==='Enter'||event.key===' ')activate(event);});
+  }
+  const partialToggle = g.querySelector('[data-rupture-partial-toggle]');
+  if (partialToggle) {
+    const options = entries.filter(e=>e.box.dataset.ruptureDemo);
+    const activate=event=>{
+      event.preventDefault();event.stopPropagation();
+      if(disposed)return;
+      const partial=partialToggle.getAttribute('aria-pressed')!=='true';
+      const chosen=options.find(e=>e.box.dataset.ruptureDemo===(partial?'parcial':'completa'));
+      if(!chosen)return;
+      for(const e of options){
+        stop(e);e.box.hidden=true;e.box.style.display='none';
+        if(e.video.readyState>0){try{e.video.currentTime=0;}catch(_){}}
+      }
+      partialToggle.setAttribute('aria-pressed',String(partial));
+      partialToggle.style.outline=partial?'1px solid var(--pu2)':'';
+      partialToggle.style.outlineOffset=partial?'2px':'';
+      chosen.box.hidden=false;chosen.box.style.display='block';
+      sync(chosen);refresh();
+    };
+    listen(partialToggle,'click',activate);
+    listen(partialToggle,'keydown',event=>{if(event.key==='Enter'||event.key===' ')activate(event);});
   }
   listen(window,'resize',refresh,{passive:true});listen(window,'scroll',refresh,{passive:true,capture:true});
   listen(document,'visibilitychange',refresh);listen(document,'fearness:tab',refresh);listen(document,'fearness:preferences',refresh);
@@ -325,9 +356,10 @@ export function buildQuadrants(g, id, data) {
     const img = d[3] ? '<img class="qi" decoding="async" data-src="' + d[3] + '" alt="' + d[0] + '">' : '';
     const isAnulacao = id === 'q1' && i === 0;
     const isDissipacao = id === 'q1' && i === 3 && !!img;
-    const highlighted = highlight(d[2], d[4]);
+    const isActivation = id === 'q3' && i === 0 && /Rupture parcial/i.test(d[2]);
+    const highlighted = isActivation ? partialRuptureCopy(d[2],d[4]) : highlight(d[2], d[4]);
     const copy = isAnulacao ? modalityCopy(highlighted) : isDissipacao ? dissipationCopy(highlighted) : highlighted;
-    const content = visual ? '<div class="visual-detail-clip"><div class="visual-detail-content"><div class="visual-detail-copy">' + copy + '</div>' + img + '</div></div>' : '<div class="quadrant-inline-clip"><div class="quadrant-inline-content">' + (isDissipacao ? '' : img) + copy + ((id === 'q1' || id === 'q2' || id === 'q3') ? pillarMarkup(i, id) + (isAnulacao ? pillarMarkup(i, id, 'passiva') : '') : '') + (isDissipacao ? dissipationImage(img) : '') + '</div></div>';
+    const content = visual ? '<div class="visual-detail-clip"><div class="visual-detail-content"><div class="visual-detail-copy">' + copy + '</div>' + img + '</div></div>' : '<div class="quadrant-inline-clip"><div class="quadrant-inline-content">' + (isDissipacao ? '' : img) + copy + ((id === 'q1' || id === 'q2' || id === 'q3') ? pillarMarkup(i, id) + (isAnulacao ? pillarMarkup(i, id, 'passiva') : '') + (isActivation ? pillarMarkup(i, id, 'parcial') : '') : '') + (isDissipacao ? dissipationImage(img) : '') + '</div></div>';
     const title = id === 'q3' && RUPTURE_TITLE_LINES[i]?.join(' ') === d[0] ? RUPTURE_TITLE_LINES[i].map(line => '<span class="q-title-line">' + line + '</span>').join(' ') : d[0];
     b.innerHTML = (ROMAN.has(id) ? '<span class="n">' + ['I', 'II', 'III'][i] + '</span>' : '') + '<b>' + title + '</b><span class="t">' + d[1] + '</span><i></i><div class="d">' + content + '</div>';
     // Reserva o tamanho intrínseco antes da primeira abertura (inclusive URLs versionadas).
