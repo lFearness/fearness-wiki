@@ -17,6 +17,8 @@ export function useTabs({ count, onChange, navRef, panelRefs, mobile = false, in
     if (!mobile) { desktopAnimation.current?.(); desktopAnimation.current = null; }
     const desktopChange = !mobile && old >= 0 && old !== i;
     if (old >= 0) scrolls.current[old] = Math.max(0, scrollY);
+    // Preserve the navigation's viewport position, not the old page's absolute depth.
+    const desktopTarget = desktopChange ? Math.max(0, nav.nextElementSibling.getBoundingClientRect().top + scrollY - nav.offsetHeight - nav.getBoundingClientRect().top) : null;
     const outgoing = desktopChange ? panelRefs[old].current : null;
     const outgoingRect = outgoing?.getBoundingClientRect();
     const saved = scrolls.current[i], returning = saved !== null;
@@ -34,6 +36,7 @@ export function useTabs({ count, onChange, navRef, panelRefs, mobile = false, in
     // Na grade simétrica, mudar de aba nunca muda sua posição.
     if (nav.scrollWidth > nav.clientWidth + 1) nav.scrollTo({ left: nb.offsetLeft - (nav.clientWidth - nb.offsetWidth) / 2, behavior: !motionAllowed() || init.current || opts.swipe ? 'auto' : 'smooth' });
     if (Number.isFinite(opts.targetY)) scrollTo({top:opts.targetY,behavior:'instant'});
+    else if (desktopChange) scrollTo({top:desktopTarget,behavior:'instant'});
     else if (returning) scrollTo({ top: saved, behavior: 'instant' });
     else {const hero=mobile&&!init.current&&matchMedia('(min-width:1000px)').matches?panelRefs[i].current.querySelector('.hero'):null;const top=hero?Math.max(0,hero.getBoundingClientRect().top+scrollY-nav.offsetHeight-12):0;scrollTo({top,behavior:init.current||!motionAllowed()||opts.swipe||desktopChange?'instant':'smooth'});}
     try { history.replaceState(null, '', location.pathname + location.search + '#t' + i); } catch (_) {}
