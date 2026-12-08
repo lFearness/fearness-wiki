@@ -6,13 +6,13 @@ import {motionAllowed,SETTINGS_EVENT} from './preferences.js';
 export const PALETTE_MS=760;
 export const STAGE_PALETTES=Object.freeze([
  ['#08080A','#141416','#C9B1EF'], // Normal
- ['#0F091F','#151021','#916AFF'], // Sobrecarga
+ ['#0C0719','#151021','#916AFF'], // Sobrecarga
  ['#050505','#101013','#9880B8'], // Rupture
- ['#0B0812','#120D1D','#987BFA'], // Reserva
+ ['#09060F','#120D1D','#987BFA'], // Reserva
  ['#08080A','#141416','#C9B1EF'], // Normal sem selo
- ['#0B0812','#120D1D','#987BFA'], // Reserva sem selo
- ['#08060E','#100A19','#8465CF'], // Rupture Reserva
- ['#0D0719','#130D1D','#825BEF'], // Rupture Sobrecarga
+ ['#09060F','#120D1D','#987BFA'], // Reserva sem selo
+ ['#06050B','#100A19','#8465CF'], // Rupture Reserva
+ ['#0A0614','#130D1D','#825BEF'], // Rupture Sobrecarga
 ].map(Object.freeze));
 // Referência anterior para manter a cor dos títulos durante toda a transição.
 const TEXT_CONTRAST_PANELS=Object.freeze(['#141416','#2C1645','#101013','#1D122D','#141416','#1D122D','#190D27','#241039']);
@@ -25,7 +25,7 @@ export function resolvePaletteStage(state,layout){
  if(layout==='mobile'){const {character,rupture}=deriveMobileTargets(state);return state.activeTab===2?rupture:character;}
  return deriveStageTarget(state);
 }
-export function paletteForStage(stage){const [bg,panel,accent]=(STAGE_PALETTES[stage]||STAGE_PALETTES[0]).map(rgb);return {bg,panel,accent,textContrastPanel:rgb(TEXT_CONTRAST_PANELS[stage]||TEXT_CONTRAST_PANELS[0]),neutralBlocks:[[0,2,4].includes(stage)?1:0]};}
+export function paletteForStage(stage){const [bg,panel,accent]=(STAGE_PALETTES[stage]||STAGE_PALETTES[0]).map(rgb);return {bg,panel,accent,textContrastPanel:rgb(TEXT_CONTRAST_PANELS[stage]||TEXT_CONTRAST_PANELS[0]),neutralBlocks:[[0,2,4].includes(stage)?1:0],fxShade:[[0,2,4].includes(stage)?0:.12]};}
 export function interpolatePalette(a,b,t){const q=clamp(t),e=q*q*(3-2*q);return Object.fromEntries(Object.keys(a).map(k=>[k,blend(a[k],b[k],e)]));}
 export function createPaletteTween(initial=0){
  let target=initial,from=paletteForStage(initial),to=from,start=0,moving=false;
@@ -38,7 +38,7 @@ export function createPaletteTween(initial=0){
 let current=paletteForStage(0);
 const channels=a=>a.map(v=>Math.round(v)).join(',');
 // Lê a mesma paleta interpolada sem getComputedStyle por raio.
-export const paletteFxColors=()=>({halo:channels(blend(current.accent,BLACK,.25)),edge:channels(current.accent),core:channels(blend(current.accent,WHITE,.18))});
+export const paletteFxColors=()=>{const a=blend(current.accent,BLACK,current.fxShade[0]);return {halo:channels(blend(a,BLACK,.25)),edge:channels(a),core:channels(blend(a,WHITE,.18))};};
 export function paletteTokens(p){
  // Keep the exact approved accent for strokes and effects; lift text slightly only when contrast requires it.
  const luminance=c=>c.map(x=>{x=x/255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4}).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0);
