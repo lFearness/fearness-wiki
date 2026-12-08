@@ -29,20 +29,16 @@ vec3 ruptureOverGlow(vec2 p){
  vec2 fq=(src-(left?vec2(586.,703.):vec2(834.,703.)))/2.10+(left?vec2(85.,88.):vec2(203.,88.));
  if(fq.y<.5||fq.y>143.5||(left?(fq.x<.5||fq.x>140.):(fq.x<148.||fq.x>287.5)))return vec3(0.);
  vec3 fl=texture(flames,(vec2(float(frame%12)*288.,float(frame/12)*144.)+fq)/vec2(3996.,2160.)).rgb;
- float chroma=max(fl.b-fl.g,0.);vec3 glow=clamp(fl+chroma*vec3(-.22,-.60,.18*(1.-fl.b)),0.,1.);
+ float chroma=max(fl.b-max(fl.r,fl.g),0.);
+ vec3 tuned=mix(fl,vec3(fl.r*.72,fl.g*.82,min(fl.b*1.08+.04,1.)),.92);
+ vec3 glow=clamp(tuned+chroma*vec3(-.10,-.18,.05),0.,1.);
  float whiteCore=smoothstep(.55,.97,max(glow.b,max(glow.r,glow.g)))*.70;glow=mix(glow,vec3(1.),whiteCore);
  float inward=left?px.x:1440.-px.x;float trim=smoothstep(608.,640.,inward)*smoothstep(678.,710.,px.y);
  return glow*(1.-trim);
 }
-vec3 outfit(vec2 p,int k){
-// The coat texture is opaque except for the removed seam pixels. Its RGB is
-// premultiplied there (transparent pixels are zero); reveal the existing
-// independent base clothing texture instead of tinting or filling the cutout.
-vec4 top=L(p,k==0?19:20);vec3 base=top.rgb;
-if(k==0&&top.a<1.)base+=L(p,20).rgb*(1.-top.a);
-vec3 c=base;bool head=p.y<245.&&p.x>=180.&&p.x<345.;
+vec3 outfit(vec2 p,int k){vec3 base=L(p,k==0?19:20).rgb,c=base;bool head=p.y<245.&&p.x>=180.&&p.x<345.;
 if(head){vec2 fp=p/.375;float order=fp.y>=510.?.60+.17*clamp((639.-fp.y)/129.,0.,1.):.79+.16*clamp((509.-fp.y)/126.,0.,1.);float nh=mk<=0.?0.:mk>=1.?1.:smoothstep(order-.035,order+.035,mk);c=mix(base,L(p,k+2).rgb,nh);vec4 ir=L(p,14);c=mix(c,ir.rgb,ir.a*iris*(1.-ms));
-if(ov>0.&&ms<1.){c*=1.-.965*smoothstep(0.,.55,ov)*L(p,k+5).r*(1.-ms);vec2 q=(p-vec2(260.61,117.345))*8./3.+vec2(144.,96.);float valid=range(q.x,0.,288.)*range(q.y,0.,144.);vec3 fl=tile(q);float ch=max(fl.b-fl.g,0.);fl=clamp(fl+ch*vec3(-.22,-.6,.18*(1.-fl.b)),0.,1.);float violet=max(fl.b-fl.g,0.);fl.r=min(fl.r,fl.g+.38*violet);vec3 g=fl*valid*smoothstep(.30,.91,ov);g=1.-(1.-g)*(1.-clamp(globe(p,ov,vec2(243.,118.125),vec2(277.875,118.125),vec2(10.,8.),vec2(13.,3.2)),0.,1.));c+=(1.-c)*g*(1.-ms);}
+if(ov>0.&&ms<1.){c*=1.-.965*smoothstep(0.,.55,ov)*L(p,k+5).r*(1.-ms);vec2 q=(p-vec2(260.61,117.345))*8./3.+vec2(144.,96.);float valid=range(q.x,0.,288.)*range(q.y,0.,144.);vec3 fl=tile(q);float ch=max(fl.b-fl.g,0.);fl=clamp(fl+ch*vec3(-.22,-.6,.18*(1.-fl.b)),0.,1.);vec3 g=fl*valid*smoothstep(.30,.91,ov);g=1.-(1.-g)*(1.-clamp(globe(p,ov,vec2(243.,118.125),vec2(277.875,118.125),vec2(10.,8.),vec2(13.,3.2)),0.,1.));c+=(1.-c)*g*(1.-ms);}
 if(ms>0.){
 // Shadow exposed skin before adding the new mask. The old mask boundary at y=168
 // left the chin uncovered. Preserve the original lower-neck shading and blend into it.
