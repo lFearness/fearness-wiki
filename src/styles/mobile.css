@@ -5,7 +5,7 @@
 html{background:var(--bg)}body{margin:0;background:transparent;color:var(--fg);font:16px/1.65 Georgia,serif;isolation:isolate}
 h1,h2,h3{font-family:'Permanent Marker',Impact,sans-serif;font-weight:400;margin:0}
 h1{font-size:clamp(2.2rem,9vw,4rem);text-align:center;padding:22px 12px 4px;letter-spacing:2px}
-.sub{text-align:center;color:#b78bff;margin:0 0 10px;font-size:.9rem}
+.sub{text-align:center;color:var(--pu-title);margin:0 0 10px;font-size:.9rem}
 nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:rgba(var(--theme-bg-rgb),.94);display:flex;gap:6px;overflow-x:auto;padding:8px 10px;border-bottom:1px solid rgb(var(--theme-border-rgb))}
 nav button{flex:none;background:none;border:1px solid rgb(var(--theme-border-rgb));color:var(--mut);padding:8px 14px;border-radius:20px;font:inherit;font-size:.85rem;cursor:pointer}
 nav button.on{background:var(--pu);border-color:var(--pu);color:#fff}
@@ -44,7 +44,7 @@ figure{margin:0}
 .flow li{margin-bottom:8px}
 :root{--card:rgba(var(--theme-panel-rgb),.96)}
 #bg{position:fixed;inset:0;z-index:-2;background-color:#170a2e;transition:background-color var(--palette-local-transition,.9s) ease}
-#bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% -10%,rgba(var(--theme-accent-rgb),0.063),transparent 62%),radial-gradient(ellipse at 50% 120%,#000000aa,transparent 60%)}
+#bg::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% -10%,rgba(var(--theme-accent-rgb),0.032),transparent 62%),radial-gradient(ellipse at 50% 120%,#000000aa,transparent 60%)}
 body[data-t="0"] #bg{background-color:#020005}body[data-t="1"] #bg{background-color:#04000b}body[data-t="2"] #bg{background-color:#010003}body[data-t="3"] #bg{background-color:#040009}
 #fx{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.42;transition:opacity .35s ease}
 body[data-t="1"] #fx{opacity:.53}body[data-t="2"] #fx{opacity:.46}body[data-t="3"] #fx{opacity:.62}
@@ -771,23 +771,4 @@ html[data-interaction-busy] #bg,html[data-interaction-busy] #bg *,html[data-inte
 @media(max-width:999.98px) {
   :is(#q0,#q2,#q3) { grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr)); }
   #q1,#q3b { grid-template-columns:repeat(2,minmax(0,1fr)); }
-}
-
-/* Mobile: leitura em coluna única, sem alturas herdadas da grade desktop.
-   A expansão inline continua usando a animação de altura existente. */
-html[data-layout=mobile] .qg {
-  grid-template-columns:minmax(0,1fr)!important;
-  align-items:start;
-  gap:12px!important;
-}
-html[data-layout=mobile] .qg > .q {
-  grid-column:1/-1!important;
-  width:100%;min-width:0;min-height:0!important;
-  align-self:start;justify-content:flex-start;
-}
-html[data-layout=mobile] .qg > .q > b,
-html[data-layout=mobile] .qg > .q > .t {min-height:0!important;}
-html[data-layout=mobile] #q3 > .q > b {overflow:visible;}
-html[data-layout=mobile] #q3 > .q > b > .q-title-line {
-  display:inline;width:auto;white-space:normal;transform:none;
 }
