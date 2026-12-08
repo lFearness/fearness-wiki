@@ -63,8 +63,10 @@ test('quatro encerramentos ordenados, duas opções no mesmo tópico e mídia si
  assert.match(s,/Encerramento voluntário', 'Encerramento por recolocação dos selos', 'Encerramento por Sobrecarga', 'Encerramento por limite metabólico'/);
  for(const slug of ['voluntario','recolocacao-selos','sobrecarga','limite-metabolico'])for(const ext of ['mp4','png'])assert(readFileSync(new URL('../../public/assets/video/encerramentos/'+slug+'-v1.'+ext,import.meta.url)).length>0);
  for(const media of Object.values(RESEAL_MEDIA))for(const path of Object.values(media))assert(readFileSync(new URL('../../public/'+path,import.meta.url)).length>0);
- assert.match(RESEAL_DESCRIPTION,/Na Rupture sem Sobrecarga, a energia é conservada e o excedente desencadeia a Sobrecarga convencional/);
- assert.match(RESEAL_DESCRIPTION,/Durante a Sobrecarga na Rupture, a energia acima da tolerância máxima convencional é dissipada imediatamente/);
+ assert.match(RESEAL_DESCRIPTION,/Na Rupture sem Sobrecarga, a energia é conservada/);
+ assert.match(RESEAL_DESCRIPTION,/Na Rupture em Sobrecarga, dissipa-se imediatamente a energia acima da tolerância máxima da sobrecarga convencional/);
+ assert.match(RESEAL_DESCRIPTION,/^A recolocação dos selos encerra a Rupture, submetendo o excedente à Sobrecarga convencional\./);
+ assert.match(s,/Na Rupture em Sobrecarga'\?'sobrecarga'/);
  assert.match(s,/pauseMedia\(reseal\);m.revision\+\+/);
  assert.match(s,/c.t=0;paintReserve\(reseal,\.\.\.c.state\(0\)\)/);
  assert.match(s,/c.t=v.currentTime\*1000/);
