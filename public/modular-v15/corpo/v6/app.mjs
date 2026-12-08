@@ -20,6 +20,7 @@ vec2 displacement(vec2 p){vec2 g=clamp(p/(sz-1.),0.,1.)*vec2(30.,54.);ivec2 a=iv
 vec2 tailDisplacement(vec2 p){vec2 g=clamp(p/(sz-1.),0.,1.)*vec2(30.,54.);ivec2 a=ivec2(floor(g)),b=min(a+1,ivec2(30,54));vec2 f=fract(g);return mix(mix(texelFetch(tailFlow,a,0).rg,texelFetch(tailFlow,ivec2(b.x,a.y),0).rg,f.x),mix(texelFetch(tailFlow,ivec2(a.x,b.y),0).rg,texelFetch(tailFlow,b,0).rg,f.x),f.y);}
 float range(float x,float a,float b){return step(a,x)*(1.-step(b,x));}
 float skin(vec3 c){return smoothstep(2.,10.,(c.r-c.g)*255.)*smoothstep(6.,21.,(c.r-c.b)*255.);}
+vec3 violetOver(vec3 c){float d=max(c.b-c.g,0.);return vec3(mix(c.r,min(c.r,c.g+.38*d),smoothstep(0.,.025,d)),c.g,c.b);}
 vec3 globe(vec2 p,float v,vec2 a,vec2 b,vec2 start,vec2 end){vec2 s=mix(start,end,smoothstep(.34,.88,v));vec2 da=(p-a)/s,db=(p-b)/s;float d=min(dot(da,da),dot(db,db));return (exp(-d*.85)*vec3(.38,.06,1.)+exp(-d*4.)*vec3(.93,.91,1.))*smoothstep(.08,.31,v)*(1.-smoothstep(.52,.98,v));}
 vec3 tile(vec2 q){return texture(flames,(vec2(float(frame%12)*288.,float(frame/12)*144.)+clamp(q,vec2(0.),vec2(287.,143.))+.5)/vec2(3996.,2160.)).rgb;}
 vec3 ruptureOverGlow(vec2 p){
@@ -30,15 +31,15 @@ vec3 ruptureOverGlow(vec2 p){
  if(fq.y<.5||fq.y>143.5||(left?(fq.x<.5||fq.x>140.):(fq.x<148.||fq.x>287.5)))return vec3(0.);
  vec3 fl=texture(flames,(vec2(float(frame%12)*288.,float(frame/12)*144.)+fq)/vec2(3996.,2160.)).rgb;
  float chroma=max(fl.b-max(fl.r,fl.g),0.);
- vec3 tuned=mix(fl,vec3(fl.r*.72,fl.g*.82,min(fl.b*1.08+.04,1.)),.92);
+ vec3 tuned=violetOver(fl);
  vec3 glow=clamp(tuned+chroma*vec3(-.10,-.18,.05),0.,1.);
  float whiteCore=smoothstep(.55,.97,max(glow.b,max(glow.r,glow.g)))*.70;glow=mix(glow,vec3(1.),whiteCore);
  float inward=left?px.x:1440.-px.x;float trim=smoothstep(608.,640.,inward)*smoothstep(678.,710.,px.y);
- return glow*(1.-trim);
+ return violetOver(glow)*(1.-trim);
 }
 vec3 outfit(vec2 p,int k){vec3 base=L(p,k==0?19:20).rgb,c=base;bool head=p.y<245.&&p.x>=180.&&p.x<345.;
 if(head){vec2 fp=p/.375;float order=fp.y>=510.?.60+.17*clamp((639.-fp.y)/129.,0.,1.):.79+.16*clamp((509.-fp.y)/126.,0.,1.);float nh=mk<=0.?0.:mk>=1.?1.:smoothstep(order-.035,order+.035,mk);c=mix(base,L(p,k+2).rgb,nh);vec4 ir=L(p,14);c=mix(c,ir.rgb,ir.a*iris*(1.-ms));
-if(ov>0.&&ms<1.){c*=1.-.965*smoothstep(0.,.55,ov)*L(p,k+5).r*(1.-ms);vec2 q=(p-vec2(260.61,117.345))*8./3.+vec2(144.,96.);float valid=range(q.x,0.,288.)*range(q.y,0.,144.);vec3 fl=tile(q);float ch=max(fl.b-fl.g,0.);fl=clamp(fl+ch*vec3(-.22,-.6,.18*(1.-fl.b)),0.,1.);vec3 g=fl*valid*smoothstep(.30,.91,ov);g=1.-(1.-g)*(1.-clamp(globe(p,ov,vec2(243.,118.125),vec2(277.875,118.125),vec2(10.,8.),vec2(13.,3.2)),0.,1.));c+=(1.-c)*g*(1.-ms);}
+if(ov>0.&&ms<1.){c*=1.-.965*smoothstep(0.,.55,ov)*L(p,k+5).r*(1.-ms);vec2 q=(p-vec2(260.61,117.345))*8./3.+vec2(144.,96.);float valid=range(q.x,0.,288.)*range(q.y,0.,144.);vec3 fl=tile(q);float ch=max(fl.b-fl.g,0.);fl=clamp(fl+ch*vec3(-.22,-.6,.18*(1.-fl.b)),0.,1.);vec3 g=fl*valid*smoothstep(.30,.91,ov);g=1.-(1.-g)*(1.-clamp(globe(p,ov,vec2(243.,118.125),vec2(277.875,118.125),vec2(10.,8.),vec2(13.,3.2)),0.,1.));c+=(1.-c)*violetOver(g)*(1.-ms);}
 if(ms>0.){
 // Shadow exposed skin before adding the new mask. The old mask boundary at y=168
 // left the chin uncovered. Preserve the original lower-neck shading and blend into it.
@@ -50,7 +51,7 @@ if(ro>0.){
  c=mix(upperShadow,lowerShadow,join);
 }
 float d=min(distance(fp,vec2(636.,312.)),distance(fp,vec2(757.33,312.)));float r=4.+323.*ms;float v=ms>=1.?1.:1.-smoothstep(r-5.,r+5.,d);vec4 bone=L(p,12);c=mix(c,bone.rgb,bone.a*v);vec4 res=L(p,13);c=mix(c,res.rgb,res.a*clamp(rr+ro,0.,1.)*v);if(rr>0.){bool left=fp.x<697.;vec2 q=vec2((fp.x-(left?634.667:757.333))/.44+(left?67.:220.),(fp.y-313.333)/.37+81.);float valid=range(q.y,.5,143.5)*(left?range(q.x,.5,140.):range(q.x,148.,287.5));vec3 fl=tile(q);float lum=max(max(fl.r,fl.g),fl.b),vi=max(fl.b-max(fl.r,fl.g),0.),ne=min(min(fl.r,fl.g),fl.b);float inten=pow(clamp((lum-.035)/.965,0.,1.),.88)*max(smoothstep(.015,.12,vi),smoothstep(.18,.60,ne));c=mix(c,inten*vec3(83.,5.,166.)/255.,L(p,16).a*rr*(1.-ro)*valid*v);}
-vec4 over=L(p,15);c=mix(c,over.rgb,over.a*smoothstep(.30,.91,ro)*v);if(ro>0.){vec3 energy=ruptureOverGlow(p)*smoothstep(.30,.91,ro)*v;c=1.-(1.-c)*(1.-energy);}if(ro>0.&&ro<1.){c+=(1.-c)*clamp(globe(fp,ro,vec2(634.667,313.333),vec2(757.333,313.333),vec2(26.,21.),vec2(34.,8.5)),0.,1.)*L(p,16).a*v;}}
+vec4 over=L(p,15);c=mix(c,violetOver(over.rgb),over.a*smoothstep(.30,.91,ro)*v);if(ro>0.){vec3 energy=ruptureOverGlow(p)*smoothstep(.30,.91,ro)*v;c=1.-(1.-c)*(1.-energy);}if(ro>0.&&ro<1.){c+=(1.-c)*clamp(globe(fp,ro,vec2(634.667,313.333),vec2(757.333,313.333),vec2(26.,21.),vec2(34.,8.5)),0.,1.)*L(p,16).a*v;}}
 }return clamp(c,0.,1.);}
 // Independent premultiplied arm layers. Blend the two alternative arm states,
 // never place a second contour on an existing arm.
