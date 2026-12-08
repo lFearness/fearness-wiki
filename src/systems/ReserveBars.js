@@ -68,7 +68,7 @@ export function resealState(t, mode = 'reserva') {
     overloaded && m < at + 200 ? 'Selos recolocados · dissipação imediata' : 'SOBRECARGA: vazamento', 1, 0];
   return [0, N, false, 'Reservatório vazio', 1, 0];
 }
-export const RESEAL_DESCRIPTION = 'A recolocação dos selos encerra a Rupture, submetendo o excedente à Sobrecarga convencional. Na Rupture sem Sobrecarga, a energia é conservada. Na Rupture em Sobrecarga, dissipa-se imediatamente a energia acima da tolerância máxima da sobrecarga convencional.';
+export const RESEAL_DESCRIPTION = 'A recolocação dos selos encerra a Rupture, submetendo o excedente à Sobrecarga convencional.<br><br>Na Rupture sem Sobrecarga, a energia é conservada.<br><br>Na Rupture em Sobrecarga, dissipa-se imediatamente a energia acima da tolerância máxima da sobrecarga convencional.';
 export const RESEAL_MEDIA = Object.freeze({
   reserva: {video:'assets/video/encerramentos/recolocacao-selos-v1.mp4',poster:'assets/video/encerramentos/recolocacao-selos-v1.png'},
   sobrecarga: {video:'assets/video/encerramentos/recolocacao-selos-sobrecarga-v1.mp4',poster:'assets/video/encerramentos/recolocacao-selos-sobrecarga-v1.png'}
