@@ -6,13 +6,13 @@ import {motionAllowed,SETTINGS_EVENT} from './preferences.js';
 export const PALETTE_MS=760;
 export const STAGE_PALETTES=Object.freeze([
  ['#08080A','#141416','#C9B1EF'], // Normal
- ['#0C0719','#151021','#916AFF'], // Sobrecarga
+ ['#080411','#151021','#916AFF'], // Sobrecarga
  ['#050505','#101013','#9880B8'], // Rupture
- ['#09060F','#120D1D','#987BFA'], // Reserva
+ ['#06040A','#120D1D','#987BFA'], // Reserva
  ['#08080A','#141416','#C9B1EF'], // Normal sem selo
- ['#09060F','#120D1D','#987BFA'], // Reserva sem selo
- ['#06050B','#100A19','#8465CF'], // Rupture Reserva
- ['#0A0614','#130D1D','#825BEF'], // Rupture Sobrecarga
+ ['#06040A','#120D1D','#987BFA'], // Reserva sem selo
+ ['#040307','#100A19','#8465CF'], // Rupture Reserva
+ ['#07040D','#130D1D','#825BEF'], // Rupture Sobrecarga
 ].map(Object.freeze));
 // Referência anterior para manter a cor dos títulos durante toda a transição.
 const TEXT_CONTRAST_PANELS=Object.freeze(['#141416','#2C1645','#101013','#1D122D','#141416','#1D122D','#190D27','#241039']);
