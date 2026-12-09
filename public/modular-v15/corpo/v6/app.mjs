@@ -1,10 +1,10 @@
 import {createRenderBudget} from './render-budget.mjs?v=15.51.10';
 import {createSync} from '../../sincronizacao.mjs';
 import {routeTarget} from '../../site-state.mjs';
-import {stableControls} from './assets/coreografia-fase9.mjs?v=15.51.11';
-import {makeEngine,motionProfile} from './assets/motor-fase9.mjs?v=15.51.11';
+import {stableControls} from './assets/coreografia-fase9.mjs?v=15.51.12';
+import {makeEngine,motionProfile} from './assets/motor-fase9.mjs?v=15.51.12';
 import {makeClocks} from './assets/modulacao.mjs';
-import {STABLE_STATES,ruptureReady} from './assets/coreografia-fase9.mjs?v=15.51.11';
+import {STABLE_STATES,ruptureReady} from './assets/coreografia-fase9.mjs?v=15.51.12';
 const $=id=>document.getElementById(id), gl=$('out').getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true});
 const VS=`#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`;
