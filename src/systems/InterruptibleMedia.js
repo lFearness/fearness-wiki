@@ -34,6 +34,8 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
     ...deps
   };
   const map = maps[family];
+  // Apenas olhos e máscara: manter o clipe visível em movimento durante a preparação.
+  const continuous = family === 'olhos' || family === 'mascara';
   const paths = Object.fromEntries(KEYS.map((k, i) => [k, [...urls, ...combinedUrls[family]][i]]));
   let desired = initial, settled = initial, current = null, cover = null, revision = 0, quick = false;
   let requestAt=null;let releaseTimer = 0, warmTimer = 0, stopNotice = null, preparingKey = null;
@@ -152,14 +154,41 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
     const t = ++revision; drive(t);
   }
 
-  async function start(k, f, t, fast = false) {
+  async function start(k, f, t, fast = false, source = null) {
     preparingKey = k; const pending = prepare(k, true);
-    if (!pool.get(k)?.v || pool.get(k).v.readyState < 2) displayNotice();
+    // Não mostrar aviso de espera enquanto outro clipe continua visível e ativo.
+    if (!source && (!pool.get(k)?.v || pool.get(k).v.readyState < 2)) displayNotice();
     const v = await d.foreground(pending); if (!valid(t)) return;
-    const last = Math.max(0, map.counts[k] - 1) / 60, at = Math.max(0, Math.min(last, f / 60));
-    v.pause();
-    if (Math.abs(v.currentTime - at) > .009 || v.ended) { v.currentTime = at; await waitMedia(v, ['seeked', 'loadeddata', 'canplay'], () => !v.seeking && v.readyState >= 2, 6000); }
+    const seekFrame = async frameNumber => {
+      const last = Math.max(0, map.counts[k] - 1) / 60;
+      const at = Math.max(0, Math.min(last, frameNumber / 60));
+      v.pause();
+      if (Math.abs(v.currentTime - at) > .009 || v.ended) v.currentTime = at;
+      if (v.seeking || v.readyState < 2) await waitMedia(v, ['seeked', 'loadeddata', 'canplay'], () => !v.seeking && v.readyState >= 2, 6000);
+    };
+    // A posição de origem pode ter avançado enquanto o vídeo seguinte carregava.
+    // Recalcular com o relógio atual, inclusive quando a rota direta já não serve.
+    if (source) {
+      if (current !== source) return;
+      const r = route(source, desired);
+      if (r.keep || r.k !== k) { preparingKey = null; return drive(t); }
+      f = r.f; fast = !!r.fast;
+    }
+    await seekFrame(f);
     if (!valid(t)) return;
+    if (source) {
+      if (current !== source) return;
+      let r = route(source, desired);
+      if (r.keep || r.k !== k) { preparingKey = null; return drive(t); }
+      // Uma correção limitada evita a busca infinita atrás de um vídeo em movimento.
+      if (Math.abs(r.f - f) > 4) {
+        await seekFrame(r.f);
+        if (!valid(t) || current !== source) return;
+        r = route(source, desired);
+        if (r.keep || r.k !== k) { preparingKey = null; return drive(t); }
+      }
+      fast = !!r.fast;
+    }
     preparingKey = null; clearNotice();
     const record = { k, v }; const old = cover; current = record;
     v.onended = () => ended(record); v.onerror = () => { if (current === record) fallback(revision); };
@@ -169,12 +198,15 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
     v.style.zIndex = '3';
     let revealed = false;
     const reveal = () => { if (current !== record || revealed) return; revealed = true; if(requestAt!==null){root.dataset.transitionLatencyMs=String(Math.round(performance.now()-requestAt));requestAt=null;} v.style.opacity = '1'; cover = v; if(ctx)startPaint(record); if (old && old !== v) hide(old); };
-    if(ctx) reveal();
+    if(ctx || continuous) reveal();
     else if (v.requestVideoFrameCallback) { v.requestVideoFrameCallback(reveal); setTimeout(() => { if (v.readyState >= 2 && !v.seeking) reveal(); }, 120); }
     else loader.nextPaint().then(reveal);
     // Pré-decodificar sem modificar o src da imagem visível: impede o flash do destino.
     getStill(+k[1]).catch(() => {});
-    const reverse = k[1] + k[0]; if (d.fullWarm() || loader.hasClip(paths[reverse])) prepare(reverse).catch(() => {});
+    const reverse = k[1] + k[0];
+    // Priorizar a continuação direta quando o próximo clique pode saltar um estado.
+    const next = continuous && map.join[k] ? map.join[k].to : reverse;
+    if (d.fullWarm() || loader.hasClip(paths[next])) prepare(next).catch(() => {});
     v.playbackRate = normalRate(k) * (fast ? 1.8 : 1); v.defaultPlaybackRate = v.playbackRate;
     try { await boundedPlay(v); } catch (e) { if (valid(t) && current === record) throw e; }
     if (!valid(t)) return;
@@ -202,7 +234,9 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
       if (current) {
         const record = current, r = route(record, desired);
         if (r.keep) { if(requestAt!==null){root.dataset.transitionLatencyMs=String(Math.round(performance.now()-requestAt));requestAt=null;} quick = !!r.fast; clearNotice(); resume(record, quick); scheduleWarm(); return; }
-        record.v.pause(); quick = !!r.fast; await start(r.k, r.f, t, quick); return;
+        quick = !!r.fast;
+        if (!continuous) record.v.pause();
+        await start(r.k, r.f, t, quick, continuous ? record : null); return;
       }
       if (desired === settled) { await showStill(settled, t); return; }
       const k = String(settled) + String(desired);
@@ -212,7 +246,7 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
 
   function request(n) {
     n = Math.max(0, Math.min(2, n | 0)); if (n === desired) return;
-    const old = desired; desired = n;requestAt=performance.now(); preparingKey = null; onTarget?.(n, old);
+    const old = desired; desired = n;requestAt=performance.now(); preparingKey = null; clearNotice(); onTarget?.(n, old);
     root.setAttribute('aria-busy', 'true'); loader.mediaNotice(noticeRoot, ''); d.bgYield(350, true);
     if(!d.isActive(root)){deactivate();return;}const t = ++revision; drive(t);
   }
@@ -223,7 +257,8 @@ export function createInterruptibleMedia({ root, frame, im, images, family, urls
     warmTimer = setTimeout(() => {
       if (!d.isActive(root))return;if(!d.warmAllowed() || document.querySelector('.face-zoom-open')){scheduleWarm(500);return;}
       const k = current?.k;
-      const order = k ? [k[1] + k[0], ...(map.join[k] ? [map.join[k].to] : []), ...(k === '02' || k === '20' ? ['01', '21'] : []), String(+k[1]) + String(2 - +k[0])]
+      const adjacent = k && continuous && map.join[k] ? [map.join[k].to, k[1]+k[0]] : k ? [k[1]+k[0], ...(map.join[k] ? [map.join[k].to] : [])] : [];
+      const order = k ? [...adjacent, ...(k === '02' || k === '20' ? ['01', '21'] : []), String(+k[1]) + String(2 - +k[0])]
         : desired === 0 ? ['01', '02', '10'] : desired === 2 ? ['21', '20', '12'] : ['10', '12', '01', '21'];
       const likely = [...new Set(order.filter(x=>paths[x]))].slice(0,d.fullWarm()?2:1);
       const candidate = likely.find(x => paths[x] && !pool.has(x));
