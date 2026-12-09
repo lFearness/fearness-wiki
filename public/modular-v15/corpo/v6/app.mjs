@@ -1,17 +1,17 @@
 import {createRenderBudget} from './render-budget.mjs?v=15.51.10';
 import {createSync} from '../../sincronizacao.mjs';
 import {routeTarget} from '../../site-state.mjs';
-import {stableControls} from './assets/coreografia-fase9.mjs';
-import {makeEngine,motionProfile} from './assets/motor-fase9.mjs';
+import {stableControls} from './assets/coreografia-fase9.mjs?v=15.51.11';
+import {makeEngine,motionProfile} from './assets/motor-fase9.mjs?v=15.51.11';
 import {makeClocks} from './assets/modulacao.mjs';
-import {STABLE_STATES,ruptureReady} from './assets/coreografia-fase9.mjs';
+import {STABLE_STATES,ruptureReady} from './assets/coreografia-fase9.mjs?v=15.51.11';
 const $=id=>document.getElementById(id), gl=$('out').getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true});
 const VS=`#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`;
 const FS=`#version 300 es
 precision highp float;precision highp sampler2DArray;
 uniform sampler2DArray layers;uniform sampler2D flames,flow,tailFlow;uniform vec2 anchor,handLeft,handRight,cuffLeft,cuffRight;uniform int frame;uniform float renderScale;
-uniform float seal,iris,ov,ms,mk,rr,ro,coat;
+uniform float seal,iris,ov,ms,mk,rr,ro,coat,entryRound;
 out vec4 outColor;
 const vec2 sz=vec2(540.,960.);
 // Logical layer numbers stay the same; 0,1,6,7 are never sampled (flattened legacy bodies).
@@ -39,7 +39,9 @@ vec3 ruptureOverGlow(vec2 p){
 }
 vec3 outfit(vec2 p,int k){vec3 base=L(p,k==0?19:20).rgb,c=base;bool head=p.y<245.&&p.x>=180.&&p.x<345.;
 if(head){vec2 fp=p/.375;float order=fp.y>=510.?.60+.17*clamp((639.-fp.y)/129.,0.,1.):.79+.16*clamp((509.-fp.y)/126.,0.,1.);float nh=mk<=0.?0.:mk>=1.?1.:smoothstep(order-.035,order+.035,mk);c=mix(base,L(p,k+2).rgb,nh);vec4 ir=L(p,14);c=mix(c,ir.rgb,ir.a*iris*(1.-ms));
-if(ov>0.&&ms<1.){c*=1.-.965*smoothstep(0.,.55,ov)*L(p,k+5).r*(1.-ms);vec2 q=(p-vec2(260.61,117.345))*8./3.+vec2(144.,96.);float valid=range(q.x,0.,288.)*range(q.y,0.,144.);vec3 fl=tile(q);float ch=max(fl.b-fl.g,0.);fl=clamp(fl+ch*vec3(-.22,-.6,.18*(1.-fl.b)),0.,1.);vec3 g=fl*valid*smoothstep(.30,.91,ov);g=1.-(1.-g)*(1.-clamp(globe(p,ov,vec2(243.,118.125),vec2(277.875,118.125),vec2(10.,8.),vec2(13.,3.2)),0.,1.));c+=(1.-c)*violetOver(g)*(1.-ms);}
+if(ov>0.){float shade=smoothstep(0.,.55,ov)*max(1.-ms,entryRound);c*=1.-.965*shade*L(p,k+5).r;vec2 q=(p-vec2(260.61,117.345))*8./3.+vec2(144.,96.);float valid=range(q.x,0.,288.)*range(q.y,0.,144.);vec3 fl=tile(q);float ch=max(fl.b-fl.g,0.);fl=clamp(fl+ch*vec3(-.22,-.6,.18*(1.-fl.b)),0.,1.);vec3 g=fl*valid*smoothstep(.30,.91,ov);g=1.-(1.-g)*(1.-clamp(globe(p,ov,vec2(243.,118.125),vec2(277.875,118.125),vec2(10.,8.),vec2(13.,3.2)),0.,1.));// During the direct entry keep the conventional eye anchors, but morph the flames into the existing round-globe effect.
+vec3 roundGlow=clamp(globe(p,.35,vec2(243.,118.125),vec2(277.875,118.125),vec2(10.,9.),vec2(13.,3.2)),0.,1.);
+g=mix(g,roundGlow*smoothstep(0.,.30,ov),entryRound);c+=(1.-c)*violetOver(g)*(1.-ms);}
 if(ms>0.){
 // Shadow exposed skin before adding the new mask. The old mask boundary at y=168
 // left the chin uncovered. Preserve the original lower-neck shading and blend into it.
@@ -71,14 +73,18 @@ vec4 armSample(vec2 q){
  float m=mk<=0.?0.:mk>=1.?1.:smoothstep(order-.035,order+.035,mk);
  return mix(L(q,23),mix(L(q,24),L(q,25),m),seal);
 }
+// Apply the same overload shading to the visible arm and the cuff seam sample.
+vec4 shadedArmSample(vec2 q){
+ vec4 arm=armSample(q);
+ if(ov>0.&&arm.a>0.)arm.rgb*=1.-.965*smoothstep(0.,.55,ov)*skin(arm.rgb/arm.a)*max(range(q.y,490.,580.),seal)*max(1.-ms,entryRound);
+ return arm;
+}
 vec4 armAt(vec2 p,vec2 d,bool bare){
  // One rigid translation for the entire forearm and hand, in both wardrobes.
  vec2 motion=p.x<270.?cuffLeft:cuffRight;
  vec2 q=clamp(p+motion,vec2(0.),sz-1.);
  if(q.y<347.||q.y>578.)return vec4(0.);
- vec4 arm=armSample(q);
- if(ov>0.&&ms<1.&&arm.a>0.)arm.rgb*=1.-.965*smoothstep(0.,.55,ov)*skin(arm.rgb/arm.a)*range(q.y,490.,580.)*(1.-ms);
- return arm;
+ return shadedArmSample(q);
 }
 // Independent lower-body composition. Tail flow never changes the coordinates of the pants/boots.
 vec3 lowerComposite(vec2 p,vec2 coatQ,vec2 d){
@@ -106,7 +112,7 @@ vec3 compositeOutfit(vec2 p,vec2 d,bool bare,vec4 arm){
  int front=bare?22:21;
  float sleeve=L(q,front).r;
  if(q.y>347.&&q.y<389.&&sleeve<.999){
-   vec4 below=armSample(q+vec2(0.,4.));
+   vec4 below=shadedArmSample(q+vec2(0.,4.));
    float above=L(q-vec2(0.,4.),front).r;
    if(below.a>.97&&above>.97){
      vec3 cloth=outfit(q-vec2(0.,4.),bare?6:0);
@@ -159,7 +165,7 @@ function sampleField(data,x,y){const gx=x*30/539,gy=y*54/959,ix=Math.floor(gx),i
 function render(dt){engine.advance(dt);if(!engine.active&&engine.state!==target)requestDesired();coatPos=coatTarget>coatPos?Math.min(coatTarget,coatPos+dt/.34):Math.max(coatTarget,coatPos-dt/.34);const c=engine.controls;elapsed+=dt;clock+=dt*60;const j=Math.floor(clock)%N;const p=motionProfile(c);clocks.set(0,p[0][0]/.75,p[0][1]/.85);clocks.advance(j);clocks.smoothAmps(dt);const b=clocks.phases[0],k=Math.floor(b),q=b-k,delta=((1-q)*br[k]+q*br[(k+1)%N])*clocks.amps[0]-br[j],fade=smooth((j-(N-31))/30);
 for(let i=0;i<K;i++)field[i]=track[j*K+i]/16+br[N+i]*delta-fade*track[(N-1)*K+i]/16;
 const tj=(j+1)%N, tf=clock-Math.floor(clock);for(let i=0;i<K;i++)tailField[i]=((1-tf)*tailTrack[j*K+i]+tf*tailTrack[tj*K+i])/32+tailResp[i]*delta;
-gl.activeTexture(gl.TEXTURE3);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,31,55,gl.RG,gl.FLOAT,tailField);gl.activeTexture(gl.TEXTURE2);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,31,55,gl.RG,gl.FLOAT,field);const headResp=sampleField(br.subarray(N),260,120);const a=[f[j*2]-f[0]-fade*(f[(N-1)*2]-f[0])+headResp[0]*delta,f[j*2+1]-f[1]-fade*(f[(N-1)*2+1]-f[1])+headResp[1]*delta];const hl=sampleField(field,118,510),hr=sampleField(field,405,510);gl.uniform2f(u('anchor'),...a);gl.uniform2f(u('handLeft'),...hl);gl.uniform2f(u('handRight'),...hr);const cl=sampleField(field,119,359),cr=sampleField(field,405,359);gl.uniform2f(u('cuffLeft'),...cl);gl.uniform2f(u('cuffRight'),...cr);lastMotion={anchor:a,left:hl,right:hr,cuffLeft:cl,cuffRight:cr};gl.uniform1i(u('frame'),Math.floor(elapsed*60)%180);for(const [n,v] of Object.entries({seal:c.seal,iris:c.iris,ov:c.over,ms:c.mask,mk:c.marks,rr:c.rupReserve*(1-c.rupOver),ro:c.rupOver,coat:smooth(coatPos)}))gl.uniform1f(u(n),v);gl.drawArrays(gl.TRIANGLES,0,3);
+gl.activeTexture(gl.TEXTURE3);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,31,55,gl.RG,gl.FLOAT,tailField);gl.activeTexture(gl.TEXTURE2);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,31,55,gl.RG,gl.FLOAT,field);const headResp=sampleField(br.subarray(N),260,120);const a=[f[j*2]-f[0]-fade*(f[(N-1)*2]-f[0])+headResp[0]*delta,f[j*2+1]-f[1]-fade*(f[(N-1)*2+1]-f[1])+headResp[1]*delta];const hl=sampleField(field,118,510),hr=sampleField(field,405,510);gl.uniform2f(u('anchor'),...a);gl.uniform2f(u('handLeft'),...hl);gl.uniform2f(u('handRight'),...hr);const cl=sampleField(field,119,359),cr=sampleField(field,405,359);gl.uniform2f(u('cuffLeft'),...cl);gl.uniform2f(u('cuffRight'),...cr);lastMotion={anchor:a,left:hl,right:hr,cuffLeft:cl,cuffRight:cr};gl.uniform1i(u('frame'),Math.floor(elapsed*60)%180);for(const [n,v] of Object.entries({seal:c.seal,iris:c.iris,ov:c.over,ms:c.mask,mk:c.marks,rr:c.rupReserve*(1-c.rupOver),ro:c.rupOver,entryRound:c.entryRound,coat:smooth(coatPos)}))gl.uniform1f(u(n),v);gl.drawArrays(gl.TRIANGLES,0,3);
 reportState();shared.media(j,N,60,Math.floor(elapsed*60)%180);window.fearnessBodyDrawn=true;painted=true;window.siteEmbed?.drawn();}
 window.modularBody={configure,snapshot:()=>shared.snapshot(),stats:()=>({quality:quality===2?'hd':'sd',rasterScale,renderFps:budget.fps,suspended:!!config.suspended,raster:[canvas.width,canvas.height],target,active:engine.active,coatProgress:smooth(coatPos),coat:coatTarget===0,sourceFrame:Math.floor(clock)%N,motion:lastMotion,controls:engine.controls,glError:gl.getError()})};
 window.dispatchEvent(new Event('site-body-api-ready'));
