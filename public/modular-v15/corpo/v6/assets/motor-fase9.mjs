@@ -1,5 +1,5 @@
-import {STABLE_STATES,stableControls,nearestStableStateName,buildTransition,ruptureReady} from './coreografia-fase9.mjs';
-export const KEYS=['seal','iris','over','mask','marks','rupReserve','rupOver'];
+import {STABLE_STATES,stableControls,nearestStableStateName,buildTransition,ruptureReady} from './coreografia-fase9.mjs?v=15.51.11';
+export const KEYS=['seal','iris','over','mask','marks','rupReserve','rupOver','entryRound'];
 const clamp=x=>Math.max(0,Math.min(1,x));
 const ease=x=>{x=clamp(x);return x*x*(3-2*x);};
 export const same=(a,b)=>KEYS.every(k=>Math.abs(a[k]-b[k])<1e-9);
