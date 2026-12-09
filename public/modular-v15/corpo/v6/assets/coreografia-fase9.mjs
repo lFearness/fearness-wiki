@@ -87,6 +87,16 @@ function enterRupture(source,targetName){
 function leaveRupture(source,targetName){
   const goal=stableControls(targetName); const steps=[];
   let cur=cloneControls(source);
+  // Return to conventional overload by reversing the dedicated entry, not
+  // by dissolving the transformation into a conventional reserve first.
+  if(targetName==='sobrecarga'){
+    const add=(changes,d,label,preset='sobrecarga')=>{cur=withChanges(cur,changes);steps.push(step(cur,d,label,preset));};
+    add({iris:1,over:1,entryRound:1,rupReserve:0,rupOver:0},.42,'Restaurando as sombras antes de encerrar a Rupture');
+    add({mask:0,marks:0},.70,'Recolhendo máscara e marcas sob as sombras');
+    add({entryRound:0},.22,'Retornando aos olhos da Sobrecarga');
+    add({seal:0},.30,'Recolocando selos em Sobrecarga');
+    return steps;
+  }
   if(cur.rupOver>0||cur.over>0){
     steps.push(step(withChanges(cur,{rupOver:0,over:0,entryRound:0}),0.22,'Dissipando os olhos da Rupture Sobrecarga','rupture'));
     cur=steps.at(-1).to;
@@ -99,13 +109,7 @@ function leaveRupture(source,targetName){
   cur=steps.at(-1).to;
   steps.push(step(withChanges(cur,{marks:0,mask:0,rupReserve:0,rupOver:0}),0.42,'Desmaterializando a máscara','normal'));
   cur=steps.at(-1).to;
-  // After rupture ends, conventional state settles.
-  if(goal.over>0){
-    steps.push(step(withChanges(cur,{seal:0,iris:1,over:0.45}),0.28,'Retornando à Sobrecarga convencional','sobrecarga'));
-    cur=steps.at(-1).to;
-    steps.push(step(goal,0.32,'Concluindo a Sobrecarga','sobrecarga'));
-    return steps;
-  }
+  // Other conventional destinations retain their original choreography.
   steps.push(...planConventional(cur,goal,targetName));
   return steps;
 }
