@@ -1,10 +1,10 @@
 import {createRenderBudget} from './render-budget.mjs?v=15.51.10';
 import {createSync} from '../../sincronizacao.mjs';
 import {routeTarget} from '../../site-state.mjs';
-import {stableControls} from './assets/coreografia-fase9.mjs?v=15.51.12';
-import {makeEngine,motionProfile} from './assets/motor-fase9.mjs?v=15.51.12';
+import {stableControls} from './assets/coreografia-fase9.mjs?v=15.51.13';
+import {makeEngine,motionProfile} from './assets/motor-fase9.mjs?v=15.51.13';
 import {makeClocks} from './assets/modulacao.mjs';
-import {STABLE_STATES,ruptureReady} from './assets/coreografia-fase9.mjs?v=15.51.12';
+import {STABLE_STATES,ruptureReady} from './assets/coreografia-fase9.mjs?v=15.51.13';
 const $=id=>document.getElementById(id), gl=$('out').getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:true});
 const VS=`#version 300 es
 void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0.,1.);}`;
@@ -68,16 +68,20 @@ vec2 outfitRawPoint(vec2 p,vec2 d,bool bare){
  return p+d;
 }
 vec2 outfitPoint(vec2 p,vec2 d,bool bare){return clamp(outfitRawPoint(p,d,bare),vec2(0.),sz-1.);}
-vec4 armSample(vec2 q){
+// Shade each premultiplied source independently before blending. A mixed
+// sealed/bare pixel is not a reliable skin sample during seal removal.
+vec4 shadeArmLayer(vec4 arm,float exposure,float shade){
+ if(arm.a>0.&&shade>0.)arm.rgb*=1.-.965*shade*skin(arm.rgb/arm.a)*exposure;
+ return arm;
+}
+vec4 shadedArmSample(vec2 q){
  float order=.04+.52*clamp((571.-q.y)/(571.-352.5),0.,1.);
  float m=mk<=0.?0.:mk>=1.?1.:smoothstep(order-.035,order+.035,mk);
- return mix(L(q,23),mix(L(q,24),L(q,25),m),seal);
-}
-// Apply the same overload shading to the visible arm and the cuff seam sample.
-vec4 shadedArmSample(vec2 q){
- vec4 arm=armSample(q);
- if(ov>0.&&arm.a>0.)arm.rgb*=1.-.965*smoothstep(0.,.55,ov)*skin(arm.rgb/arm.a)*max(range(q.y,490.,580.),seal)*max(1.-ms,entryRound);
- return arm;
+ float shade=smoothstep(0.,.55,ov)*max(1.-ms,entryRound);
+ vec4 sealed=shadeArmLayer(L(q,23),range(q.y,490.,580.),shade);
+ vec4 bare=shadeArmLayer(L(q,24),1.,shade);
+ vec4 marked=shadeArmLayer(L(q,25),1.,shade);
+ return mix(sealed,mix(bare,marked,m),seal);
 }
 vec4 armAt(vec2 p,vec2 d,bool bare){
  // One rigid translation for the entire forearm and hand, in both wardrobes.
