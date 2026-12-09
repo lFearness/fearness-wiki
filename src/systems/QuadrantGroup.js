@@ -402,9 +402,8 @@ export function buildQuadrants(g, id, data) {
 // Uniformiza os cabeçalhos dentro de cada grupo sem medir o detalhe aberto.
 // A largura real e a fonte carregada determinam as alturas; nenhum texto é truncado.
 export function installQuadrantMetrics(root) {
-  // Mobile tem uma única coluna: alturas naturais e nenhuma medição por grupo.
-  // O layout é remontado ao trocar de dispositivo, sem alterar o desktop.
-  if (!env.isDesktop()) return { refresh() {}, destroy() {} };
+  // Mobile e desktop: alinhar títulos e resumos de cada grupo, sem incluir
+  // o detalhe expansível no cálculo. O layout é remontado ao trocar de modo.
   const groups = [...root.querySelectorAll('.qg')].filter(g => g.querySelectorAll(':scope > .q').length > 1);
   const widths = new WeakMap();
   let raf = 0, disposed = false, force = false;
