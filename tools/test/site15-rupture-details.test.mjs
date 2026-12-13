@@ -50,8 +50,8 @@ test('ambas as barras vazam até zero, sem estabilizar antes de esvaziar',async(
  for(const mode of ['reserva','sobrecarga']){
   let previous=Infinity;
   for(let t=0;t<=6400;t+=5){const [v,limit,unstable]=resealState(t,mode);assert(v<=previous+1e-9);assert(limit===.6||limit===.94);if(t>=RESEAL_TIMES[mode]&&t<RESEAL_TIMES.empty)assert(unstable);previous=v;}
-  assert.equal(resealState(4499,mode)[2],true);assert.equal(resealState(4500,mode)[0],0);assert.equal(resealState(4500,mode)[2],false);
-  assert.deepEqual(resealState(6399,mode),resealState(4500,mode));
+  const empty=RESEAL_TIMES.empty;assert.equal(resealState(empty-1,mode)[2],true);assert.equal(resealState(empty,mode)[0],0);assert.equal(resealState(empty,mode)[2],false);
+  assert.deepEqual(resealState(6399,mode),resealState(empty,mode));
  }
 });
 test('quatro encerramentos ordenados, duas opções no mesmo tópico e mídia sincronizada',async()=>{
