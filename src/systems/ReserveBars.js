@@ -44,16 +44,20 @@ export function activationState(t) {
 // Tempos medidos nos MP4 aprovados. O vídeo é o relógio da demonstração;
 // não aplicar RESERVE_SPEED a estes quatro ciclos, para não criar desfasagem.
 export function voluntaryState(t) {
+  // Vídeos sem sobretudo (1920×1440): esforço/soco inicia a dissipação em ~1,9 s; a energia
+  // deixa o punho até ~2,9 s; a máscara se desfaz entre ~3,45 s e ~3,8 s.
   const m = t % 5500;
-  if (m < 1650) return [R, R, false, 'Rupture estável', 1, 1];
-  if (m < 2600) return [lerp(R, N, (m - 1650) / 950), R, false, 'Dissipando o excedente', 1, 1];
-  if (m < 3400) { const c = 1 - ez((m - 2600) / 800); return [N, N + (R - N) * c, false, 'Transformação encerrada', 1, c]; }
+  if (m < 1900) return [R, R, false, 'Rupture estável', 1, 1];
+  if (m < 2900) return [lerp(R, N, (m - 1900) / 1000), R, false, 'Dissipando o excedente', 1, 1];
+  if (m < 3450) return [N, R, false, 'Excedente dissipado', 1, 1];
+  if (m < 3800) { const c = 1 - ez((m - 3450) / 350); return [N, N + (R - N) * c, false, 'Transformação encerrada', 1, c]; }
   return [N, N, false, 'Reserva convencional estável', 1, 0];
 }
 // Mesma escala absoluta para os dois estados: N é a reserva convencional estável;
 // R é simultaneamente a reserva estável expandida e a tolerância máxima convencional.
-// Tempos ilustrativos medidos nos vídeos de 256 quadros / 40 fps.
-export const RESEAL_TIMES = Object.freeze({ reserva:1750, sobrecarga:1700, empty:4500 });
+// Tempos medidos nos vídeos sem sobretudo (6,4 s): instante em que os selos são recolocados
+// (início do clarão) e instante em que o brilho do vazamento se apaga (reservatório vazio).
+export const RESEAL_TIMES = Object.freeze({ reserva:1710, sobrecarga:1600, empty:4750 });
 export function resealState(t, mode = 'reserva') {
   const m = Math.max(0, Math.min(6400, t));
   const overloaded = mode === 'sobrecarga', at = RESEAL_TIMES[overloaded?'sobrecarga':'reserva'];
@@ -82,16 +86,18 @@ function resealCopy() {
 }
 export function ruptureOverloadState(t) {
   const m = t % 7500;
-  if (m < 2450) return [lerp(1, N, m / 2450), R, true, 'SOBRECARGA: vazamento', 1, 1];
-  if (m < 2900) { const c = 1 - ez((m - 2450) / 450); return [N, N + (R - N) * c, true, 'Rupture encerrada · Sobrecarga', 1, c]; }
-  if (m < 5900) return [lerp(N, 0, (m - 2900) / 3000), N, true, 'SOBRECARGA: vazamento', 1, 0];
+  // Vídeo sem sobretudo: máscara se desfaz entre ~2,6 s e ~3,05 s; brilho do vazamento some em ~6,3 s.
+  if (m < 2600) return [lerp(1, N, m / 2600), R, true, 'SOBRECARGA: vazamento', 1, 1];
+  if (m < 3050) { const c = 1 - ez((m - 2600) / 450); return [N, N + (R - N) * c, true, 'Rupture encerrada · Sobrecarga', 1, c]; }
+  if (m < 6300) return [lerp(N, 0, (m - 3050) / 3250), N, true, 'SOBRECARGA: vazamento', 1, 0];
   return [0, N, false, 'Estabilidade restabelecida', 1, 0];
 }
 export function metabolicState(t) {
   const m = t % 3000;
-  if (m < 850) return [R, R, false, 'Rupture ativa', 1, 1];
-  if (m < 1180) return [R, R, false, 'Limite metabólico atingido', 1, 1];
-  if (m < 1350) { const c = 1 - ez((m - 1180) / 170), v = R * c; return [v, N + (R - N) * c, false, 'Colapso do reservatório', 1, c]; }
+  // Vídeo sem sobretudo: a máscara começa a ruir em ~1,04 s e termina em ~1,22 s.
+  if (m < 710) return [R, R, false, 'Rupture ativa', 1, 1];
+  if (m < 1040) return [R, R, false, 'Limite metabólico atingido', 1, 1];
+  if (m < 1220) { const c = 1 - ez((m - 1040) / 180), v = R * c; return [v, N + (R - N) * c, false, 'Colapso do reservatório', 1, c]; }
   return [0, N, false, 'Reserva esvaziada', 1, 0];
 }
 const END_SLUGS=['voluntario','recolocacao-selos','sobrecarga','limite-metabolico'];
