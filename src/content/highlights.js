@@ -50,5 +50,9 @@ export const highlightWords = [
  "instabilidade energética",
  "configuração expandida",
  "contenção energética",
- "Rupture"
+ "Rupture",
+ "serenidade",
+ "parcela de natureza implacável",
+ "vontade imperiosa",
+ "presságio de uma ruína inevitável"
 ];
