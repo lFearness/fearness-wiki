@@ -5,20 +5,20 @@ export const quadrants = {
  "q0": [
   [
    "Personalidade",
-   "Solitário, sereno e sem propósito.",
-   "Fearness é pouco comunicativo, sereno e independente. Vive de acordo com seus próprios interesses, sem uma ambição que organize sua existência ou determine o rumo de sua trajetória.<br><br>Sua maneira de viver é orientada pelo presente, sem a necessidade de perseguir um objetivo maior. A ausência de uma finalidade não lhe representa uma insatisfação, tampouco algo que precise superar.<br><br>Encontra conforto na solidão e na liberdade de conduzir a própria existência conforme sua vontade, sem atribuir a ela um significado maior."
+   "Sereno e independente, com uma face implacável.",
+   "Fearness é pouco comunicativo, sereno e independente. Vive de acordo com seus próprios interesses, sem uma ambição que organize sua existência ou determine o rumo de sua trajetória.<br><br>Sua maneira de viver é orientada pelo presente, sem a necessidade de perseguir um objetivo maior. A ausência de uma finalidade não lhe representa uma insatisfação, tampouco algo que precise superar.<br><br>Encontra conforto na solidão e na liberdade de conduzir a própria existência conforme sua vontade, sem atribuir a ela um significado maior.<br><br>Sua natureza, entretanto, também abriga uma face implacável, cuja manifestação contrasta profundamente com a serenidade que costuma transmitir. É essa parcela de sua própria existência, associada ao presságio de consequências cruéis, que lhe confere a alcunha de O Fragmento Funesto."
   ],
   [
    "Vencer para não perder",
    "Uma direção imediata que surge na luta.",
-   "Fearness tem uma obsessão em vencer para não ser derrotado. Ela surge diante da perspectiva de derrota e se intensifica conforme aumenta a dificuldade do combate.<br><br>A rejeição à própria incapacidade está associada ao esforço empregado no desenvolvimento de suas capacidades. A derrota representa o reconhecimento dessa insuficiência, despertando uma intensa fúria contra si mesmo.<br><br>Sua aversão à derrota não se restringe ao resultado do confronto, mas também à necessidade de admitir que suas capacidades não foram suficientes. Recuar ou depender da intervenção de terceiros representa igualmente o reconhecimento dessa incapacidade.<br><br>A obsessão lhe oferece uma direção imediata, que se desfaz ao término do confronto. A vitória não constitui uma realização pessoal, mas o fim daquilo que despertou sua obsessão.",
+   "Fearness tem uma obsessão em vencer para não ser derrotado. Ela surge diante da perspectiva de derrota e se intensifica conforme aumenta a dificuldade do combate.<br><br>A possibilidade de derrota confronta Fearness com as próprias limitações. Para ele, reconhecer a própria incapacidade representa uma condição profundamente intolerável, como se admitir seus limites significasse abdicar da posição que atribui a si mesmo. Essa percepção desperta uma intensa fúria contra si mesmo.<br><br>Sua aversão à derrota também se manifesta na recusa em recuar ou depender da intervenção de terceiros. Essas possibilidades representam abrir mão da própria autonomia e admitir que suas capacidades foram insuficientes.<br><br>A obsessão lhe oferece uma direção imediata, que se desfaz ao término do confronto. A vitória não constitui uma realização pessoal, mas o fim daquilo que despertou sua obsessão.",
    0,
    "KV"
   ],
   [
    "Jornada de autodestruição",
-   "Vitórias que não preenchem nada.",
-   "A trajetória de Fearness é marcada pelo contraste entre o desenvolvimento de suas capacidades e a ausência de uma finalidade para empregá-las. Sua evolução não está associada à realização de uma ambição, e suas conquistas não lhe proporcionam um sentido maior para existir.<br><br>A cada confronto que ameaça suas capacidades, Fearness se dispõe a sacrificar a própria integridade para evitar a derrota, conduzindo-se progressivamente à autodestruição.<br><br>A contradição de sua existência reside na disposição de comprometer a própria vida para preservar aquilo que desenvolveu ao longo dela. Sua força, embora extraordinária, torna-se também um instrumento de sua destruição."
+   "A contradição entre preservação e autodestruição.",
+   "Fearness carrega uma contradição entre sua própria natureza e a maneira como conduz sua existência. Sua disposição em preservar a própria autonomia convive com uma indiferença crescente à própria integridade.<br><br>Diante de situações que ameaçam sua capacidade de prevalecer, sua obsessão pode se sobrepor ao próprio instinto de preservação. Quanto mais extrema a situação, maior sua disposição para levar a si mesmo além dos próprios limites.<br><br>Sua própria força torna-se, assim, um meio pelo qual pode conduzir a si mesmo à ruína, transformando sua recusa em aceitar a própria incapacidade em uma ameaça à sua existência."
   ]
  ],
  "q1": [

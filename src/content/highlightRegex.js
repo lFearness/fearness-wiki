@@ -4,7 +4,7 @@ import { highlightWords } from './highlights.js';
 // Expressões de destaque do site anterior (mesmos termos; \p{L} = qualquer letra).
 const make = body => new RegExp('(^|[^\\p{L}])(' + body + ')(?![\\p{L}])', 'giu');
 export const KR = make([...highlightWords].sort((a, b) => b.length - a.length).join('|')); // mesma ordenação do legado
-export const KV = make('obsessão|vencer|derrotado|derrota|fúria|ódio');
+export const KV = make('obsessão em vencer para não ser derrotado|abdicar da posição que atribui a si mesmo|fúria contra si mesmo|incapacidade|limitações|autonomia|obsessão|vencer|derrotado|derrota|fúria|ódio');
 export const KP = make('anulá-la|neutralizá-la|limite máximo|reserva temporária|anul\\p{L}*|neutraliz\\p{L}*|absor\\p{L}*|convers\\p{L}*|convert\\p{L}*|dissipando o excedente|dissip\\p{L}*|sobrecarga|aprimoramentos');
 const byName = { KV, KP, KR };
 
