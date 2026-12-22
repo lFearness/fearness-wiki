@@ -9,6 +9,7 @@ export default function Section0({ Grid }) {
       <h2 translate="no">Fearness</h2>
       <div className="hr">
         <Grid id="qib" />
+        <Grid id="qhist" />
         <h3>Quem é <span translate="no">Fearness</span></h3>
         <Key>{characterIntro}</Key>
         <Grid id="q0" />
