@@ -252,16 +252,15 @@ nav button{text-transform:uppercase;letter-spacing:.04em}
 .g2.selo #tgs{margin:0}
 }
 .fr .alt{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#fff;opacity:0;pointer-events:none}.fig-alt .fr .alt{opacity:1}.fig-alt .fr .m1{visibility:hidden}
-#qib{grid-template-columns:minmax(0,1fr)!important;width:100%;margin:0 0 14px}
-#qib .q{min-height:0;padding:10px 16px;border-radius:10px;border-color:rgb(var(--theme-border-rgb));box-shadow:none}
-#qib .q b{font-size:.85rem;margin:0 0 2px}#qib .q .t{font-size:.8rem}#qib .q .d{font-size:.88rem;line-height:1.7}#qib .q i{margin-top:4px;font-size:.68rem}
-#qib .q .t{display:none}
-#qib .q .d{padding-top:4px}
+#qib,#qhist{grid-template-columns:minmax(0,1fr)!important;width:100%;margin:0 0 14px}
+#qib .q,#qhist .q{min-height:0;padding:10px 16px;border-radius:10px;border-color:rgb(var(--theme-border-rgb));box-shadow:none}
+#qib .q b,#qhist .q b{font-size:.85rem;margin:0 0 2px}#qib .q .t,#qhist .q .t{font-size:.8rem;display:none}#qib .q .d,#qhist .q .d{font-size:.88rem;line-height:1.7}#qib .q i,#qhist .q i{display:none;margin-top:4px;font-size:.68rem}
+#qib .q .d,#qhist .q .d{padding-top:4px}
 .ibr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 4px;border-top:1px solid rgb(var(--theme-border-rgb))}.ibr:first-child{border-top:0}.ibr span{color:var(--pu2);font-family:'Cinzel',Georgia,serif;font-weight:800;text-transform:uppercase;font-size:.72rem;letter-spacing:.12em}.ibr b{color:#fff;font-weight:600;font-size:.95rem}
-#qib .q i{display:none}
-#qib .q{padding:12px 16px}#qib .q b{margin:0;line-height:1.2}
-#qib .q:not(.open) .d{padding:0;margin:0;border:0}
-#qib .q.open .d{margin-top:8px;width:100%}
+#qib .q i,#qhist .q i{display:none}
+#qib .q,#qhist .q{padding:12px 16px}#qib .q b,#qhist .q b{margin:0;line-height:1.2}
+#qib .q:not(.open) .d,#qhist .q:not(.open) .d{padding:0;margin:0;border:0}
+#qib .q.open .d,#qhist .q.open .d{margin-top:8px;width:100%}
 #qib .ibr{width:100%}
 .ibr{padding:8px 4px}.ibr span{font-size:.62rem}.ibr b{font-size:.82rem}
 .q .ibr b{font-family:Georgia,serif!important;text-transform:none!important;letter-spacing:0!important;font-weight:600!important;font-size:.82rem!important;margin:0!important;color:#fff!important}
