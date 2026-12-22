@@ -776,3 +776,7 @@ html[data-interaction-busy] #bg,html[data-interaction-busy] #bg *,html[data-inte
 html[data-layout="mobile"] :is(#q1,#q3b) {
   grid-template-columns:minmax(0,1fr);
 }
+
+/* Texto do Histórico no mesmo tamanho dos blocos maiores; o título não muda. */
+#qhist .q .d{font-size:.93rem;line-height:1.75}
+@media(min-width:1000px){#qhist .q .d{font-size:1.04rem}}

@@ -842,3 +842,7 @@ html[data-layout] #nav[data-slide-selection]>button.on:not(.nav-slide-target){ba
 
 /* Keep enough document height to retain the sticky tab position on short panels. */
 html[data-layout="desktop"] #content main { min-height:100vh; }
+
+/* Texto do Histórico no mesmo tamanho dos blocos maiores; o título não muda. */
+#qhist .q .d{font-size:.93rem;line-height:1.75}
+@media(min-width:1000px){#qhist .q .d{font-size:1.04rem}}
