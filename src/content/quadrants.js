@@ -147,7 +147,7 @@ export const quadrants = {
   [
    "Origem da Rupture",
    "O ritual subterrâneo e a assimilação interrompida.",
-   "Em uma antiga estrutura ritualística subterrânea, Fearness encontrou uma entidade aprisionada por extensas faixas negras. Capaz de transcender continuamente seus limites naturais, a criatura representava uma ameaça crescente. Após um confronto quase fatal, Fearness conseguiu derrotá-la utilizando suas próprias capacidades.<br><br>Com a derrota, o ritual iniciou a assimilação da constituição da entidade, transformando progressivamente Fearness. Em meio à dor extrema, ele interrompeu temporariamente o processo ao agarrar as faixas negras, que posteriormente se tornariam seus selos. Fora da estrutura, a assimilação cessou definitivamente.<br><br>Essa integração parcial deu origem à Forsaken Rupture, permitindo que Fearness transcenda temporariamente seus limites convencionais."
+   "Durante seu período de afastamento, Fearness encontrou uma entidade aprisionada em uma antiga estrutura ritualística subterrânea, envolta por extensas faixas negras. Capaz de transcender continuamente seus limites naturais, a criatura representava uma ameaça crescente. Após um confronto quase fatal, Fearness conseguiu derrotá-la utilizando suas próprias capacidades.<br><br>Com a derrota, o ritual iniciou a assimilação da constituição da entidade, transformando progressivamente Fearness. Em meio à dor extrema, ele interrompeu temporariamente o processo ao agarrar as faixas negras, que posteriormente se tornariam seus selos. Fora da estrutura, a assimilação cessou definitivamente.<br><br>Essa integração parcial deu origem à Forsaken Rupture, permitindo que Fearness transcenda temporariamente seus limites convencionais."
   ]
  ],
  "qib": [
@@ -155,6 +155,13 @@ export const quadrants = {
    "Informações base",
    "",
    "<div class=\"ibr\"><span>Idade</span><b>20 anos</b></div><div class=\"ibr\"><span>Sexo</span><b>Masculino</b></div><div class=\"ibr\"><span>Altura</span><b>1,77 m (177 cm)</b></div>"
+  ]
+ ],
+ "qhist": [
+  [
+   "Histórico",
+   "As mudanças entre o Fearness de 17 e 20 anos.",
+   "Aos 17 anos, Fearness apresentava uma personalidade consideravelmente mais atenciosa, demonstrando maior consideração pelas pessoas ao seu redor e disposição para ajudá-las mesmo sem qualquer benefício próprio. Embora já possuísse uma natureza implacável, seus comportamentos eram menos violentos e sua relação com a vitória não apresentava a obsessão que desenvolveria posteriormente.<br><br>Após sofrer uma derrota em um confronto no qual empregou todas as suas capacidades, Fearness afastou-se dos acontecimentos que envolviam a obra. A experiência intensificou sua insatisfação com as próprias limitações, desencadeando uma crescente fúria contra si mesmo e aprofundando seu orgulho. Durante esse período, também encontrou a entidade cuja assimilação parcial daria origem à Forsaken Rupture.<br><br>Três anos depois, aos 20 anos, Fearness reapareceu com uma personalidade consideravelmente mais implacável. Sua obsessão pela vitória havia se intensificado, acompanhada de um orgulho mais exacerbado, uma postura mais indiferente diante das outras pessoas e uma disposição muito maior para atos de violência e crueldade. Sua aparência também havia mudado, passando a incorporar o sobretudo e os selos, elementos que acompanhariam sua nova identidade."
   ]
  ]
 };
