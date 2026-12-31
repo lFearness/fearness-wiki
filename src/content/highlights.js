@@ -54,5 +54,10 @@ export const highlightWords = [
  "serenidade",
  "parcela de natureza implacável",
  "vontade imperiosa",
- "presságio de uma ruína inevitável"
+ "presságio de uma ruína inevitável",
+ "energia residual",
+ "batimentos de seu próprio coração",
+ "posição de inferioridade",
+ "afirmar suas próprias capacidades",
+ "intolerância à derrota",
 ];
